@@ -193,6 +193,9 @@ Vision, proposals and fixture explanation:
   adoption, based on the completed #90 recommendation
 - [Access control](docs/proposals/access-control.md) — proposed policy-independent guarantees,
   delegation, revocation, query equivalence, mutation boundaries and sharing design
+- [`manage` as administration](docs/proposals/manage-administration.md) — proposed `manage` without
+  data access, the `**` subtree forms, the pod-wide anchor, who holds it and the confirmation signal
+  under #156
 - [Protocol profiles](docs/proposals/protocol-profiles.md) — remaining #69 standards/profile
   recommendations, registration and MCP error/transport cases; adopted discovery and #99 evidence boundary
 - [Context registry representations](docs/guides/context-registry.md) — RDF examples and HTTP
