@@ -76,13 +76,16 @@ The plain forms keep today's meaning of `read` and `write`, and `manage` keeps i
 
 - listing the grants anchored there, and who holds them;
 - adding and withdrawing those grants;
-- creating contexts below the anchor and deleting contexts at or below it, where the
-  context-management module is offered.
+- creating and deleting contexts at or below the anchor, where the context-management module is
+  offered, as [`SPS-GRANT-033`](../../spec/core/grants.md#SPS-GRANT-033) authorizes a target
+  whether or not it is registered. The root anchor itself is never a lifecycle target.
 
 A manager adds and withdraws grants anchored at or below its anchor, in either reach. A grant
-anchored above the manager's anchor reaches into its subtree too, but the manager cannot change it;
-it is withdrawn where it is anchored. A manager anchored exactly at `R` that deletes `R` deletes its
-own grant with it and cannot re-create `R`; a manager anchored above `R` can. The pod owner holds every permission on everything, implicitly, as today
+anchored above the manager's anchor is outside its reach, whatever its value: a `**` form or
+`manage` there reaches into the subtree, a plain form does not, and either is withdrawn where it is
+anchored. A manager anchored exactly at `R` that deletes `R` deletes its own grant with it and
+cannot re-create `R`; a manager anchored above `R` can. The pod owner holds every permission on
+everything, implicitly, as today
 ([`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011)).
 
 Deleting a context deletes what the current contract deletes
@@ -140,6 +143,13 @@ The intersection is kept as permissions and reaches, not as a list of today's ch
 later children follow it ([`SPS-GRANT-028`](../../spec/core/grants.md#SPS-GRANT-028) and
 [`SPS-GRANT-033`](../../spec/core/grants.md#SPS-GRANT-033) change accordingly).
 
+A narrowing recomputes the same intersection
+([`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015)). The application keeps what the person
+still holds of what it was given: an application given `notes#write**`, whose person now holds
+`notes#write` and `notes#read**`, keeps those two. If the person later holds `notes#write**` again,
+the application does not regain it without a new consent
+([`SPS-GRANT-019`](../../spec/core/grants.md#SPS-GRANT-019)).
+
 A delegation of `manage` names an anchor, not a list of contexts. It must lie at or below an anchor
 where the person holds `manage`; the owner holds the root anchor. A request for more is narrowed to
 the person's, as any delegation is. Because the delegation follows the anchor, it covers contexts
@@ -152,6 +162,11 @@ created later, including the first context of an empty pod.
 | `family#manage` | `family/kids#manage` | `family/kids` and below |
 | `family#manage` | root anchor | narrowed to `family#manage` |
 | `family#manage` | `family-archive#manage` | nothing: a sibling with the same prefix |
+
+A delegation of the root anchor is not empty on an empty pod, so the flow issues the token, also
+when the request includes `public-read`. An intersection is empty only where it gives neither data nor
+administration; only then do [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014) and
+[`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) answer `consent_required`.
 
 When the pod changes owner, only the former owner's implicit authority ends:
 
@@ -177,28 +192,33 @@ it controls, and it can give such an identity `manage` within its reach, which t
 own. The protection is that every grant is visible where grants are listed, can be withdrawn, and
 holds only within the manager's reach. Ending the application's delegation does not undo what it
 did: the grants it added stay until they are withdrawn, and reads and deletions that happened are
-not reversed.
+not reversed. On a pod that asks for no confirmation, delegating `manage` is itself the permission
+for standing changes, and the consent tells the person so, as it tells them what any other
+permission allows.
 
-A manager adds grants for people. It does not add to or widen what an application holds for a
-person: that delegation changes only through the person's own consent
-([`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013),
+A manager adds grants for people, and `read` and `write` grants for services. It does not add to
+or widen what an application holds for a person: that delegation changes only through the person's
+own consent ([`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013),
 [`SPS-GRANT-019`](../../spec/core/grants.md#SPS-GRANT-019)). It may withdraw a delegation within its
 reach, which only narrows.
 
 **A confirmation approves one change.** Where an implementation requires the person's confirmation,
-the person approves the particular change, and a fresh sign-in alone does not do that. The change is
-named by everything that decides its effect:
+the person approves the particular change, and a fresh sign-in alone does not do that. How the
+change is shown and bound is the implementation's choice; RFC 9396 authorization details are one
+way. Every binding has these properties:
 
-| Operation | Named by |
-|---|---|
-| add or withdraw a grant | the operation, the recipient, the permission value with its reach, the context |
-| create a context | the context, and whether it is created public |
-| delete a context | the context and its current description's strong validator ([`SPS-CTX-035`](../../spec/core/contexts.md#SPS-CTX-035)), so that a context re-created at the same IRI is not covered |
-
-The approval is used once. A retry of the same request after a lost answer is the same change; any
-other request needs a new approval. The pod checks the manager's authority again when it executes
-the change: a manager who lost `manage` in between receives `403`, approval or not. How the change is
-shown and bound is the implementation's choice; RFC 9396 authorization details are one way.
+- It names everything that decides the change's effect: the operation, the context and, for a
+  grant, the permission value with its reach and the recipient. An application's delegation is
+  named by the application together with the person it acts for
+  ([`SPS-GRANT-002`](../../spec/core/grants.md#SPS-GRANT-002)). A creation is named with its whole
+  request body.
+- A deletion covers the registration the person saw, not a context registered later at the same
+  IRI, even one whose description is identical.
+- It is used once and is spent when the change takes effect. Any later request needs a new
+  approval, a retry after a lost answer included; the client reads the current state before it
+  asks again.
+- The pod checks the manager's authority again when it executes the change: a manager who lost
+  `manage` in between receives `403`, approval or not.
 
 An implementation that requires a confirmation for an operation on a contract route answers `401`
 with the RFC 9470 error, alongside the resource metadata every Bearer challenge carries
@@ -241,6 +261,10 @@ no longer implies `readableContext` or `writableContext`, and it does not depend
 context-management module. A console that sees `notes` as manageable may create below it wherever the
 module is offered; whether it is offered stays a matter of module discovery.
 
+The catalogue lists contexts, not anchors. On an empty pod, a console holding the root anchor and a
+caller without it see the same empty catalogue and the same module discovery. The console learns
+that it may create the first context from what it was delegated, or from the answer to its `PUT`.
+
 | Caller holds | on `notes` | on `notes/work` |
 |---|---|---|
 | `notes#read` | readable | — |
@@ -261,12 +285,13 @@ an absent one, conditional requests included
 
 ### Pods without nested contexts
 
-On a pod where no context lies below another, a `**` form reaches the same data as its plain form.
-That is a consequence of the slash rule, not an exception: an implementation still accepts both
-forms and stores them as given, because a context created later can make them differ. A pod that
-does not offer the context-management module only has the contexts it receives otherwise; if none of
-them is nested, it needs nothing beyond the slash rule. A pod that offers the module offers all of
-it, nested creation included.
+A `**` form reaches the same data as its plain form while no registered context lies below its
+anchor. On a pod where no context lies below another, that holds for every grant on a registered
+context. It is a consequence of the slash rule, not an exception: an implementation still accepts
+both forms and stores them as given, because a context created later can make them differ. A pod
+that does not offer the context-management module only has the contexts it receives otherwise; if
+none of them is nested, it needs nothing beyond the slash rule. A pod that offers the module offers
+all of it, nested creation included.
 
 ### Cases
 
@@ -289,6 +314,7 @@ it, nested creation included.
 | A holder of `family#manage` re-creates `family/trip` | an empty context; nothing deleted returns |
 | A holder of `family/trip#manage` deleted `family/trip` and tries to re-create it | `403`: its grant went with the context |
 | A holder of `family#manage` sends `PUT` for the existing `family/kids` | `200` with the unchanged description ([`SPS-CTX-016`](../../spec/modules/context-management.md#SPS-CTX-016)) |
+| A holder of `family/kids#manage` sends `PUT` for the existing `family/kids` | `200` with the unchanged description: its own anchor is within its reach |
 | A person loses `family#manage` | the console they delegated it to loses it on its next request |
 
 ## Rationale and compatibility
@@ -336,11 +362,12 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | [`SPS-GRANT-007`](../../spec/core/grants.md#SPS-GRANT-007), [`-008`](../../spec/core/grants.md#SPS-GRANT-008) | the slash rule and the expansion apply to the `**` forms |
 | [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009) | `manage` implies neither `write` nor `read`; `write**` implies `read**` |
 | [`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011) | the owner holds the root anchor plus every data permission |
-| [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015), [`-016`](../../spec/core/grants.md#SPS-GRANT-016) | examples and rationale that derive `write` from `manage` |
+| [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015), [`-016`](../../spec/core/grants.md#SPS-GRANT-016) | examples and rationale that derive `write` from `manage`; a narrowing recomputes the intersection per permission and reach |
 | [`SPS-GRANT-028`](../../spec/core/grants.md#SPS-GRANT-028), [`-033`](../../spec/core/grants.md#SPS-GRANT-033) | expansion and absent targets for the `**` forms, kept as reach rather than a list of contexts |
 | [`SPS-AUTH-013`](../../spec/core/auth.md#SPS-AUTH-013), [`SPS-AUTH-014`](../../spec/core/auth.md#SPS-AUTH-014) | a service holds `read` and `write` only; the root rule moves to `SPS-GRANT-005` |
 | [`SPS-AUTH-064`](../../spec/core/auth.md#SPS-AUTH-064), [`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014), [`-015`](../../spec/core/index.md#SPS-CORE-015), [`SPS-GRANT-027`](../../spec/core/grants.md#SPS-GRANT-027) | the confirmation challenge: resource metadata, a new answer in the error model, after authorization |
 | [`SPS-GRANT-010`](../../spec/core/grants.md#SPS-GRANT-010), [`-013`](../../spec/core/grants.md#SPS-GRANT-013) | no implied permission in a request; delegation intersected per permission and reach |
+| [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), [`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) | an intersection that administers is not empty, also on a pod without contexts |
 | [`SPS-CTX-017`](../../spec/modules/context-management.md#SPS-CTX-017), [`SPS-CTX-019`](../../spec/modules/context-management.md#SPS-CTX-019) | creation and deletion need `manage` reaching the target; the confirmation signal applies; deletion as administration |
 | [`SPS-CTX-021`](../../spec/core/contexts.md#SPS-CTX-021), [`-034`](../../spec/core/contexts.md#SPS-CTX-034) | `manageableContext` alone for a `manage` holder |
 | [`SPS-CTX-024`](../../spec/core/contexts.md#SPS-CTX-024), [`SPS-CORE-017`](../../spec/core/index.md#SPS-CORE-017) | `manage` authorizes the registry within its reach; outside it, hidden equals absent |
@@ -383,3 +410,5 @@ hidden context still answers as an absent one.
   [`SPS-GRANT-010`](../../spec/core/grants.md#SPS-GRANT-010) does not restrict that combination.
 - Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
   confirmation names the change it approves.
+- Whether the catalogue reports the caller's management anchors, so that a console can tell where it
+  may create when no context it administers is registered yet.
