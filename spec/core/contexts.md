@@ -109,9 +109,7 @@ fragment, or a query, and MUST be one an implementation's URI parser can parse.
 Each of these produces a registry entry no route can reach. Percent-encoding is the one that looks
 harmless: both producers receive the path already decoded, so a stored `foo%23bar` is only ever
 asked for as `foo#bar` — which is refused — and `foo%2Fbar` as `foo/bar`, which finds a different
-entry. A fragment is worse than unreachable: `<pod>/_system/contexts/foo#bar` cannot be parsed back
-out of the grant string `<context-iri>#<permission>`, because `…foo#bar#read` has two candidate
-split points and the wrong one wins.
+entry.
 
 <a id="SPS-CTX-028"></a>
 **`SPS-CTX-028`** — A pod that does not provide the
@@ -194,7 +192,7 @@ limits and applicable public read. Visibility MUST require at least one such mod
 NOT substitute a person's broader rights or treat a copied catalogue statement as authorization.
 Clients MUST treat the summary as response-relative information, not permission for a later request.
 
-Write therefore appears in both readable and writable sets; manage appears in all three. Anonymous
+Write therefore appears in both readable and writable sets; manage appears in the manageable set alone. Anonymous
 callers see public Contexts through the readable relationship; invalid supplied credentials remain
 `401` under the authentication contract. Membership does not require data in the named graph.
 

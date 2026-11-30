@@ -109,7 +109,7 @@ such rule, so the implication is applied when the policy is written — a policy
 
 The implication itself is not politeness: a write path is a read oracle — a conditional request, an
 entity tag, a patch that succeeds or fails on what is already there — so
-[`SPS-GRANT-010`](../spec/core/grants.md#SPS-GRANT-010) refuses to pretend that read can be withheld
+[`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009) refuses to pretend that read can be withheld
 from somebody who may write.
 
 ## What the client sees

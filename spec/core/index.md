@@ -196,7 +196,7 @@ The chapters that follow use these status codes with these meanings and do not r
 
 | Status | When |
 |---|---|
-| `400` | Malformed request — including an invalid grant string and invalid SPARQL |
+| `400` | Malformed request — including invalid SPARQL |
 | `401` | Authentication is required and was missing, or was present and rejected |
 | `403` | Authenticated, but lacking the grant or scope the operation requires |
 | `404` | The resource or context does not exist, or the caller cannot see that it does; a write without the required authority on its target context follows [`SPS-CORE-018`](#SPS-CORE-018) |

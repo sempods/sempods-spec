@@ -92,7 +92,7 @@ retain the current Context membership, grant implications and lifecycle contract
 
 | Setup/request | Required result or invariant |
 |---|---|
-| Read, write and manage callers GET C | Same registry description, no caller rights; catalogue respectively includes read, read/write and read/write/manage links. |
+| Read, write and manage callers GET C | Same registry description, no caller rights; catalogue respectively includes read, read/write and manage links. |
 | Anonymous caller; C public | Catalogue includes C as readable; description is visible. Supplied invalid credentials give `401` with a Bearer challenge, even when data is public; RFC 6750 recommends `error="invalid_token"` for an invalid or expired token. |
 | Caller cannot see C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
 | GET C/L without Accept, with JSON-LD, or with application/json | `200` canonical JSON-LD; the JSON alias does not select a legacy DTO. |

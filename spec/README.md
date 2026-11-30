@@ -65,7 +65,7 @@ Every sempods implementation provides all of it. There is no opt-out and no part
 |---|---|---|---|
 | [`core/index.md`](core/index.md) — conformance, addressing, discovery, the error model | `CORE` | **present** | new |
 | [`core/contexts.md`](core/contexts.md) — the context as the permission boundary, what a context IRI may be, discovery, and the control-plane boundary | `CTX` | **present** | `docs/auth/authorization.md` |
-| [`core/grants.md`](core/grants.md) — `#read` / `#write` / `#manage`, resolution, delegation, revocation, the `#manage` subtree rule | `GRANT` | **present** | `docs/auth/authorization.md` |
+| [`core/grants.md`](core/grants.md) — `read`, `write` and their `**` subtree forms, `manage` as administration, resolution, delegation, revocation | `GRANT` | **present** | `docs/auth/authorization.md` |
 | [`core/auth.md`](core/auth.md) — OAuth 2.1, PKCE, the three client-identity shapes, consent, refresh rotation, discovery | `AUTH` | **present** | `docs/auth/oauth.md`, `service-clients.md` |
 | [`core/lod-crud.md`](core/lod-crud.md) — the LOD layer and the system layer, `?context=`, base64url addressing, slots and edges | `CRUD` | **present** | `docs/lod-crud/` |
 | [`core/sparql.md`](core/sparql.md) — the read-only query surface and the server-enforced sandbox | `SPARQL` | **present** | **new writing** — was scattered across three documents |

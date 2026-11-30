@@ -108,7 +108,7 @@ holds it, and then read it.
 **`SPS-MEDIA-009`** — A media MUST be readable exactly when its assignment set intersects the
 caller's readable contexts. An implementation MUST NOT add media-specific authorization.
 
-Anonymous access, `public-read`, the manage cascade, revocation and the context-deletion cascade all
+Anonymous access, `public-read`, the `**` subtree reach, revocation and the context-deletion cascade all
 follow from that one sentence, with no second model to keep aligned.
 
 <a id="SPS-MEDIA-010"></a>

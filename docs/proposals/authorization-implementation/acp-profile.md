@@ -45,7 +45,7 @@ all applicable decision intersections.
 
 The read/write implication comes from
 [`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009); its read-oracle rationale is in
-[`SPS-GRANT-010`](../../../spec/core/grants.md#SPS-GRANT-010). The proposed resource-management
+[the several-contexts example](../../../examples/20-several-contexts.md). The proposed resource-management
 bundle is a design choice, not a resource permission defined by that chapter. It gives up separate
 policy-read authority; management can change a policy to grant content access.
 

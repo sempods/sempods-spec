@@ -55,8 +55,9 @@ choosing, and can prove it.
 
 - **Pod**: a tenant / account boundary. Implementations may use separate repositories/stores per pod.
 - **Context**: named graph / RDF context. Every statement belongs to exactly one context.
-- **Grant**: a permission on a context, written `<context-iri>#read|write|manage`. Durable
-  server-side policy, resolved per request — it never travels in an access token.
+- **Grant**: a permission on a context — `read`, `read**`, `write`, `write**` or `manage` —
+  written `<context-iri>#<permission>`. Durable server-side policy, resolved per request — it never
+  travels in an access token.
 - **Scope**: an OAuth scope in the RFC 6749 sense — a coarse feature capability such as
   `public-read`. These *do* travel in the token.
 - **Core**: the chapters every implementation must satisfy. No opt-out, no partial core.
@@ -193,7 +194,7 @@ Vision, proposals and fixture explanation:
   adoption, based on the completed #90 recommendation
 - [Access control](docs/proposals/access-control.md) — proposed policy-independent guarantees,
   delegation, revocation, query equivalence, mutation boundaries and sharing design
-- [`manage` as administration](docs/proposals/manage-administration.md) — proposed `manage` without
+- [`manage` as administration](docs/proposals/manage-administration.md) — partly adopted `manage` without
   data access, the `**` subtree forms, the pod-wide anchor, who holds it and the confirmation signal
   under #156
 - [Protocol profiles](docs/proposals/protocol-profiles.md) — remaining #69 standards/profile

@@ -682,7 +682,7 @@ pod.
 `manage` at the moment they issue it, so there is no derived access to trace and no provenance to
 keep: deciding whether a grant may be removed never requires knowing who wrote it. What a peer does
 on revocation is recompute the remaining authority — the instruction
-[`SPS-GRANT-016`](../../spec/core/grants.md#SPS-GRANT-016) already gives for delegations, and not one
+[`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015) already gives for delegations, and not one
 step deeper.
 
 The reader-resharing alternative needs provenance to distinguish the supplied end states.
