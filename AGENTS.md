@@ -77,7 +77,10 @@ the affected requirements, these invariants and the corresponding contract views
 
 1. Every statement always has exactly one Context (named graph).
 2. Read sandbox: a request can only read contexts it has read rights for.
-3. Write sandbox: a request can only write into contexts it has write rights for.
+3. Write sandbox: a request can only write into contexts it has write rights for. One named
+   exception: deleting a context through the lifecycle is administration of the context, not a
+   write into it, and needs `manage` instead
+   ([`SPS-CTX-019`](spec/modules/context-management.md#SPS-CTX-019)).
 4. A CRUD write names its target context explicitly — there is no implicit fallback context.
 5. Pods are isolated by default. No cross-pod access without an explicit, spec-defined sync
    mechanism.
@@ -92,7 +95,9 @@ the affected requirements, these invariants and the corresponding contract views
 - Errors are deterministic HTTP status codes.
 - **A requirement that leaks context topology is a defect in the specification.** The pattern to
   keep: a caller who asks for a context they cannot read gets the same answer as one asking about a
-  context that holds nothing.
+  context that holds nothing. One qualification: within a caller's `manage` reach, the registry
+  shows that a context exists and what its description says, never its statements
+  ([`SPS-CORE-017`](spec/core/index.md#SPS-CORE-017)).
 
 ## Core and modules
 

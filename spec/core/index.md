@@ -225,7 +225,8 @@ authentication.
 
 <a id="SPS-CORE-017"></a>
 **`SPS-CORE-017`** — On a **read**, an implementation MUST NOT disclose the existence of a context
-the caller has no read grant for. A context named in a read downscope that the caller cannot read
+the caller has no read grant for, except through the context registry to a caller whose `manage`
+reaches that context ([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)). A context named in a read downscope that the caller cannot read
 MUST be excluded silently: no `403`, no `404`, no diagnostic header, and no difference from a
 context that holds nothing.
 

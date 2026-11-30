@@ -124,6 +124,10 @@ target context under the slash-delimited rule of [`SPS-GRANT-007`](../core/grant
 
 Authorization failures follow [`SPS-CORE-018`](../core/index.md#SPS-CORE-018).
 
+Deleting a context removes its statements ([`SPS-CTX-017`](#SPS-CTX-017)) without a write grant:
+it is administration of the context, not a write into it. A holder of `family#manage` alone can
+delete `family` and its data, though it can read none of them.
+
 For example, an authenticated caller without `manage` on `apps/notes` receives `403` for a
 well-formed `PUT` whether that type root exists or not. The creation-only naming restriction does
 not turn the absent case into `400` for that caller.

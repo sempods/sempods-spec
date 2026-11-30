@@ -5,7 +5,9 @@ Owning issue: [#156](https://github.com/sempods/sempods-spec/issues/156)
 Adoption: [#158](https://github.com/sempods/sempods-spec/issues/158) adopted the grants chapter,
 re-tested against [the vision](../vision.md): the grant string became notation, and
 `SPS-GRANT-004`, `-008`, `-010`, `-016`, `-017`, `-021`, `-022`, `-026`, `-027` and `-029` were
-deleted rather than extended. The other sub-issues of #156 own the rest.
+deleted rather than extended. It also adopted the invariant 3 exception for deleting a context,
+the topology qualification and the registry exception in `SPS-CORE-017`. The other sub-issues of
+#156 own the rest.
 
 ## Purpose and scope
 
