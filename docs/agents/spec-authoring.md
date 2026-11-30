@@ -14,6 +14,10 @@ issue; a substantial design may link a proposal. Check that the actor belongs to
 scope, that the obligation is testable, and that it states one thing an implementer can satisfy or
 violate. Split independent obligations so a conformance report can identify which failed.
 
+A change to a chapter applies the same test to the requirements it touches. Many were taken over
+from the reference implementation without it. Remove one the test no longer supports, or one another
+requirement already covers, as [§5](#5-withdraw-never-delete) allows.
+
 ### Standards incorporation
 
 Apply [`SPS-CORE-021`](../../spec/core/index.md#SPS-CORE-021): the chapter's SPS requirements select

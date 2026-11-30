@@ -21,8 +21,11 @@ what a client can rely on.
 
 sempods is a framework composing existing standards. Name and reference those standards; add only
 the interoperability choices and security guarantees needed to make them work together as a pod.
-Apply this test to a proposed obligation, including one inherited through a standards reference:
+Apply this test to every obligation, proposed or already in the contract, including one inherited
+through a standards reference:
 
+- **Is there a standard for it?** Use an existing standard or RFC as it is. Introduce a sempods
+  construct only where no known standard covers the need, or where using one would bend the concept.
 - **What needs agreement?** Identify the client-visible ambiguity or security failure that would
   remain without the obligation. If the selected standard already supplies the answer, reference it.
 - **Why this scope?** Core contains what every implementation needs for the authorized RDF and query
