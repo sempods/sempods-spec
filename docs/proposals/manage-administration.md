@@ -382,7 +382,10 @@ change with them. So do these informative documents:
 [the registry guide](../guides/context-registry.md), which expects a manager in all three sets;
 [data access](data-access.md), which ties `manageableContext` to the module;
 [the ACP profile](authorization-implementation/acp-profile.md), which maps context management to
-read and write; and [the resharing example](../../examples/70-resharing.md).
+read and write and whose open choice on manage coverage now covers the `**` forms too;
+[the authorization state](authorization-implementation/authorization-state.md), which closes modes
+at ingestion and builds service sandboxes from `manage`; and
+[the resharing example](../../examples/70-resharing.md).
 
 **Other proposals.** [Access control](access-control.md) already separates read, data-write and
 view-management authority; this applies that to grants. Its peer section changes: a manager changes
