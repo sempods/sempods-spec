@@ -47,8 +47,8 @@ useful; a maintained guide describes the adopted revision and links to its contr
   separate RDF registry adoption from the completed #90 recommendation; its normative chapters and
   maintained examples own those details.
 - [`manage` as administration](manage-administration.md) — proposed separation of administering a
-  context subtree from reading and writing it, with a pod-wide anchor, delegation to owner consoles
-  and a fresh-confirmation signal. Design and adoption belong to
+  context from reading and writing it, a `**` subtree form for each permission, a pod-wide anchor,
+  delegation to owner consoles and a fresh-confirmation signal. Design and adoption belong to
   [#156](https://github.com/sempods/sempods-spec/issues/156).
 - [Authorization implementation support](authorization-implementation/README.md) — a possible ACP
   profile and native-state design retained solely for [#64](https://github.com/sempods/sempods-spec/issues/64)'s
