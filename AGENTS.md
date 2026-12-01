@@ -83,7 +83,8 @@ the affected requirements, these invariants and the corresponding contract views
    exception: deleting a context through the lifecycle is administration of the context, not a
    write into it, and needs `manage` instead
    ([`SPS-CTX-019`](spec/modules/context-management.md#SPS-CTX-019)).
-4. A CRUD write names its target context explicitly — there is no implicit fallback context.
+4. A CRUD write targets exactly one context: the one it names, or else the caller's default
+   context. A named context is never replaced by another.
 5. Pods are isolated by default. No cross-pod access without an explicit, spec-defined sync
    mechanism.
 6. Prefer explicit specification plus conformance tests over clever query rewriting.

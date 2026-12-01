@@ -105,7 +105,7 @@ cases illustrate [SPS-CRUD-007](../../spec/core/lod-crud.md#SPS-CRUD-007) and
 
 | Request | Outcome |
 |---|---|
-| A write without `?context=` | `400` |
+| A write with an empty `?context=` | `400`, never the default context |
 | A write with `?context=valid&context=` | `400`: two occurrences, even though one value is empty |
 
 Keep examples informative and link their requirements. Put them in the chapter's explanatory prose,

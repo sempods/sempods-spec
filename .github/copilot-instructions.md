@@ -39,7 +39,8 @@ contract views together.
 2. Read sandbox: a request reads only contexts it has read rights for.
 3. Write sandbox: a request writes only into contexts it has write rights for. Deleting a context
    through the lifecycle is administration under `manage`, not a write.
-4. A CRUD write names its target context explicitly — there is no implicit fallback.
+4. A CRUD write targets exactly one context: the one it names, or else the caller's default
+   context. A named context is never replaced by another.
 5. Pods are isolated by default. No cross-pod access without a spec-defined sync mechanism.
 6. Prefer explicit specification plus conformance tests over clever query rewriting.
 
