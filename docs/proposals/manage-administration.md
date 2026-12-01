@@ -15,8 +15,10 @@ hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`.
 types from context names. The catalogue reports no management anchors; it lists registered contexts
 only. [#161](https://github.com/sempods/sempods-spec/issues/161) adopted the approval signal and
 its guarantees (`SPS-AUTH-069` to `-071`) and the consent for `manage` (`SPS-AUTH-072`), and
-deleted `SPS-AUTH-044`. It did not adopt the class table below. The other sub-issues of #156 own
-the rest.
+deleted `SPS-AUTH-044`. It did not adopt the class table below.
+[#162](https://github.com/sempods/sempods-spec/issues/162) made the MCP `authorize` tool
+acknowledge only a bearer that can read or write, left `manage` out of the MCP instructions, and
+deleted `SPS-MCP-008`. The other sub-issues of #156 own the rest.
 
 ## Purpose and scope
 

@@ -1711,13 +1711,6 @@
       "withdrawn": false
     },
     {
-      "id": "SPS-MCP-008",
-      "part": "mcp",
-      "chapter": "spec/modules/mcp.md",
-      "summary": "The sandbox for a bearer MUST be the grants resolved server-side for its `(client, subject)` pair, unioned with the pod's public contexts **only** where the token carries `public-read` ([`SPS-GRANT-020`](../core/grants.md#SPS-GRANT-020)).",
-      "withdrawn": false
-    },
-    {
       "id": "SPS-MCP-009",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
@@ -1735,7 +1728,7 @@
       "id": "SPS-MCP-011",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
-      "summary": "Calling it without sufficient access MUST produce the `401` challenge of `SPS-MCP-009`.",
+      "summary": "Calling it MUST produce the `401` challenge of `SPS-MCP-009`, unless the bearer's grants let it read or write a context, or the call is the replay of [`SPS-MCP-013`](#SPS-MCP-013).",
       "withdrawn": false
     },
     {
@@ -1847,7 +1840,7 @@
       "id": "SPS-MCP-027",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
-      "summary": "`initialize` SHOULD return per-session instructions naming the pod, the contexts granted with their permission levels, which of them are writable, and how to discover the pod's vocabulary.",
+      "summary": "`initialize` SHOULD return per-session instructions.",
       "withdrawn": false
     },
     {

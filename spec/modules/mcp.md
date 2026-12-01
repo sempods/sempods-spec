@@ -63,10 +63,10 @@ NOT require authentication for a public read here.
 **`SPS-MCP-007`** — An invalid bearer — expired, tampered, wrong signature — MUST be rejected. An
 implementation MUST NOT silently downgrade it to anonymous.
 
-<a id="SPS-MCP-008"></a>
-**`SPS-MCP-008`** — The sandbox for a bearer MUST be the grants resolved server-side for its
-`(client, subject)` pair, unioned with the pod's public contexts **only** where the token carries
-`public-read` ([`SPS-GRANT-020`](../core/grants.md#SPS-GRANT-020)).
+A bearer reaches exactly what it reaches over HTTP. That is the grants of its client and subject,
+and the public contexts only where the token carries `public-read`
+([`SPS-GRANT-002`](../core/grants.md#SPS-GRANT-002),
+[`SPS-GRANT-020`](../core/grants.md#SPS-GRANT-020), [`SPS-MCP-018`](#SPS-MCP-018)).
 
 <a id="SPS-MCP-009"></a>
 **`SPS-MCP-009`** — Every `401` MUST carry `WWW-Authenticate: Bearer` naming the pod's realm and the
@@ -101,9 +101,15 @@ needs. A tool the model can call the moment more access is wanted is what covers
 has to be visible before the caller has any access at all.
 
 <a id="SPS-MCP-011"></a>
-**`SPS-MCP-011`** — Calling it without sufficient access MUST produce the `401` challenge of
-`SPS-MCP-009`. Calling it with a context-granted bearer and no re-authorization request MUST be an
-idempotent acknowledgement.
+**`SPS-MCP-011`** — Calling it MUST produce the `401` challenge of `SPS-MCP-009`, unless the
+bearer's grants let it read or write a context, or the call is the replay of
+[`SPS-MCP-013`](#SPS-MCP-013). With such a bearer and no re-authorization request, the call MUST be
+an idempotent acknowledgement.
+
+`manage` alone lets a bearer read or write nothing, and no MCP tool administers. So a bearer whose
+only grant is `family#manage` receives the challenge. The person may still approve only `manage`
+in the round trip that follows. The replay is then acknowledged and names no writable context, so
+the client does not loop.
 
 <a id="SPS-MCP-029"></a>
 **`SPS-MCP-029`** — The `authorize` tool MUST declare exactly one argument, a boolean
@@ -115,9 +121,19 @@ idempotent acknowledgement.
 caller may write. A challenge is not a result: it is the `401` of
 [`SPS-MCP-009`](#SPS-MCP-009), not a tool error.
 
+For a bearer with `notes#write` and `family#manage`, the acknowledgement names `notes`.
+
 The tool is synthetic — it projects no HTTP operation — so a client cannot infer its shape from
 anywhere else. Left undefined, each implementation invents a flag and the flow that exists to
 recover access stops working across implementations, which is the one thing it cannot afford.
+
+| Bearer | `authorize` | A read tool on private `family/trip` | A write tool on `family/trip` |
+|---|---|---|---|
+| none | `401` challenge | nothing from it; public contexts only | `401` challenge |
+| `family#manage` only | `401` challenge | nothing from it | tool error ([`SPS-MCP-018`](#SPS-MCP-018)) |
+| `family#manage` only, in the replay after the round trip | acknowledgement, no writable context | nothing from it | tool error |
+| `family#read**` | acknowledgement, no writable context | reads it, also when it was created after the grant | tool error |
+| `notes#write`, `family#manage` | acknowledgement naming `notes` | nothing from it | tool error |
 
 <a id="SPS-MCP-012"></a>
 **`SPS-MCP-012`** — Where `reauthorize` is true, the implementation MUST issue the challenge even
@@ -352,9 +368,11 @@ cannot drift.
 ## 6. Session instructions
 
 <a id="SPS-MCP-027"></a>
-**`SPS-MCP-027`** — `initialize` SHOULD return per-session instructions naming the pod, the contexts
-granted with their permission levels, which of them are writable, and how to discover the pod's
-vocabulary.
+**`SPS-MCP-027`** — `initialize` SHOULD return per-session instructions. They SHOULD name the pod,
+the contexts the catalogue reports as readable and writable for this caller
+([`SPS-CTX-034`](../core/contexts.md#SPS-CTX-034)), and how to discover the pod's vocabulary.
+
+The instructions leave out `manage`, because no MCP tool uses it.
 
 <a id="SPS-MCP-028"></a>
 **`SPS-MCP-028`** — Where instructions are returned, they MUST be regenerated on every `initialize`,
