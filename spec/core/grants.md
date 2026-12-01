@@ -31,6 +31,12 @@ context ([`SPS-AUTH-059`](auth.md#SPS-AUTH-059)).
 **`SPS-GRANT-037`** — The pod MUST NOT use the contents of an access token as the authorization
 decision for a context.
 
+<a id="SPS-GRANT-038"></a>
+**`SPS-GRANT-038`** — The pod MUST keep a grant until it is withdrawn or its context is deleted.
+
+A grant given yesterday still applies after the pod restarts. How the pod stores it is its own
+choice.
+
 <a id="SPS-GRANT-002"></a>
 **`SPS-GRANT-002`** — The pod MUST authorize an authenticated request by the current grants of
 the **pair** of verified client identifier and verified subject.

@@ -1704,6 +1704,13 @@
       "withdrawn": false
     },
     {
+      "id": "SPS-GRANT-038",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "The pod MUST keep a grant until it is withdrawn or its context is deleted.",
+      "withdrawn": false
+    },
+    {
       "id": "SPS-MCP-001",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
