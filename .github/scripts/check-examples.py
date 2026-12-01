@@ -627,13 +627,13 @@ RDF_TYPE = URIRef("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
 # ACP namespace outside this set is a misspelling, not a feature.
 KNOWN_ACP = set(P.values()) | {URIRef(ACP + "attribute")}
 
-# The modes WAC defines. One in the acl: namespace outside this set is a misspelling; the sempods
-# context mode will live in a namespace of its own and is reported as an extension until it is named.
+# The modes WAC defines. One in the acl: namespace outside this set is a misspelling. Context
+# `manage` maps to `acl:Control` alone (sempods-spec#163).
 KNOWN_ACL = {URIRef(ACL + n) for n in ("Read", "Write", "Append", "Control")}
 
 # The three the profile maps sempods' permissions onto. `acl:Append` is spelled correctly and is
-# still not one of them — SPS-GRANT-006 has read, write and manage and nothing between write and
-# read — so a fixture using it is certifying an authority sempods cannot grant.
+# still not one of them — SPS-GRANT-006 has read, read**, write, write** and manage, and nothing
+# between read and write — so a fixture using it is certifying an authority sempods cannot grant.
 ACL_READ, ACL_WRITE, ACL_CONTROL = (URIRef(ACL + n) for n in ("Read", "Write", "Control"))
 PROFILE_MODES = {ACL_READ, ACL_WRITE, ACL_CONTROL}
 
@@ -829,7 +829,10 @@ def inspect_acr(graph: Graph, where: str) -> tuple[list[str], list[str]]:
     # is written, and here is where the writing is checked.
     for policy in roles["policy"]:
         modes = set(graph.objects(policy, P["allow"]))
-        for mode, implied in ((ACL_WRITE, {ACL_READ}), (ACL_CONTROL, {ACL_READ, ACL_WRITE})):
+        # Write covers Read for every policy. Whether Control closes over Read and Write depends on
+        # the block: resource management is the bundle, context `manage` is Control alone. The
+        # scenario check, which knows the block's kind, enforces the bundle.
+        for mode, implied in ((ACL_WRITE, {ACL_READ}),):
             missing = implied - modes if mode in modes else set()
             if missing:
                 errors.append(
@@ -941,7 +944,8 @@ def inspect_modes(terms, where: str, on: str, notes: list | None = None) -> list
         elif term not in PROFILE_MODES:
             errors.append(
                 f"{where}: {on} names {short(term)}, which sempods has no permission for — "
-                "SPS-GRANT-006 has read, write and manage and nothing between read and write"
+                "SPS-GRANT-006 has read, read**, write, write** and manage, and nothing between "
+                "read and write"
             )
     return errors
 
@@ -1068,14 +1072,9 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                 failures += inspect_modes(modes, where, "registration", notes)
                 # Service grants close like policy grants: SPS-GRANT-009
                 # has write covering read, and a write-only context is a state the model forbids
-                # rather than a narrower one.
-                if ACL_CONTROL in modes:
-                    failures.append(
-                        f"{where}: a registration grants acl:Control, which is management of an "
-                        "access control resource — the ACP mapping of sempods' manage permission is "
-                        "not settled yet (sempods-spec#163)"
-                    )
-                for mode, implied in ((ACL_WRITE, {ACL_READ}), (ACL_CONTROL, {ACL_READ, ACL_WRITE})):
+                # rather than a narrower one. `acl:Control` is the service's `manage`, which a pod
+                # may give it on an area of its own; it covers neither read nor write.
+                for mode, implied in ((ACL_WRITE, {ACL_READ}),):
                     if mode in modes and implied - modes:
                         failures.append(
                             f"{where}: a registration grants {short(mode)} without "
@@ -1209,19 +1208,25 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                             "both " + short(principal) + " and one application — a ceiling is a pair"
                         )
             failures += inspect_modes(modes, where, "policy", notes)
-            # `acl:Control` is reading and writing an access control resource. Context management
-            # also creates and deletes contexts and reaches slash-delimited descendants, so the
-            # profile gives it a sempods term of its own — which is not named yet, and until it is
-            # a context policy cannot spell `manage` at all.
-            # A ceiling may carry it too: bounding an application's *resource* management means
-            # spelling out what resource management is.
-            if ACL_CONTROL in modes and kind not in ("resource", "delegation"):
+            # `acl:Control` means two things here, so the block has to say which. On a context it
+            # is `manage`: administration alone, covering neither read nor write (SPS-GRANT-009).
+            # On a resource it is the management bundle, which the profile writes with Read and
+            # Write. A ceiling may carry the bundle too: bounding an application's *resource*
+            # management means spelling out what resource management is.
+            if ACL_CONTROL in modes and kind not in ("context", "resource", "delegation"):
                 failures.append(
-                    f"{where}: allows acl:Control outside an acr-resource or acr-delegation block. "
-                    "It is management of an access control resource; context management also "
-                    "creates, deletes and reaches descendants, and has a sempods term of its own "
-                    "that is not named yet"
+                    f"{where}: allows acl:Control outside an acr-context, acr-resource or "
+                    "acr-delegation block, so nothing says whether it is context manage or "
+                    "resource management"
                 )
+            if ACL_CONTROL in modes and kind in ("resource", "delegation"):
+                missing = {ACL_READ, ACL_WRITE} - modes
+                if missing:
+                    failures.append(
+                        f"{where}: a policy allows acl:Control without "
+                        + ", ".join(sorted(short(m) for m in missing))
+                        + " — resource management is the bundle, written out when the policy is"
+                    )
 
         # An inline policy nothing applies is the same silence as an unapplied shared one, and it
         # sits inside a graph whose other policy can carry every case in the file.
@@ -1753,16 +1758,16 @@ BROKEN = [
       "  acp:accessControl [ acp:apply <https://a.example/shared> ] ] .\n"
       "<https://a.example/shared> acp:allow acl:Write .\n```\n"
       "```turtle context"), "a shared artifact has one version"),
-    ("acl:Control outside a resource decision",
+    ("resource management without the whole bundle",
      ("```turtle acr\n[ a acp:AccessControlResource ;\n"
       "  acp:resource <https://a.example/c> ;\n"
       "  acp:accessControl [ acp:apply <#p> ] ] .\n"
       "<#p> a acp:Policy ; acp:allow acl:Read ;",
-      "```turtle acr-context\n[ a acp:AccessControlResource ;\n"
+      "```turtle acr-resource\n[ a acp:AccessControlResource ;\n"
       "  acp:resource <https://a.example/c> ;\n"
       "  acp:accessControl [ acp:apply <#p> ] ] .\n"
-      "<#p> a acp:Policy ; acp:allow acl:Read, acl:Write, acl:Control ;"),
-     "outside an acr-resource or acr-delegation block"),
+      "<#p> a acp:Policy ; acp:allow acl:Read, acl:Control ;"),
+     "a policy allows acl:Control without acl:Write"),
     ("an access control smuggled into a policy block",
      ("```turtle context", "```turtle policy\n[ a acp:AccessControl ; acp:apply "
       "<https://a.example/q> ] .\n<https://a.example/q> a acp:Policy ; acp:allow acl:Read ;\n"
@@ -1948,12 +1953,9 @@ BROKEN = [
       "  <https://example.invalid/runner#in> <https://a.example/c> ;\n"
       "  <https://example.invalid/runner#grants> acl:Read, acl:Write ] .\n```\n"
       "```turtle context"), "a fixture supplies one current grant set per client and context"),
-    ("a registration granting acl:Control",
-     ("```turtle context", "```turtle registered\n"
-      "[ <https://example.invalid/runner#client> <did:web:svc.example> ;\n"
-      "  <https://example.invalid/runner#in> <https://a.example/c> ;\n"
-      "  <https://example.invalid/runner#grants> acl:Read, acl:Write, acl:Control ] .\n```\n"
-      "```turtle context"), "a registration grants acl:Control"),
+    ("acl:Control in a block that does not say whether it is a context or a resource",
+     ("acp:allow acl:Read ;", "acp:allow acl:Read, acl:Control ;"),
+     "allows acl:Control outside an acr-context, acr-resource or acr-delegation block"),
     ("a registration naming no context",
      ("```turtle context", "```turtle registered\n"
       "[ <https://example.invalid/runner#client> <did:web:svc.example> ;\n"

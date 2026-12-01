@@ -46,7 +46,8 @@ cannot represent it as an absent row when another policy still grants access. Ac
 that restriction would widen access. Rejecting it preserves the native-store boundary without a
 fallback evaluator on the request path.
 
-Close modes at ingestion: the current sempods write grant includes read
+Close modes at ingestion: `write` includes `read`, `write**` includes `read**`, a `**` form includes
+its plain form, and `manage` includes neither
 ([`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009)). ACP does not infer that closure.
 The proposed positive shape and closure need validation even when policy comes from an owner.
 
@@ -78,8 +79,9 @@ membership-cache invalidation problem; it does not itself prove freshness of an 
 transaction ordering or performance. Policy-expression caches also need invalidation when policy
 changes. An implementation would have to measure and validate both paths.
 
-The [manage-coverage choice](acp-profile.md#remaining-choices) affects sandbox construction:
-inheritance can retain path prefixes; materialized descendant policies need enumeration or a reverse
+The [descendant-coverage choice](acp-profile.md#remaining-choices) affects sandbox construction
+through `read**` and `write**`; `manage` reads nothing and adds nothing to the sandbox. Inheritance
+can retain path prefixes; materialized descendant policies need enumeration or a reverse
 index. Reverse lookup still has to evaluate conjunctions, membership and the other request facts.
 
 Three enforcement strategies explain the tradeoff illustrated by the group scenario:
@@ -107,6 +109,8 @@ writes. No management route or implementation of that validation is supplied her
 
 ## Consent presentation
 
-In the proposed management design, `manage` permits making a context public. A consent interface
-would need to communicate that authority clearly. This is a consequence to evaluate with the API
-and delegation design, not a specification of a particular screen or a currently available call.
+`manage` permits creating a public context. Since #161 the consent for `manage` has to say that the
+application can give others access within its reach
+([`SPS-AUTH-072`](../../../spec/core/auth.md#SPS-AUTH-072)), and a pod may require the person's
+approval for such a change ([`SPS-AUTH-069`](../../../spec/core/auth.md#SPS-AUTH-069)). Neither
+specifies a particular screen.

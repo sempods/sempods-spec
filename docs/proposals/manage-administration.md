@@ -1,6 +1,6 @@
 # Make `manage` the administration of a context subtree
 
-Status: Partly adopted; non-normative.
+Status: Adopted; non-normative.
 Owning issue: [#156](https://github.com/sempods/sempods-spec/issues/156)
 Adoption: the [grants chapter](../../spec/core/grants.md) now defines the five permissions, with
 `manage` as administration. A manager may delete a context, and the registry shows a context's
@@ -18,7 +18,9 @@ its guarantees (`SPS-AUTH-069` to `-071`) and the consent for `manage` (`SPS-AUT
 deleted `SPS-AUTH-044`. It did not adopt the class table below.
 [#162](https://github.com/sempods/sempods-spec/issues/162) made the MCP `authorize` tool
 acknowledge only a bearer that can read or write, left `manage` out of the MCP instructions, and
-deleted `SPS-MCP-008`. The other sub-issues of #156 own the rest.
+deleted `SPS-MCP-008`. [#163](https://github.com/sempods/sempods-spec/issues/163) aligned the
+proposals, guides and examples, and mapped `manage` to `acl:Control` in the ACP profile. With it,
+every sub-issue of #156 is done; this text keeps the rationale and the owner-console cases.
 
 ## Purpose and scope
 
