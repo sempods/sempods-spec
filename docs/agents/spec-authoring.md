@@ -56,8 +56,8 @@ Choosing the level:
 
 A section of a chapter has three layers. It opens with what the reader can do there, with an
 example. Then come the requirements, one obligation each. It ends with a table of cases where a
-reader would otherwise have to work them out. Only the requirements bind; the opening and the cases
-agree with them and cite them.
+reader would otherwise have to work them out. Only the requirements bind. The opening and the cases
+must agree with them. Each case cites the requirement it shows.
 
 Subject and voice: name the actor. "The server MUST reject…", "A client MUST NOT assume…". A
 requirement in the passive voice hides who is bound by it, and in a protocol with two sides that is
