@@ -13,7 +13,10 @@ hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`.
 [#160](https://github.com/sempods/sempods-spec/issues/160) made `manageableContext` mean that
 `manage` reaches a context, left a pod's internal policy model to the pod, and removed the delegation
 types from context names. The catalogue reports no management anchors; it lists registered contexts
-only. The other sub-issues of #156 own the rest, including the confirmation signal.
+only. [#161](https://github.com/sempods/sempods-spec/issues/161) adopted the approval signal and
+its guarantees (`SPS-AUTH-069` to `-071`) and the consent for `manage` (`SPS-AUTH-072`), and
+deleted `SPS-AUTH-044`. It did not adopt the class table below. The other sub-issues of #156 own
+the rest.
 
 ## Purpose and scope
 
@@ -177,8 +180,8 @@ created later, including the first context of an empty pod.
 
 A delegation of the root anchor is not empty on an empty pod, so the flow issues the token, also
 when the request includes `public-read`. An intersection is empty only where it gives neither data nor
-administration; only then do [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014) and
-[`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) answer `consent_required`.
+administration; only then does [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014) answer
+`consent_required`. #161 deleted `SPS-AUTH-044`, which refused such a token.
 
 When the pod changes owner, only the former owner's implicit authority ends:
 
@@ -380,7 +383,7 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | `SPS-AUTH-013`, `-014`, `-015`, deleted by #159 | the pod decides whether a service may hold `manage`; the root rule is [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005) |
 | [`SPS-AUTH-064`](../../spec/core/auth.md#SPS-AUTH-064), [`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014), [`-015`](../../spec/core/index.md#SPS-CORE-015) | the confirmation challenge: resource metadata, a new answer in the error model, after authorization |
 | [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013), [`-028`](../../spec/core/grants.md#SPS-GRANT-028) | intersect the request, the approval and the effective authority per permission and reach |
-| [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), [`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) | an intersection that administers is not empty, also on a pod without contexts |
+| [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), `SPS-AUTH-044` (deleted in #161) | an intersection that administers is not empty, also on a pod without contexts |
 | [`SPS-CTX-017`](../../spec/modules/context-management.md#SPS-CTX-017), [`SPS-CTX-019`](../../spec/modules/context-management.md#SPS-CTX-019) | creation and deletion need `manage` reaching the target; the confirmation signal applies; deletion as administration |
 | [`SPS-CTX-033`](../../spec/core/contexts.md#SPS-CTX-033), [`-034`](../../spec/core/contexts.md#SPS-CTX-034) | `manageableContext` alone for a `manage` holder |
 | [`SPS-CTX-024`](../../spec/core/contexts.md#SPS-CTX-024), [`SPS-CORE-017`](../../spec/core/index.md#SPS-CORE-017) | `manage` authorizes the registry within its reach; outside it, hidden equals absent |
@@ -420,10 +423,7 @@ hidden context still answers as an absent one.
 
 ## Decisions requiring resolution
 
-- How the person selects independent modes and their reach, such as `write**` and `manage`, at
-  consent, without a context-naming OAuth scope
-  ([`SPS-AUTH-024`](../../spec/core/auth.md#SPS-AUTH-024)).
-  `write**` and `manage` are independent permissions, and
-  [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013) limits what the application receives.
-- Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
-  confirmation names the change it approves.
+None remain. #161 settled both earlier questions: the person selects each context and its
+permission at consent ([`SPS-AUTH-024`](../../spec/core/auth.md#SPS-AUTH-024)), and the signal
+needs no parameters ([`SPS-AUTH-069`](../../spec/core/auth.md#SPS-AUTH-069)). A request format for
+applications, such as RFC 9396 authorization details, can follow as an optional profile.

@@ -278,8 +278,8 @@ normally. An invalid presented identity assertion gives `access_denied`, not ano
 An interactive public-only approval can confirm that feature without identifying a person; it
 creates no private delegation. The existing prompt rules still apply, including `prompt=none`
 refusal without the required remembered identity/consent. For an otherwise valid request, issue
-the public-read access token even when no data is currently public. Replace AUTH-044 and the
-public-existence branch of GRANT-014 accordingly: the feature can be authorized independently of today's data, without querying or exposing a Context registry.
+the public-read access token even when no data is currently public. Replace the
+public-existence branch of GRANT-014 accordingly (#161 deleted AUTH-044): the feature can be authorized independently of today's data, without querying or exposing a Context registry.
 An ordinary private-delegation request with no surviving authority and no approved public-read
 scope still receives `consent_required`; explicit refusal remains `access_denied`.
 

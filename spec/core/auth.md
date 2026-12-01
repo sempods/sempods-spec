@@ -8,8 +8,9 @@ caller is identified.
 
 Profiles: OAuth 2.1 and RFC 6749, RFC 7636 (PKCE), RFC 7591 (Dynamic Client Registration),
 RFC 8252 §7.3 (native app redirect URIs), RFC 10017 (BCP 212, browser-based applications),
-RFC 9728 (Protected Resource Metadata), RFC 8414 (Authorization Server Metadata), OIDC Core 1.0
-§3.1.2.1 (`prompt`). Error codes are [`index.md`](index.md) §5.
+RFC 9728 (Protected Resource Metadata), RFC 8414 (Authorization Server Metadata), RFC 9470 (Step Up
+Authentication Challenge), OIDC Core 1.0 §3.1.2.1 (`prompt`). Error codes are
+[`index.md`](index.md) §5.
 
 ## 1. Flows
 
@@ -194,7 +195,8 @@ MUST NOT reject a `did:web:` authorization request solely because it carries no 
 
 <a id="SPS-AUTH-024"></a>
 **`SPS-AUTH-024`** — The standard delegation flow MUST NOT require a `scope` parameter naming
-contexts. The authorizing person selects contexts at consent time.
+contexts. The authorizing person selects each context and its permission at consent time, such as
+`notes#read` or `family#write**`.
 
 <a id="SPS-AUTH-025"></a>
 **`SPS-AUTH-025`** — The implementation MUST handle authorization success and error responses per
@@ -231,6 +233,19 @@ issued one.
 
 ## 5. Consent
 
+At consent, the person decides what an application receives
+([`SPS-GRANT-013`](grants.md#SPS-GRANT-013)).
+
+<a id="SPS-AUTH-072"></a>
+**`SPS-AUTH-072`** — Where a person delegates `manage`, the consent MUST say that the application
+can give others access to data within its reach. It MUST also say whether the application's changes
+need the person's approval.
+
+For example: "This app can give others access to `family` and everything below it. It does not ask
+you each time." On a pod that asks for no approval, delegating `manage` accepts such standing
+changes. A grant the application adds stays until someone withdraws it, also after the delegation
+ends.
+
 <a id="SPS-AUTH-026"></a>
 **`SPS-AUTH-026`** — Submitting a consent decision MUST require two independent things: a session
 established on the pod's own origin, and a token minted for that one consent screen and accepted
@@ -240,6 +255,67 @@ Neither alone is enough, and the reason is not defence in depth for its own sake
 lifted out of a page cannot be spent without the session; the session alone does not imply consent
 to anything. The single-use half is what stops a replay: a submission writes the selection as *the*
 grant set, so a replayable form could restore a selection the person has since narrowed.
+
+### Approving a change
+
+A pod can ask the person to approve a change before it makes it. Which changes need an approval is
+the pod's choice.
+
+For example, Alice's console holds `family#manage` and sends
+`PUT {pod}/_system/contexts/family/trip`. The pod wants Alice to approve this creation, so it
+answers:
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer error="insufficient_user_authentication",
+  resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"
+```
+
+The console sends Alice through a new authorization. The pod shows her the change: create
+`family/trip`, private. She approves it. The console sends the same request with its new token, and
+the pod creates the context.
+
+<a id="SPS-AUTH-069"></a>
+**`SPS-AUTH-069`** — Where the pod requires the person's approval for a change, it MUST answer
+`401` with the error `insufficient_user_authentication` of RFC 9470 and the `resource_metadata` of
+[`SPS-AUTH-064`](#SPS-AUTH-064). It MUST give this answer only after the request passed
+authorization, and only to a token a person authorized. It MUST answer a
+[service client](#service-clients) with `403` instead.
+
+A caller without the authority receives `403` as before
+([`SPS-CORE-018`](index.md#SPS-CORE-018)), so the answer reveals nothing to it. A service has no
+person who could approve, and a `401` would only send it into a loop.
+
+The challenge needs no further parameters. A pod may add `acr_values` or `max_age` as RFC 9470
+allows. The client starts an interactive authorization, not one with `prompt=none`
+([`SPS-AUTH-040`](#SPS-AUTH-040)), and sends the same request again with the token it receives.
+
+<a id="SPS-AUTH-070"></a>
+**`SPS-AUTH-070`** — An approval MUST cover exactly one change: its operation, its target and its
+content, for the client and the person it was given to. A context registered after the approval is
+another target, even at the same IRI.
+
+<a id="SPS-AUTH-071"></a>
+**`SPS-AUTH-071`** — The pod MUST count an approval as used once the change takes effect. It MUST
+NOT accept a used approval for a later request. This includes the same request sent again.
+
+An approval gives no authority. The pod still decides each request on the current grants
+([`SPS-GRANT-002`](grants.md#SPS-GRANT-002), [`SPS-GRANT-003`](grants.md#SPS-GRANT-003)).
+Submitting an approval is a consent decision, so [`SPS-AUTH-026`](#SPS-AUTH-026) applies. How the
+pod shows the change and remembers the approval is its own choice. RFC 9470 covers the sign-in, not
+the change. RFC 9396 authorization details are one way to bind an approval to its change.
+
+| Case | Result |
+|---|---|
+| The console creates `family/trip`, and the pod requires an approval | `401` with `insufficient_user_authentication` |
+| Alice approved, and the console sends the same request with its new token | `201` |
+| The console sends the approved request a second time | the approval is used and does not count again |
+| The console creates `family/party` with the approval for `family/trip` | `401`: another target |
+| The console creates `family/trip` as public with the approval for a private one | `401`: other content |
+| Alice withdraws the console's `family#manage` after she approved | `403`: the approval gives no authority |
+| Alice approved deleting `family/trip`; it is deleted and re-created before the console's request | `401`: the new context is another target |
+| A caller whose `manage` does not reach `family/trip` | `403`, never this `401` |
+| A service client, where the pod wants a person to approve | `403` |
 
 ## 6. Token endpoint
 
@@ -386,9 +462,8 @@ The precedence is: invalid assertion beats invalid scope beats absent assertion.
 credential is a hard signal, and quietly treating its bearer as an anonymous visitor is how a
 tampered token becomes a successful request.
 
-<a id="SPS-AUTH-044"></a>
-**`SPS-AUTH-044`** — Where the pod has no public context, the implementation MUST answer
-`consent_required` rather than issue a token that can read nothing.
+[`SPS-GRANT-014`](grants.md#SPS-GRANT-014) says when such a request receives `consent_required`
+instead of a token.
 
 ## 9. Identity
 
@@ -496,6 +571,9 @@ With a rejected token, the challenge includes `invalid_token`:
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer error="invalid_token", resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"
 ```
+
+A change that needs the person's approval carries `insufficient_user_authentication` instead
+([`SPS-AUTH-069`](#SPS-AUTH-069)).
 
 <a id="SPS-AUTH-065"></a>
 **`SPS-AUTH-065`** — The pod's resource metadata MUST set `resource` to its canonical base URL,

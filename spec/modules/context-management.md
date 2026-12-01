@@ -109,7 +109,9 @@ It also leaves statements in other contexts that mention `family`. They are data
 **`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the
 target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).
 
-Authorization failures follow [`SPS-CORE-018`](../core/index.md#SPS-CORE-018).
+Authorization failures follow [`SPS-CORE-018`](../core/index.md#SPS-CORE-018). A pod can also
+require the person's approval for a creation or a deletion. It then answers as
+[`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069) says.
 
 A caller whose only grant is `family#manage` can delete the private context `family` and its
 statements ([`SPS-CTX-017`](#SPS-CTX-017)). The caller cannot read those statements. Deleting a
