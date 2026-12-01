@@ -1,6 +1,6 @@
 # Access control
 
-Status: **Partly adopted; remaining design is proposed and non-normative.**
+Status: **Partly adopted; the remaining design is proposed or superseded; non-normative.**
 The conditional `state` echo is specified by [SPS-AUTH-025](../../spec/core/auth.md#SPS-AUTH-025)
 under [#10](https://github.com/sempods/sempods-spec/issues/10), with normative adoption in
 [PR #105](https://github.com/sempods/sempods-spec/pull/105).
@@ -11,11 +11,15 @@ and [SPS-OIDC-016](../../spec/modules/oidc.md#SPS-OIDC-016)–[018](../../spec/m
 Service registration and grant timing follow the narrowed core contract from
 [#125](https://github.com/sempods/sempods-spec/issues/125), adopted in
 [PR #127](https://github.com/sempods/sempods-spec/pull/127).
-Owning issue and adoption: [#68](https://github.com/sempods/sempods-spec/issues/68).
-The design was introduced by [#52](https://github.com/sempods/sempods-spec/pull/52); its merge did
-not adopt it. [#69](https://github.com/sempods/sempods-spec/issues/69) owns unresolved contract
-choices, [#70](https://github.com/sempods/sempods-spec/issues/70) their normative preparation, and
-[#72](https://github.com/sempods/sempods-spec/issues/72) validation against that candidate.
+The sharing rule is adopted as [`SPS-GRANT-034`](../../spec/core/grants.md#SPS-GRANT-034) (#156).
+Owning issue: [#68](https://github.com/sempods/sempods-spec/issues/68). The design was introduced by [#52](https://github.com/sempods/sempods-spec/pull/52);
+its merge did not adopt it.
+On 2026-12-01 [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped. A write without `?context=` now goes to the caller's default
+context ([#178](https://github.com/sempods/sempods-spec/pull/178)), and the read guarantees are to speak of the statements a caller may read. The
+implicit scope D, computed views and the non-destructive lifecycle proposed here are not pursued.
+#69 is done, #70, #71, #73 and #74 are closed, and #72 stays the validation matrix. This text is
+to be reduced to a decision record under #68. The authorization changes still open here, a `public-read` token without public data,
+consent and credential races, and refresh tokens for services, moved to [#176](https://github.com/sempods/sempods-spec/issues/176).
 
 ## Purpose
 

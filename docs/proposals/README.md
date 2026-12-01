@@ -35,15 +35,14 @@ useful; a maintained guide describes the adopted revision and links to its contr
 - [Pod and service discovery](pod-discovery.md) — proposed path-independent entry discovery,
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).
-- [Authorized data access](data-access.md) and [access control](access-control.md) — one proposal
-  for ordinary access without Context setup, core selection, optional management and policy-independent
-  guarantees. Normative adoption belongs to [#68](https://github.com/sempods/sempods-spec/issues/68).
+- [Authorized data access](data-access.md) and [access control](access-control.md) — superseded in
+  part. [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped on 2026-12-01 to a default context per caller ([#178](https://github.com/sempods/sempods-spec/pull/178)) and guarantees in
+  terms of statements. The open authorization changes moved to [#176](https://github.com/sempods/sempods-spec/issues/176).
 - [Protocol profiles](protocol-profiles.md) — recommended standards scope, OAuth/OIDC redirects,
-  service refresh, registration and MCP transport/error cases under #69. Records the adopted MCP
+  service refresh, registration and MCP transport/error cases, re-tested under #176. Records the adopted MCP
   discovery input and the independent client evidence remaining in #99.
 - [Discoverable Contexts and RDF registry descriptions](context-contract.md) — the core selection/optional
-  management boundary, default-access and lifecycle recommendations under #69/#68, including retained
-  source/media authority, last-Context removal and collection eligibility. #92/PR #93 owns the
+  management boundary, default-access and lifecycle recommendations, superseded by the re-scoped #68. #92/PR #93 owns the
   separate RDF registry adoption from the completed #90 recommendation; its normative chapters and
   maintained examples own those details.
 - [`manage` as administration](manage-administration.md) — adopted through

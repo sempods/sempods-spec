@@ -1,6 +1,6 @@
 # Discoverable Contexts and RDF registry descriptions
 
-Status: **Partly adopted in this revision; remaining recommendations are non-normative.**
+Status: **Partly adopted; the remaining recommendations are superseded; non-normative.**
 RDF registry adoption: [#92](https://github.com/sempods/sempods-spec/issues/92), implemented by
 [PR #93](https://github.com/sempods/sempods-spec/pull/93), owns descriptions, catalogues and creation
 response representations in the linked normative chapters. [#90](https://github.com/sempods/sempods-spec/issues/90)
@@ -8,9 +8,11 @@ is the completed recommendation source.
 Empty-registry lifecycle: [#37](https://github.com/sempods/sempods-spec/issues/37) /
 [PR #104](https://github.com/sempods/sempods-spec/pull/104) permits empty registries with the current
 context-management module; deletion remains destructive.
-Remaining proposal: [#69](https://github.com/sempods/sempods-spec/issues/69) owns the module/default-access
-and full lifecycle decisions; [#68](https://github.com/sempods/sempods-spec/issues/68), through #69–#74,
-owns their coordinated normative adoption. This document retains those non-normative recommendations.
+Remaining proposal: On 2026-12-01 [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped. A write without `?context=` now goes to the caller's default
+context ([#178](https://github.com/sempods/sempods-spec/pull/178)), and the read guarantees are to speak of the statements a caller may read. The
+implicit scope D, computed views and the non-destructive lifecycle proposed here are not pursued.
+#69 is done, #70, #71, #73 and #74 are closed, and #72 stays the validation matrix. This text is
+to be reduced to a decision record under #68.
 
 ## Scope and standards
 
