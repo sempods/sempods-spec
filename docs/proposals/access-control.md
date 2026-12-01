@@ -73,8 +73,8 @@ Its local origin/path validation still applies; it proves neither Alice's identi
 Each client identity needs its own permission, even if one app switches between these client types.
 
 A service uses Client Credentials and explicitly assigned service authority. It acts as itself,
-with no person represented by its token. Service `public-read` and OIDC scopes remain prohibited;
-a service can separately read public data without credentials. The
+with no person represented by its token. A service reads public data without credentials, so it
+needs no `public-read`; #159 deleted the separate prohibitions. The
 [service-client recommendation](#service-clients-and-registration-authority) separates that
 authority from the mechanism used to provision it.
 
@@ -121,7 +121,7 @@ Context-independent service authority and administrative boundaries:
   a client alone supplies no assignment authority. Assignment stays within the data and operations
   the administrator is authorized to grant.
 - Generalize service data authority beyond per-Context grants. Keep the service subject/class
-  distinction and the exclusions of `public-read` and OIDC scopes. Ordinary D access grants no
+  distinction ([`SPS-AUTH-017`](../../spec/core/auth.md#SPS-AUTH-017)). Ordinary D access grants no
   Context or pod administration.
 
 No common service-administration route, scope literal or consent sequence is proposed here.
