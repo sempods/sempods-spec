@@ -115,7 +115,7 @@ entity tag he knows, and a patch succeeds or fails on what is already there. Thi
 
 Three areas, three answers, and the pod tells a client which is which: `GET {pod}/_system/contexts`
 lists what the caller may reach and what they may write to
-([`SPS-CTX-021`](../spec/core/contexts.md#SPS-CTX-021)). Ben sees `recipes` and `trip`, and can write
+([`SPS-CTX-034`](../spec/core/contexts.md#SPS-CTX-034)). Ben sees `recipes` and `trip`, and can write
 to `trip`. He never learns that `finances` exists.
 
 Following the [discovery guidance](../spec/core/contexts.md#3-discovery), Ben's client can take

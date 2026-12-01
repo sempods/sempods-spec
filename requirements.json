@@ -1011,13 +1011,6 @@
       "withdrawn": false
     },
     {
-      "id": "SPS-CTX-003",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "An implementation MUST NOT introduce a permission abstraction above or beside the context — no project, no folder, no role, no group.",
-      "withdrawn": false
-    },
-    {
       "id": "SPS-CTX-004",
       "part": "core",
       "chapter": "spec/core/contexts.md",
@@ -1028,35 +1021,14 @@
       "id": "SPS-CTX-005",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "The management route and the context IRI MUST be the same string: `PUT {pod}/_system/contexts/apps/notes/public` manages exactly the context `{pod}/_system/contexts/apps/notes/public`.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-006",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "A context **delegated** to someone MUST carry a delegation type as its first path segment, followed by the delegate's identifier.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-007",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "The pod owner's identity MUST NOT appear in a context path.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-008",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "The delegation type `users` is reserved for guest contexts.",
+      "summary": "The management route and the context IRI MUST be the same string: `PUT {pod}/_system/contexts/family/trip` manages exactly the context `{pod}/_system/contexts/family/trip`.",
       "withdrawn": false
     },
     {
       "id": "SPS-CTX-009",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "An implementation MUST accept a freely chosen context name that breaks none of the structural rules — [`SPS-CTX-006`](../core/contexts.md#SPS-CTX-006), [`SPS-CTX-007`](../core/contexts.md#SPS-CTX-007), [`SPS-CTX-008`](../core/contexts.md#SPS-CTX-008), [`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010), [`SPS-CTX-011`](../core/contexts.md#SPS-CTX-011) and [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) in core, and `SPS-CTX-012` below.",
+      "summary": "An implementation MUST accept a freely chosen context name that breaks neither [`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010) nor [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013).",
       "withdrawn": false
     },
     {
@@ -1064,20 +1036,6 @@
       "part": "core",
       "chapter": "spec/core/contexts.md",
       "summary": "A context path MUST NOT contain the segment `_system`, anywhere in it.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-011",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "The delegation types `apps` and `users` MUST be reserved as the **first** path segment.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-012",
-      "part": "context-management",
-      "chapter": "spec/modules/context-management.md",
-      "summary": "A **type root** — a path consisting of a delegation type and one further segment, such as `apps/notes` — MUST NOT be creatable through the context management route.",
       "withdrawn": false
     },
     {
@@ -1091,7 +1049,7 @@
       "id": "SPS-CTX-014",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "This route MUST apply the naming rules on **creation only** — the structural ones core states, and `SPS-CTX-012` here.",
+      "summary": "This route MUST apply the naming rules on **creation only**.",
       "withdrawn": false
     },
     {
@@ -1112,7 +1070,7 @@
       "id": "SPS-CTX-017",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "`DELETE {pod}/_system/contexts/{path}` MUST remove the context together with its statements and the grants naming it, and MUST answer `204` on successful deletion.",
+      "summary": "`DELETE {pod}/_system/contexts/{path}` MUST remove the context together with its statements, and MUST answer `204` on successful deletion.",
       "withdrawn": false
     },
     {
@@ -1126,28 +1084,21 @@
       "id": "SPS-CTX-019",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "`PUT` and `DELETE` MUST require the pod owner, or a `#manage` grant covering the target context under the slash-delimited rule of [`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007).",
+      "summary": "`PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).",
       "withdrawn": false
     },
     {
       "id": "SPS-CTX-021",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "`GET {pod}/_system/contexts` MUST list the contexts visible to the caller, each with the permissions the caller effectively holds on it, and MUST separately name the contexts the caller may write to.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-022",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "This route is the authoritative client-visible view of effective context permissions.",
+      "summary": "`GET {pod}/_system/contexts` MUST return the caller's catalogue.",
       "withdrawn": false
     },
     {
       "id": "SPS-CTX-024",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "`GET {pod}/_system/contexts/{path}` MUST return what the registry holds for that context.",
+      "summary": "`GET {pod}/_system/contexts/{path}` MUST return the registry description of a context the caller can see.",
       "withdrawn": false
     },
     {
@@ -1168,14 +1119,7 @@
       "id": "SPS-CTX-027",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "Where the `public` flag is absent — including on a request with no body at all — the context MUST be created **private**.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-CTX-028",
-      "part": "core",
-      "chapter": "spec/core/contexts.md",
-      "summary": "A pod that does not provide the [context-management module](../modules/context-management.md) MUST have at least one registered context.",
+      "summary": "A first creation MUST make the context private when the request has no `public` flag, including a request without a body.",
       "withdrawn": false
     },
     {
@@ -1210,7 +1154,7 @@
       "id": "SPS-CTX-034",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "The catalogue relationships MUST report the requesting client's current effective read, write and manage permissions under [`grants`](grants.md), including implied modes, delegation limits and applicable public read.",
+      "summary": "The catalogue MUST report the current effective permissions of the requesting client, after its delegation limits and with public read where it applies to the request.",
       "withdrawn": false
     },
     {
@@ -1232,6 +1176,13 @@
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
       "summary": "Successful Context PUT responses (`200` and `201`) MUST return the registry RDF description defined by [`SPS-CTX-031`](../core/contexts.md#SPS-CTX-031) and [`SPS-CTX-032`](../core/contexts.md#SPS-CTX-032), using their content negotiation and [`SPS-CTX-036`](../core/contexts.md#SPS-CTX-036)'s cache isolation.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-CTX-038",
+      "part": "core",
+      "chapter": "spec/core/contexts.md",
+      "summary": "A client MUST treat the catalogue as information about this response, not as permission for a later request.",
       "withdrawn": false
     },
     {

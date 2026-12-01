@@ -6,14 +6,10 @@
 ([`../core/contexts.md`](../core/contexts.md)); what is optional is a client-facing surface for
 **creating and deleting** them.
 
-What is *not* here is what a context IRI may be. The reserved names, the delegation types, the shapes
-that cannot be addressed again — those bind however a context comes into existence, so they are core
-invariants and this chapter only enforces them at creation. A pod provisioned outside this interface
-is held to them all the same.
-
-A fixed deployment can provision its contexts outside this interface and omit the module;
-[`SPS-CTX-028`](../core/contexts.md#SPS-CTX-028) requires it to have at least one. A pod providing
-the module can have an empty registry and let its owner create the first context.
+What a context IRI may be is core ([`../core/contexts.md`](../core/contexts.md) §2), because it
+holds however a context comes into existence. This chapter enforces those rules when it creates one.
+A pod without the module provisions its contexts in its own way. A pod with the module can start
+with no context and let its owner create the first one.
 
 The requirements here carry `SPS-CTX-` identifiers, which is the same area the core contexts
 chapter uses. That is deliberate: `SPS-CORE-003` makes an identifier permanent from the `0.1` tag,
@@ -30,39 +26,35 @@ Profiles: RFC 9110. Error codes are [`../core/index.md`](../core/index.md) §5; 
 
 <a id="SPS-CTX-005"></a>
 **`SPS-CTX-005`** — The management route and the context IRI MUST be the same string:
-`PUT {pod}/_system/contexts/apps/notes/public` manages exactly the context
-`{pod}/_system/contexts/apps/notes/public`.
+`PUT {pod}/_system/contexts/family/trip` manages exactly the context
+`{pod}/_system/contexts/family/trip`.
 
 Internally, a pod can use its own identifiers. The client interface uses full IRIs under
 [`SPS-CTX-002`](../core/contexts.md#SPS-CTX-002).
 
 ## 2. What a context may be called
 
-The rules are permissive about names and strict about structure.
+A caller whose `manage` reaches `projects` can create `projects/alpha`. It cannot create
+`projects/_system/alpha`, because the segment `_system` is reserved.
 
 <a id="SPS-CTX-009"></a>
-**`SPS-CTX-009`** — An implementation MUST accept a freely chosen context name that breaks none of
-the structural rules — [`SPS-CTX-006`](../core/contexts.md#SPS-CTX-006),
-[`SPS-CTX-007`](../core/contexts.md#SPS-CTX-007), [`SPS-CTX-008`](../core/contexts.md#SPS-CTX-008),
-[`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010),
-[`SPS-CTX-011`](../core/contexts.md#SPS-CTX-011) and
-[`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) in core, and `SPS-CTX-012` below. `privat`,
-`2026-sommer` and `projects/alpha` are all valid.
+**`SPS-CTX-009`** — An implementation MUST accept a freely chosen context name that breaks neither
+[`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010) nor
+[`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013).
 
-<a id="SPS-CTX-012"></a>
-**`SPS-CTX-012`** — A **type root** — a path consisting of a delegation type and one further
-segment, such as `apps/notes` — MUST NOT be creatable through the context management route. Type
-roots are established by the control plane.
+| Path | Accepted | Rule |
+|---|---|---|
+| `privat`, `2026-sommer`, `projects/alpha`, `apps/sync` | yes | `SPS-CTX-009` |
+| `projects/_system/alpha` | no | [`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010) |
+| `projects//alpha`, with an empty segment | no | [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) |
 
 <a id="SPS-CTX-014"></a>
-**`SPS-CTX-014`** — This route MUST apply the naming rules on **creation only** — the structural
-ones core states, and `SPS-CTX-012` here. Reading and deleting MUST keep working for every context
-that exists, including shapes that predate a rule.
+**`SPS-CTX-014`** — This route MUST apply the naming rules on **creation only**. Reading and
+deleting MUST keep working for every context that exists, including shapes that predate a rule.
 
-A rule that made an existing context unreadable, or a type root undeletable, would be a one-way
-door. [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) is the exception that proves it: a path that
-was never addressable was never a context, whenever it was written — which is why it is an invariant
-in core rather than a check this route performs.
+So a naming rule added later cannot stop anyone from reading or deleting a context that already
+exists. [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) needs no such protection. A path that
+cannot be addressed was never a context, so nothing exists to read or delete.
 
 ## 3. Lifecycle
 
@@ -72,13 +64,11 @@ request body is OPTIONAL; where present it MAY carry a human-readable `label`, a
 a `public` flag.
 
 <a id="SPS-CTX-027"></a>
-**`SPS-CTX-027`** — Where the `public` flag is absent — including on a request with no body at all —
-the context MUST be created **private**.
+**`SPS-CTX-027`** — A first creation MUST make the context private when the request has no `public`
+flag, including a request without a body.
 
-This is [`SPS-CTX-030`](../core/contexts.md#SPS-CTX-030) applied to a request body: core requires a
-context to be private unless an explicit choice made it public, and here the choice is a field that
-may be absent. The body is optional, so the quiet path is the one without it, and a default of public
-would make omission the dangerous choice.
+A missing flag is no explicit choice ([`SPS-CTX-030`](../core/contexts.md#SPS-CTX-030)). The rule
+binds to the request, so a choice made elsewhere in advance cannot make the new context public.
 
 <a id="SPS-CTX-016"></a>
 **`SPS-CTX-016`** — `PUT` MUST be idempotent. Creating a context that already exists MUST answer
@@ -101,26 +91,23 @@ A client reads the registry with GET for its validator and conditional-read cont
 
 <a id="SPS-CTX-017"></a>
 **`SPS-CTX-017`** — `DELETE {pod}/_system/contexts/{path}` MUST remove the context together with
-its statements and the grants naming it, and MUST answer `204` on successful deletion.
+its statements, and MUST answer `204` on successful deletion.
 
-No refresh token rests on it: this specification gives one no binding to a context, and authority
-over a context is a grant ([`SPS-GRANT-001`](../core/grants.md#SPS-GRANT-001)). The grant removal
-above is what closes the window a re-created IRI would otherwise open. A module an implementation
-advertises may rest more on a context than this chapter does —
-[`SPS-MEDIA-021`](media.md#SPS-MEDIA-021) has the deletion reach media assignments.
+The grants anchored at the context go with it, and a context re-created at the same IRI does not
+bring them back ([`SPS-GRANT-017`](../core/grants.md#SPS-GRANT-017)). Another module may rest more
+on a context: [`SPS-MEDIA-021`](media.md#SPS-MEDIA-021) removes its media assignments.
 
 <a id="SPS-CTX-018"></a>
 **`SPS-CTX-018`** — Deletion MUST NOT cascade into sub-contexts. Deleting `R` leaves `R/sub` in
 place.
 
-The two preceding requirements read as a contradiction and are not. Deletion cascades through
-everything that *pointed at* the context and stops at everything that merely *sits below* it in the
-path. A sub-context is a separate context that shares a prefix, and [`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007) already refuses
-to treat a shared prefix as containment.
+Deleting `family` removes its statements, the grants anchored at it and, with the media module, its
+media assignments. It leaves `family/trip` in place, because a sub-context is a context of its own.
+It also leaves statements in other contexts that mention `family`. They are data in those contexts.
 
 <a id="SPS-CTX-019"></a>
-**`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or a `#manage` grant covering the
-target context under the slash-delimited rule of [`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007).
+**`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the
+target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).
 
 Authorization failures follow [`SPS-CORE-018`](../core/index.md#SPS-CORE-018).
 
@@ -128,9 +115,8 @@ A caller whose only grant is `family#manage` can delete the private context `fam
 statements ([`SPS-CTX-017`](#SPS-CTX-017)). The caller cannot read those statements. Deleting a
 context is administration of the context, not a write into it, so it needs no write grant.
 
-For example, an authenticated caller without `manage` on `apps/notes` receives `403` for a
-well-formed `PUT` whether that type root exists or not. The creation-only naming restriction does
-not turn the absent case into `400` for that caller.
+For example, an authenticated caller without `manage` reaching `family/trip` receives `403` for a
+well-formed `PUT`, whether `family/trip` exists or not.
 
 An authorized caller deleting its only visible context receives `204`, whether or not the pod
 contains other contexts. The owner can create a new context even after the registry becomes empty.

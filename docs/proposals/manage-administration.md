@@ -9,8 +9,11 @@ description within the manager's reach. The grant string is notation only.
 against [the vision](../vision.md). It deleted `SPS-GRANT-004`, `-010`, `-016`, `-021`, `-022`,
 `-027` and `-029`, and narrowed `-008` and `-017`.
 [#159](https://github.com/sempods/sempods-spec/issues/159) left to the pod whether a service may
-hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`. The other sub-issues of #156 own the
-rest, including the confirmation signal.
+hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`.
+[#160](https://github.com/sempods/sempods-spec/issues/160) made `manageableContext` mean that
+`manage` reaches a context, left a pod's internal policy model to the pod, and removed the delegation
+types from context names. The catalogue reports no management anchors; it lists registered contexts
+only. The other sub-issues of #156 own the rest, including the confirmation signal.
 
 ## Purpose and scope
 
@@ -121,8 +124,7 @@ the catalogue, which holds no data.
 The anchor is an exception for grant validation and delegation only. A grant otherwise names one
 context ([`SPS-GRANT-001`](../../spec/core/grants.md#SPS-GRANT-001),
 [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005)), and `{pod}/_system/contexts` names the
-catalogue, not a context ([`SPS-CTX-003`](../../spec/core/contexts.md#SPS-CTX-003),
-[`SPS-CTX-004`](../../spec/core/contexts.md#SPS-CTX-004),
+catalogue, not a context ([`SPS-CTX-004`](../../spec/core/contexts.md#SPS-CTX-004),
 [`SPS-CTX-033`](../../spec/core/contexts.md#SPS-CTX-033)). The catalogue IRI never becomes a context:
 it is never a member of an expansion, a count or the catalogue, never a data target and never a
 lifecycle target, also while the registry is empty.
@@ -369,7 +371,7 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | Requirement | Change |
 |---|---|
 | grants.md §2 grammar, [`SPS-GRANT-006`](../../spec/core/grants.md#SPS-GRANT-006) | five permission values; `**` is part of a value, not a wildcard |
-| [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005), [`SPS-GRANT-001`](../../spec/core/grants.md#SPS-GRANT-001), [`SPS-CTX-003`](../../spec/core/contexts.md#SPS-CTX-003), [`-004`](../../spec/core/contexts.md#SPS-CTX-004) | the root anchor, with `manage` only, as the one grant that names no context |
+| [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005), [`SPS-GRANT-001`](../../spec/core/grants.md#SPS-GRANT-001), [`SPS-CTX-004`](../../spec/core/contexts.md#SPS-CTX-004) | the root anchor, with `manage` only, as the one grant that names no context |
 | [`SPS-GRANT-007`](../../spec/core/grants.md#SPS-GRANT-007), [`-008`](../../spec/core/grants.md#SPS-GRANT-008) | the slash rule and the expansion apply to the `**` forms |
 | [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009) | `manage` implies neither `write` nor `read`; `write**` implies `read**` |
 | [`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011) | the owner holds the root anchor plus every data permission |
@@ -380,7 +382,7 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013), [`-028`](../../spec/core/grants.md#SPS-GRANT-028) | intersect the request, the approval and the effective authority per permission and reach |
 | [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), [`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) | an intersection that administers is not empty, also on a pod without contexts |
 | [`SPS-CTX-017`](../../spec/modules/context-management.md#SPS-CTX-017), [`SPS-CTX-019`](../../spec/modules/context-management.md#SPS-CTX-019) | creation and deletion need `manage` reaching the target; the confirmation signal applies; deletion as administration |
-| [`SPS-CTX-021`](../../spec/core/contexts.md#SPS-CTX-021), [`-034`](../../spec/core/contexts.md#SPS-CTX-034) | `manageableContext` alone for a `manage` holder |
+| [`SPS-CTX-033`](../../spec/core/contexts.md#SPS-CTX-033), [`-034`](../../spec/core/contexts.md#SPS-CTX-034) | `manageableContext` alone for a `manage` holder |
 | [`SPS-CTX-024`](../../spec/core/contexts.md#SPS-CTX-024), [`SPS-CORE-017`](../../spec/core/index.md#SPS-CORE-017) | `manage` authorizes the registry within its reach; outside it, hidden equals absent |
 | [`SPS-CORE-018`](../../spec/core/index.md#SPS-CORE-018) | a write with `manage` alone is refused like any write without `write` |
 | [`SPS-MEDIA-009`](../../spec/modules/media.md#SPS-MEDIA-009), [`-021`](../../spec/modules/media.md#SPS-MEDIA-021), [`-022`](../../spec/modules/media.md#SPS-MEDIA-022) | the `**` forms as the source of subtree read access; media assignments on deletion |
@@ -425,5 +427,3 @@ hidden context still answers as an absent one.
   [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013) limits what the application receives.
 - Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
   confirmation names the change it approves.
-- Whether the catalogue reports the caller's management anchors, so that a console can tell where it
-  may create when no context it administers is registered yet.
