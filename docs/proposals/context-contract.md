@@ -91,9 +91,9 @@ The [default-access sequences](data-access.md#default-access-acceptance-sequence
 [authorization cases](access-control.md#authorization-without-context-setup) own those guarantees.
 Choosing D grants nothing; permission on independent A does not authorize a write to D.
 
-The current contract still requires explicit Context selection on data writes. Its minimum count
-applies without context-management ([`SPS-CTX-028`](../../spec/core/contexts.md#SPS-CTX-028)); an empty
-registry with that module permits Context creation, not Context-free data writes. The recommendation
+The current contract still requires explicit Context selection on data writes. Since #160 it sets no
+minimum count of Contexts; an empty registry with context-management permits Context creation, not
+Context-free data writes. The recommendation
 changes both restrictions only through coordinated normative adoption.
 
 ### Stored and computed views

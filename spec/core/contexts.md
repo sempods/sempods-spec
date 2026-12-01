@@ -1,15 +1,13 @@
 # Contexts
 
-A **context** is a named graph in a pod, and it is the permission boundary. Not the resource, not
-the property, not a role. One concept carries the whole access-control model, which is why this
-chapter comes before [`grants`](grants.md) rather than inside it.
+A **context** is a named graph in a pod. It is also the unit of permission: a caller reads, writes
+or administers a context as a whole. For example, a caller with `notes#read` reads every statement in
+`notes` and none in `contacts`. This chapter says what a context is, what its IRI may look like, how a
+caller finds the contexts it may use, and how the control plane stays out of the data path.
 
 Creating and deleting contexts is a separate, optional surface:
-[`../modules/context-management.md`](../modules/context-management.md). What is here is what every
-pod has — what a context *is*, what its IRI may be, how a caller discovers the ones it may reach, and
-the boundary that keeps the control plane out of the data path. The naming rules are here rather than
-there for the reason that decides every such split: they bind however a context came into existence,
-and a pod provisioned outside that module still has contexts.
+[`../modules/context-management.md`](../modules/context-management.md). The rules here hold however
+a context came into existence, including contexts a pod provisions outside that module.
 
 **Status: this text decides, and can still change.** See [`../../GOVERNANCE.md`](../../GOVERNANCE.md).
 
@@ -32,76 +30,29 @@ default context, no unassigned statement, and no statement in two contexts at on
 **`SPS-CTX-002`** — A context MUST be identified by its full canonical IRI. An implementation MUST
 NOT expose an internal identifier in its place, and MUST NOT require a client to construct one.
 
-<a id="SPS-CTX-003"></a>
-**`SPS-CTX-003`** — An implementation MUST NOT introduce a permission abstraction above or beside
-the context — no project, no folder, no role, no group. Every permission attaches to a context,
-with one exception. Pod-wide `manage` attaches to the pod's context namespace
-([`SPS-GRANT-005`](grants.md#SPS-GRANT-005)).
+How a pod decides who may do what is its own choice. It may keep grants, ACP policies, roles or
+groups. Clients see the result as permissions on contexts ([`grants.md`](grants.md)).
 
-That last one is a requirement about what an implementation may *add*, which is unusual and
-deliberate. A role layer bolted on top would still be expressible in grants, and the two would
-disagree the first time somebody edited one of them.
+## 2. Context IRIs
 
-## 2. Where context IRIs live
+The contexts of a pod live in one namespace, and their names are otherwise free:
+
+```
+{pod}/_system/contexts/contacts
+{pod}/_system/contexts/projects/alpha
+{pod}/_system/contexts/events/public
+```
 
 <a id="SPS-CTX-004"></a>
 **`SPS-CTX-004`** — Context IRIs MUST live under `{pod}/_system/contexts/`. A context is
 control-plane state, so it inherits the reserved area's protection rather than needing a rule of its
 own.
 
-These bind however a context comes into existence. They are about what a context IRI *is* — which
-names are reserved, which shapes can be addressed again, what a path says about delegation — and a
-pod provisioned outside the context-management module holds itself to them exactly as one that
-creates contexts through a route does. What the module adds is the duty to *enforce* them at
-creation.
-
-<a id="SPS-CTX-006"></a>
-**`SPS-CTX-006`** — A context **delegated** to someone MUST carry a delegation type as its first
-path segment, followed by the delegate's identifier. A context the pod owner **keeps** MUST NOT
-carry one, and is otherwise named freely.
-
-```
-{pod}/_system/contexts/contacts                    ← the owner's own area
-{pod}/_system/contexts/projects/alpha              ← still the owner's; nesting is not a type
-{pod}/_system/contexts/apps/notes/public           ← delegated to an app
-```
-
-A type means delegation, not ownership. `apps/notes` does not say "belongs to the notes app"; it
-says "the area it may work in".
-
-<a id="SPS-CTX-007"></a>
-**`SPS-CTX-007`** — The pod owner's identity MUST NOT appear in a context path.
-
-Pod ownership is transferable and may be held by an organisation. Put the owner's WebID in every
-path and a transfer turns each of those IRIs into a lie — and `SPS-CTX-002` has already promised
-that the IRI is the identity, so it cannot be rewritten afterwards.
-
-<a id="SPS-CTX-008"></a>
-**`SPS-CTX-008`** — The delegation type `users` is reserved for guest contexts. This version of the
-specification does **not** define the path shape below it, and an implementation MUST NOT mint one.
-
-The intent is recorded so the name is not taken by something else: a guest's access is bound to them
-personally, so naming them in the path would say something that stays true — the deliberate
-exception to `SPS-CTX-007`, where the pod owner must never appear because ownership transfers.
-
-What is not settled is how an identity URI occupies a path segment. A WebID such as
-`https://id.example/alice#me` carries a scheme, an empty segment and a fragment, every one of which
-[`SPS-CTX-013`](#SPS-CTX-013) refuses — so the shape cannot simply be written down, and specifying
-an encoding for it before any implementation needs one is how a specification acquires a rule nobody
-can check. It waits for a guest implementation.
-
 <a id="SPS-CTX-010"></a>
 **`SPS-CTX-010`** — A context path MUST NOT contain the segment `_system`, anywhere in it.
 
 It is held free so that a context IRI can later carry `<context-iri>/_system/<operation>` for
-per-context operations. Context names and operation names are both open sets; without a reserved
-separator they eventually collide, and a name banned after the fact would break pods already using
-it.
-
-<a id="SPS-CTX-011"></a>
-**`SPS-CTX-011`** — The delegation types `apps` and `users` MUST be reserved as the **first** path
-segment. `users` is reserved without being implemented, so that the name cannot be taken by
-something else first.
+per-context operations.
 
 <a id="SPS-CTX-013"></a>
 **`SPS-CTX-013`** — A context path MUST be one that can be addressed again. Specifically, it MUST
@@ -113,14 +64,9 @@ harmless: both producers receive the path already decoded, so a stored `foo%23ba
 asked for as `foo#bar` — which is refused — and `foo%2Fbar` as `foo/bar`, which finds a different
 entry.
 
-<a id="SPS-CTX-028"></a>
-**`SPS-CTX-028`** — A pod that does not provide the
-[context-management module](../modules/context-management.md) MUST have at least one registered
-context.
-
-Without the module, contexts are provisioned outside this interface. The minimum keeps such a pod
-able to hold statements. With the module, a pod can start or become empty: the owner can create a
-context through `PUT`. Every stored statement still belongs to a context (`SPS-CTX-001`).
+A context IRI is permanent ([`SPS-CTX-002`](#SPS-CTX-002)), so its name should not carry anything
+that can change. Who owns the pod, who works in a context and who may use it all change. A name such
+as `alice-notes` or `apps/sync` stays when Alice leaves or another service takes over.
 
 <a id="SPS-CTX-030"></a>
 **`SPS-CTX-030`** — A context MUST be private unless it was made public by an explicit choice. This
@@ -128,30 +74,21 @@ holds however the context came into existence, including provisioning outside an
 specification defines.
 
 Pods are isolated by default (`AGENTS.md` §"Non-negotiable invariants"), and a context becomes
-readable without a grant because somebody said so — never because nobody said anything. The rule is
-stated here rather than only where a context is created, because the route that creates one is
-optional ([`../modules/context-management.md`](../modules/context-management.md)) and the guarantee
-is not: a pod without that module still has the context `SPS-CTX-028` requires, and it arrived
-without anybody calling anything.
+readable without a grant because somebody said so — never because nobody said anything.
 
 ## 3. Discovery
 
-<a id="SPS-CTX-021"></a>
-**`SPS-CTX-021`** — `GET {pod}/_system/contexts` MUST list the contexts visible to the caller,
-each with the permissions the caller effectively holds on it, and MUST separately name the contexts
-the caller may write to.
-
-<a id="SPS-CTX-022"></a>
-**`SPS-CTX-022`** — This route is the authoritative client-visible view of effective context
-permissions. An implementation MUST NOT require a client to derive them from an access token.
-
-*Client guidance:* take context IRIs from the catalogue or another pod response, and pass the full
-IRI in `?context=`. This keeps client code independent of the namespace layout. Read effective
-permissions from the catalogue too; a token's `scope` claim is not a context catalogue.
+A caller asks the catalogue `{pod}/_system/contexts` which contexts it can use, and what it may do
+with each. A caller with `notes#write` and `family#manage` sees `notes` as readable and writable,
+and `family` and every registered context below it as manageable.
 
 <a id="SPS-CTX-024"></a>
-**`SPS-CTX-024`** — `GET {pod}/_system/contexts/{path}` MUST return what the registry holds for that
-context. Where the caller cannot see the context, the response MUST be `404` — never `403`.
+**`SPS-CTX-024`** — `GET {pod}/_system/contexts/{path}` MUST return the registry description of a
+context the caller can see. A caller can see a context it may read, and one its `manage` reaches.
+
+Take context IRIs from the catalogue or another pod response, and pass the full IRI in `?context=`.
+This keeps client code independent of how a pod names its contexts. Read permissions from the
+catalogue too; an access token carries no grants ([`SPS-GRANT-001`](grants.md#SPS-GRANT-001)).
 
 ### RDF representations
 
@@ -188,16 +125,26 @@ empty sets have no RDF triples. The catalogue MUST NOT embed the individual Cont
 An empty catalogue MUST still return `200` with L's identity and collection type.
 
 <a id="SPS-CTX-034"></a>
-**`SPS-CTX-034`** — The catalogue relationships MUST report the requesting client's current effective
-read, write and manage permissions under [`grants`](grants.md), including implied modes, delegation
-limits and applicable public read. Visibility MUST require at least one such mode. A server MUST
-NOT substitute a person's broader rights or treat a copied catalogue statement as authorization.
-Clients MUST treat the summary as response-relative information, not permission for a later request.
+**`SPS-CTX-034`** — The catalogue MUST report the current effective permissions of the requesting
+client, after its delegation limits and with public read applied. `sps:readableContext` MUST hold
+the contexts it may read, `sps:writableContext` those it may write, and `sps:manageableContext`
+those its `manage` reaches ([`grants.md`](grants.md) §3). The catalogue MUST NOT report a person's
+broader rights to an application acting for that person.
 
-A `write` grant puts its context in both the readable and the writable set. A `manage` grant puts
-the contexts it reaches in the manageable set only. A caller who also holds `read` on such a context
-sees it in the readable set too. Anonymous callers see public Contexts through the readable relationship; invalid supplied credentials remain
-`401` under the authentication contract. Membership does not require data in the named graph.
+<a id="SPS-CTX-038"></a>
+**`SPS-CTX-038`** — A client MUST treat the catalogue as information about this response, not as
+permission for a later request.
+
+| Caller holds | `notes` | `family` | `family/kids` |
+|---|---|---|---|
+| `notes#write` | readable, writable | — | — |
+| `family#manage` | — | manageable | manageable |
+| `family#manage`, `family#read` | — | readable, manageable | manageable |
+| nothing; `notes` is public | readable | — | — |
+
+A context appears in the catalogue when the caller has at least one of the three relationships to
+it. It does not need to hold any data. An invalid credential still answers `401` under the
+authentication contract.
 
 <a id="SPS-CTX-035"></a>
 **`SPS-CTX-035`** — Successful registry and catalogue GET responses MUST supply strong ETags and

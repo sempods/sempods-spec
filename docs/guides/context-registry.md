@@ -114,7 +114,7 @@ retain the current Context membership, grant implications and lifecycle contract
 | Manager deletes its only visible C, with or without other hidden Contexts | `204` in both cases. C, its statements, grants and media assignments are removed; other Contexts remain. |
 | Owner deletes the pod's last C | `204`; the registry is empty. An authorized catalogue GET returns `200` with no Context entries. |
 | Owner creates C in an empty pod providing context-management | `201`; this also works after deleting the last Context. |
-| Pod does not provide context-management | At least one registered Context is provided outside this HTTP interface (SPS-CTX-028). |
+| Pod does not provide context-management | Its Contexts are provisioned outside this HTTP interface; the catalogue may be empty. |
 
 Normative sources: [`SPS-CTX-031`](../../spec/core/contexts.md#SPS-CTX-031)–
 [`SPS-CTX-036`](../../spec/core/contexts.md#SPS-CTX-036),

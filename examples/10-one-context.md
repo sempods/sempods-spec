@@ -77,7 +77,7 @@ Anna controls access to the whole context. Each recipe needs no separate policy.
 
 Her writes name the context with `?context=`
 ([`SPS-CRUD-007`](../spec/core/lod-crud.md#SPS-CRUD-007)). The catalogue gives a client that IRI and
-its effective permissions ([`SPS-CTX-021`](../spec/core/contexts.md#SPS-CTX-021)). Following the
+its effective permissions ([`SPS-CTX-034`](../spec/core/contexts.md#SPS-CTX-034)). Following the
 [discovery guidance](../spec/core/contexts.md#3-discovery) keeps the client independent of the
 namespace layout. The same approach works when there is one context or fifty.
 
