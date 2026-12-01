@@ -7,8 +7,10 @@ Adoption: the [grants chapter](../../spec/core/grants.md) now defines the five p
 description within the manager's reach. The grant string is notation only.
 [#158](https://github.com/sempods/sempods-spec/issues/158) adopted this and re-tested the chapter
 against [the vision](../vision.md). It deleted `SPS-GRANT-004`, `-010`, `-016`, `-021`, `-022`,
-`-027` and `-029`, and narrowed `-008` and `-017`. The other sub-issues of #156 own the rest,
-including the confirmation signal.
+`-027` and `-029`, and narrowed `-008` and `-017`.
+[#159](https://github.com/sempods/sempods-spec/issues/159) left to the pod whether a service may
+hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`. The other sub-issues of #156 own the
+rest, including the confirmation signal.
 
 ## Purpose and scope
 
@@ -23,7 +25,7 @@ That has costs:
 - An owner console that manages a pod for its owner needs no data, but `#manage` would give it all of
   it. Implementations work around this with privileged scopes outside the grant model.
 - A service's `#manage` root must be kept below the context namespace
-  ([`SPS-AUTH-014`](../../spec/core/auth.md#SPS-AUTH-014)), because at the root it would read
+  (`SPS-AUTH-014`, since deleted), because at the root it would read
   everything.
 - The catalogue cannot report administration without data access
   ([`SPS-CTX-034`](../../spec/core/contexts.md#SPS-CTX-034)), because no grant gives one without the
@@ -127,8 +129,9 @@ lifecycle target, also while the registry is empty.
 
 ### Who holds `manage`
 
-`manage` is held by people and by applications acting for a person. A service acting as itself holds
-only `read` and `write`, in either form. A delegation of `manage` is bounded by what the person holds,
+`manage` can be held by people, by applications acting for a person, and by services. Which of them
+a pod allows is its own choice (#159). The reference implementation, for example, gives a service
+`manage` only on an area of its own. A delegation of `manage` is bounded by what the person holds,
 like any other delegation ([`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013)). It ends when
 the person loses it.
 
@@ -141,7 +144,7 @@ and nothing else.
 | The owner | implicitly | ownership ends |
 | A person | yes, explicitly | the grant is withdrawn |
 | An application acting for a person | yes, within the person's grants | the person's grant or the delegation ends |
-| A service acting as itself | no | — |
+| A service acting as itself | where the pod allows it, typically on an area of its own | the grant is withdrawn |
 
 Every delegation is intersected per permission and per reach. If the person holds `notes#write` and
 `notes#read**`, and an application asks for `notes#write**`, the application receives `notes#write`
@@ -184,8 +187,9 @@ When the pod changes owner, only the former owner's implicit authority ends:
 | Grants a console added for others before the change | unchanged: they are the pod's policy, not the console's |
 | The former owner's console, after the former owner regains authority | nothing comes back by itself; a new delegation needs a new consent ([`SPS-GRANT-019`](../../spec/core/grants.md#SPS-GRANT-019)) |
 
-A service's own contexts are created for it by a person, for example when the person consents to the
-service. A service no longer creates sub-contexts itself.
+A service that holds `manage` on an area of its own creates its contexts there itself. Where a pod
+gives a service no `manage`, the pod creates them for it, for example when a person approves the
+service.
 
 ### Changes and fresh confirmation
 
@@ -203,7 +207,7 @@ not reversed. On a pod that asks for no confirmation, delegating `manage` is its
 for standing changes, and the consent tells the person so, as it tells them what any other
 permission allows.
 
-A manager adds grants for people, and `read` and `write` grants for services. It does not add to
+A manager adds grants for people and for services, as far as the pod allows. It does not add to
 or widen what an application holds for a person: that delegation changes only through the person's
 own consent ([`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013),
 [`SPS-GRANT-019`](../../spec/core/grants.md#SPS-GRANT-019)). It may withdraw a delegation within its
@@ -315,7 +319,7 @@ all of it, nested creation included.
 | A person holding `family#write**` reads `family/trip`, created after the grant | allowed |
 | An application holding `notes#read` reads `notes/work` | `404`: the plain form reaches `notes` only |
 | An application holding `notes#read**` reads `notes/work` | allowed |
-| A service asks for `apps/sync#manage` | refused: services hold `read` and `write` only |
+| A service asks for `apps/sync#manage` | the pod decides; where it agrees, the service administers `apps/sync` and below |
 | A manager deletes `family/trip` | the context and its data are gone; grants naming it go and delegations are recomputed ([`SPS-GRANT-017`](../../spec/core/grants.md#SPS-GRANT-017)); `family/trip/day1` stays ([`SPS-CTX-018`](../../spec/modules/context-management.md#SPS-CTX-018)) |
 | A holder of `family#manage` re-creates `family/trip` | an empty context; nothing deleted returns |
 | A holder of `family/trip#manage` deleted `family/trip` and tries to re-create it | `403`: its grant went with the context |
@@ -332,9 +336,10 @@ a subtree, and it appears where grants are listed. A privileged scope has none o
 unless an implementation adds them. With `manage` as administration, the owner's implicit authority,
 grants and delegations are the whole model.
 
-**Why services hold no `manage`.** A service has no person behind it to confirm a change, and its
-grants survive a change of owner. Administration of a person's data belongs to the person and the
-applications they delegate to.
+**Why a pod may keep `manage` from services.** A service has no person behind it to confirm a
+change, and its grants survive a change of owner. A pod for one person may therefore give a service
+`manage` only on an area of its own, or not at all. No client observes that choice, so the contract
+leaves it to the pod (#159).
 
 **Why a second form rather than cascading every grant.** Spaces have sub-spaces, and sharing a space
 with everything below it is common, so the subtree reach is needed once `manage` no longer gives it.
@@ -349,12 +354,12 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 - A holder of `#manage` alone loses read and write. Implementations migrate stored `R#manage` grants
   to `R#write**` for people, applications and services alike, which keeps exactly the data access
   `manage` gave. They keep no `manage`: administration now includes sharing, which none of them
-  held. A migration lists the people it converted, so the owner can give `manage` again where it is
-  wanted.
+  held. A migration lists the people and services it converted, so the owner can give `manage` again
+  where it is wanted.
 - An application converted that way can no longer create or delete contexts. It asks for `manage`
   in a new consent.
-- A service loses its `#manage` sandbox root and can no longer create sub-contexts. Its `#write**`
-  keeps reaching the sub-contexts it has.
+- A service loses its `#manage` sandbox root and can no longer create sub-contexts, until the pod
+  gives it `manage` on its area again. Its `#write**` keeps reaching the sub-contexts it has.
 - No existing `read` or `write` grant changes its reach.
 - A client that infers write access from `manageableContext` must read `writableContext`.
 - Privileged scopes that implementations defined for owner consoles become unnecessary.
@@ -370,7 +375,7 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | [`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011) | the owner holds the root anchor plus every data permission |
 | [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015) | recompute existing delegations when the person loses effective authority |
 | [`SPS-GRANT-028`](../../spec/core/grants.md#SPS-GRANT-028), [`-033`](../../spec/core/grants.md#SPS-GRANT-033) | expansion and absent targets for the `**` forms, kept as reach rather than a list of contexts |
-| [`SPS-AUTH-013`](../../spec/core/auth.md#SPS-AUTH-013), [`SPS-AUTH-014`](../../spec/core/auth.md#SPS-AUTH-014) | a service holds `read` and `write` only; the root rule moves to `SPS-GRANT-005` |
+| `SPS-AUTH-013`, `-014`, `-015`, deleted by #159 | the pod decides whether a service may hold `manage`; the root rule is [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005) |
 | [`SPS-AUTH-064`](../../spec/core/auth.md#SPS-AUTH-064), [`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014), [`-015`](../../spec/core/index.md#SPS-CORE-015) | the confirmation challenge: resource metadata, a new answer in the error model, after authorization |
 | [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013), [`-028`](../../spec/core/grants.md#SPS-GRANT-028) | intersect the request, the approval and the effective authority per permission and reach |
 | [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), [`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) | an intersection that administers is not empty, also on a pod without contexts |
@@ -396,7 +401,7 @@ at ingestion and builds service sandboxes from `manage`; and
 **Other proposals.** [Access control](access-control.md) already separates read, data-write and
 view-management authority; this applies that to grants. Its peer section changes: a manager changes
 only what lies within its reach, and withdrawing another `manage` is a change. Its service-client
-section gains that services hold no `manage`. In [context-contract.md](context-contract.md), the
+section gains that the pod decides whether a service may hold `manage`. In [context-contract.md](context-contract.md), the
 compatibility phase that keeps `manage ⇒ read/write` ends, and the sentence that view management
 alone must not destroy source data goes. The non-destructive lifecycle it recommends stays a separate
 question; either lifecycle is a change under `manage`.

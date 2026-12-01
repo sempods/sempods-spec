@@ -31,7 +31,7 @@ about the client's *role*, not about its label.
 |---|---|---|
 | `did:web:*` | an application with a stable HTTPS origin | none — the identity *is* the origin |
 | `dyn:*` | an end-user client with no origin of its own | RFC 7591 dynamic registration |
-| service client | a backend acting inside its own sandbox | implementation-defined |
+| service client | a backend acting as itself, with grants the pod gives it | implementation-defined |
 
 ### `did:web:*` — origin-bound
 
@@ -102,39 +102,28 @@ reaches it from background-facing UI, where an unavoidable dialog is disruptive.
 
 ### Service clients
 
-How a service is registered and who assigns its grants are implementation choices. For example,
-a service can register without grants and receive access later. Its current grants determine
-access on each request ([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)).
+A service is a backend that acts as itself, with no person behind it. For example, an event service
+works in an area `events` of a pod. It holds `events#write**` and `events#manage`. So it can create
+private and public contexts in `events` and write to them while nobody is signed in.
 
-<a id="SPS-AUTH-013"></a>
-**`SPS-AUTH-013`** — A service client's grants MUST consist only of per-context grants. An
-implementation MUST NOT accept `public-read` or an OIDC scope for one.
-
-<a id="SPS-AUTH-014"></a>
-**`SPS-AUTH-014`** — An implementation MUST refuse a service client's `#manage` root that sits at or
-above the pod's context namespace.
-
-`<pod>#manage` and `<pod>/_system#manage` are both ancestors of every context on the pod, so the
-slash-delimited rule would make either of them match everything. Refusing the *position* rather than
-the two spellings somebody happened to think of is what makes this hold for the third spelling.
-
-<a id="SPS-AUTH-015"></a>
-**`SPS-AUTH-015`** — A service client's secret MUST be stored only as a slow one-way hash, and MUST
-be returned exactly once, at the moment it is minted.
+How a service is registered, who gives it grants and whether it may hold `manage` are the pod's own
+choices. A service can also register without grants and receive access later. Its current grants
+decide each request ([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)). The pod tells the service the IRI
+of its area; the service does not build it from its own identifier
+([`SPS-CTX-002`](contexts.md#SPS-CTX-002)). A pod should store a service's secret only as a slow
+one-way hash, and show it only once, when it is issued.
 
 <a id="SPS-AUTH-016"></a>
-**`SPS-AUTH-016`** — An implementation MUST NOT let response timing reveal whether a client
-identifier is registered. A request naming an unknown client MUST perform equivalent work to one
-naming a known client.
+**`SPS-AUTH-016`** — The pod MUST NOT let its response time reveal whether a client identifier is
+registered. A request that names an unknown client MUST take as much work as one that names a known
+client.
 
 <a id="SPS-AUTH-017"></a>
-**`SPS-AUTH-017`** — A service token's `sub` MUST be the client identifier, and the token MUST be
-marked as belonging to the service class. A service token MUST NOT express a person.
+**`SPS-AUTH-017`** — In a service token, `sub` MUST be the client identifier, and the token MUST be
+marked as belonging to the service class. A service token MUST NOT represent a person.
 
-A backend acting outside its own sandbox, or an operation whose attribution to a person other
-parties must trust, is user-delegated work and belongs in the Authorization Code flow. That is a
-consequence of `SPS-AUTH-017` rather than a separate rule: there is no person in the token to
-attribute it to.
+Work done for a person belongs in the Authorization Code flow. A service token names no person, so
+no one can attribute its operations to a person.
 
 ## 3. Redirect URIs
 

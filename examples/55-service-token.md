@@ -6,8 +6,8 @@ architecture or an implemented service. See the
 [fixture assumptions](../docs/guides/acp-fixtures.md).
 
 A log shipper writes into a pod every few minutes. It has read and write grants on the `logs`
-context ([`SPS-AUTH-013`](../spec/core/auth.md#SPS-AUTH-013)). How it was registered and who assigned
-those grants are implementation choices.
+context. How it was registered and who gave it those grants are the pod's own choices
+([service clients](../spec/core/auth.md#service-clients)).
 
 That makes it the one caller the delegation formula does not describe. There is no person, the
 subject **is** the client ([`SPS-AUTH-017`](../spec/core/auth.md#SPS-AUTH-017)), and there is no
