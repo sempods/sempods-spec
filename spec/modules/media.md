@@ -88,7 +88,8 @@ only works if the others are fixed too.
 the rules of [`SPS-CRUD-007`](../core/lod-crud.md#SPS-CRUD-007).
 
 Media is control-plane state that is nonetheless context-bound. It is the one part of the control
-plane that takes `?context=`.
+plane that takes `?context=`. An upload without `?context=` is assigned to the caller's default
+context ([`SPS-CTX-039`](../core/contexts.md#SPS-CTX-039)).
 
 <a id="SPS-MEDIA-007"></a>
 **`SPS-MEDIA-007`** — `PUT` MUST be idempotent, and `DELETE` MUST be ensure-absent: dropping an

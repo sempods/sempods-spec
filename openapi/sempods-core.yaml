@@ -271,7 +271,7 @@ paths:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/IfNoneMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-007, SPS-CRUD-008, SPS-CRUD-011, SPS-CRUD-012, SPS-CRUD-031, SPS-CRUD-032, SPS-CRUD-033, SPS-CRUD-034, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-007, SPS-CTX-039, SPS-CRUD-008, SPS-CRUD-011, SPS-CRUD-012, SPS-CRUD-031, SPS-CRUD-032, SPS-CRUD-033, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         content:
@@ -993,12 +993,15 @@ components:
     WriteContext:
       name: context
       in: query
-      required: true
+      required: false
       schema: { type: string, format: uri }
       description: |
-        Exactly one, on every write. Missing or repeated is `400` — and repetition is judged on the
-        parameter's occurrence count, so `?context=valid&context=` is repeated. Write failures
-        follow `SPS-CORE-018`; an authorized request naming an unregistered context is `404`.
+        At most once. Without it the write targets the caller's default context (SPS-CTX-039).
+        An empty value or a repeated parameter is `400`, and repetition is judged on the
+        parameter's occurrence count, so `?context=valid&context=` is repeated. An empty value
+        never selects the default context. Write failures follow `SPS-CORE-018`, including a
+        caller without a default context or without write authority there (`403`); an
+        authorized request naming an unregistered context is `404`.
 
     ReadContext:
       name: context

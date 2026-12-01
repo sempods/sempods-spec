@@ -320,8 +320,9 @@ challenge defined above.
 the HTTP query surface ([`SPS-SPARQL-020`](../core/sparql.md#SPS-SPARQL-020)).
 
 <a id="SPS-MCP-020"></a>
-**`SPS-MCP-020`** — A write tool MUST carry its target context as an argument, and MUST resolve
-exactly one.
+**`SPS-MCP-020`** — A write tool MUST accept its target context as an optional argument, and MUST
+resolve exactly one target: the context it names or, without one, the caller's default context
+([`SPS-CRUD-007`](../core/lod-crud.md#SPS-CRUD-007)).
 
 <a id="SPS-MCP-021"></a>
 **`SPS-MCP-021`** — Tools MUST accept absolute IRIs only, and MUST perform no prefix or CURIE

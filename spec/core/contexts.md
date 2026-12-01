@@ -25,7 +25,7 @@ governs caching. Error codes are [`index.md`](index.md) §5.
 
 <a id="SPS-CTX-001"></a>
 **`SPS-CTX-001`** — Every statement stored in a pod MUST belong to exactly one context. There is no
-default context, no unassigned statement, and no statement in two contexts at once.
+unassigned statement and no statement in two contexts at once.
 
 <a id="SPS-CTX-002"></a>
 **`SPS-CTX-002`** — A context MUST be identified by its full canonical IRI. An implementation MUST
@@ -36,6 +36,19 @@ A client sees one named graph per context. Its name is the context IRI.
 
 How a pod decides who may do what is its own choice too. It may keep grants, ACP policies, roles or
 groups. Clients see the result as permissions on contexts ([`grants.md`](grants.md)).
+
+A caller that writes without naming a context writes to its default context. For example, Alice
+places a notes app in `family/notes` at consent, so the app's statements land there.
+
+<a id="SPS-CTX-039"></a>
+**`SPS-CTX-039`** — The pod MUST determine at most one default context for each caller at a time.
+A default context MUST be a registered context. Where the pod has exactly one registered context,
+that context MUST be the default context of every caller.
+
+The pod may use one default context for every caller, or one per application, for example the one
+the person chooses at consent. A client does not need to know its default context, and the contract
+does not tell it. [`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)
+says how a write uses it.
 
 ## 2. Context IRIs
 

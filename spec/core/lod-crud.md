@@ -90,8 +90,10 @@ on a read, and both meanings hold on both layers.
 ### Writes
 
 <a id="SPS-CRUD-007"></a>
-**`SPS-CRUD-007`** — Every write MUST carry exactly one `?context=`. A write with none MUST be
-`400`; a write with the parameter repeated MUST be `400`.
+**`SPS-CRUD-007`** — A write MAY carry one `?context=`. Its target context is the context it names
+or, without the parameter, the caller's default context ([`SPS-CTX-039`](contexts.md#SPS-CTX-039)).
+A `?context=` with an empty value MUST be `400` and MUST NOT select the default context. A write
+with the parameter repeated MUST be `400`.
 
 <a id="SPS-CRUD-008"></a>
 **`SPS-CRUD-008`** — The repetition rule MUST be applied to the parameter's *occurrence count*, not
@@ -103,6 +105,19 @@ accept a pod-relative context path which it resolves to the canonical IRI.
 
 Write failures follow the [core error model](index.md#SPS-CORE-014), including
 [`SPS-CORE-018`](index.md#SPS-CORE-018)'s protection of context existence.
+
+| Write | Outcome |
+|---|---|
+| `PUT` without `?context=` on a pod with one context, which the app may write | written to that context |
+| `PUT` without `?context=` from a notes app whose default context is `family/notes`, where it may write | written to `family/notes` |
+| `PUT` without `?context=` from a caller without a default context, or without write authority in it | `403` |
+| `PUT ?context=` with an empty value | `400`, never the default context |
+| `PUT ?context=family&context=` | `400`: two occurrences ([`SPS-CRUD-008`](#SPS-CRUD-008)) |
+| `PUT ?context=family` from a caller that may write `family` | written to `family`, whatever the default context is |
+
+A read without `?context=` still returns everything the caller may read
+([`SPS-CRUD-014`](#SPS-CRUD-014)). After a write to its default context, an app can therefore also
+see statements about the same resource from other contexts it may read.
 
 <a id="SPS-CRUD-011"></a>
 **`SPS-CRUD-011`** — The resource IRI and the target context are **independent dimensions**. An
@@ -116,7 +131,8 @@ never does.
 
 <a id="SPS-CRUD-012"></a>
 **`SPS-CRUD-012`** — Any `@graph` or context member inside a request body MUST be treated as
-advisory. Statements MUST be persisted in the context named by `?context=`.
+advisory. Statements MUST be persisted in the write's target context
+([`SPS-CRUD-007`](#SPS-CRUD-007)).
 
 <a id="SPS-CRUD-013"></a>
 **`SPS-CRUD-013`** — There is no atomic multi-context write, at any layer. An implementation MUST

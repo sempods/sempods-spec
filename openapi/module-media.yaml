@@ -52,8 +52,9 @@ paths:
       parameters:
         - name: context
           in: query
-          required: true
+          required: false
           schema: { type: string, format: uri }
+          description: At most once; without it the caller's default context (SPS-CRUD-007, SPS-CTX-039).
       x-sps-requirements: [SPS-CORE-018, SPS-MEDIA-003, SPS-MEDIA-004, SPS-MEDIA-005, SPS-MEDIA-006, SPS-MEDIA-011, SPS-MEDIA-019, SPS-MEDIA-020, SPS-MEDIA-026, SPS-MEDIA-028, SPS-AUTH-064]
       requestBody:
         required: true
@@ -128,8 +129,9 @@ paths:
       parameters:
         - name: context
           in: query
-          required: true
+          required: false
           schema: { type: string, format: uri }
+          description: At most once; without it the caller's default context (SPS-CRUD-007, SPS-CTX-039).
       x-sps-requirements: [SPS-CORE-018, SPS-MEDIA-006, SPS-MEDIA-007, SPS-MEDIA-008, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }
@@ -150,8 +152,9 @@ paths:
       parameters:
         - name: context
           in: query
-          required: true
+          required: false
           schema: { type: string, format: uri }
+          description: At most once; without it the caller's default context (SPS-CRUD-007, SPS-CTX-039).
       x-sps-requirements: [SPS-CORE-018, SPS-MEDIA-006, SPS-MEDIA-007, SPS-MEDIA-022, SPS-MEDIA-023, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }

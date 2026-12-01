@@ -289,7 +289,8 @@ read.
 **`SPS-GRANT-026`** — The pod MUST reject a write whose body contains a statement about a subject
 other than the target resource.
 
-A write names its one context itself ([`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)). For a
+A write has one target context: the one it names, or the caller's default context
+([`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)). For a
 well-formed direct HTTP write, the pod answers `401` for a missing or rejected token. It answers
 `403` for a valid token without write authority on the target ([`SPS-CORE-014`](index.md#SPS-CORE-014),
 [`SPS-CORE-015`](index.md#SPS-CORE-015), [`SPS-CORE-018`](index.md#SPS-CORE-018)). On a read, the

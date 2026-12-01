@@ -643,7 +643,7 @@
       "id": "SPS-CRUD-007",
       "part": "core",
       "chapter": "spec/core/lod-crud.md",
-      "summary": "Every write MUST carry exactly one `?context=`.",
+      "summary": "A write MAY carry one `?context=`.",
       "withdrawn": false
     },
     {
@@ -1204,6 +1204,13 @@
       "part": "core",
       "chapter": "spec/core/contexts.md",
       "summary": "A client MUST treat the catalogue as information about this response, not as permission for a later request.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-CTX-039",
+      "part": "core",
+      "chapter": "spec/core/contexts.md",
+      "summary": "The pod MUST determine at most one default context for each caller at a time.",
       "withdrawn": false
     },
     {
@@ -1791,7 +1798,7 @@
       "id": "SPS-MCP-020",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
-      "summary": "A write tool MUST carry its target context as an argument, and MUST resolve exactly one.",
+      "summary": "A write tool MUST accept its target context as an optional argument, and MUST resolve exactly one target: the context it names or, without one, the caller's default context ([`SPS-CRUD-007`](../core/lod-crud.md#SPS-CRUD-007)).",
       "withdrawn": false
     },
     {
