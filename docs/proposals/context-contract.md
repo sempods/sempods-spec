@@ -9,7 +9,8 @@ Empty-registry lifecycle: [#37](https://github.com/sempods/sempods-spec/issues/3
 [PR #104](https://github.com/sempods/sempods-spec/pull/104) permits empty registries with the current
 context-management module; deletion remains destructive.
 Remaining proposal: On 2026-12-01 [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped. A write without `?context=` now goes to the caller's default
-context ([#178](https://github.com/sempods/sempods-spec/pull/178)), and the read guarantees are to speak of the statements a caller may read. The
+context ([#178](https://github.com/sempods/sempods-spec/pull/178)). Planned but not yet adopted: the read
+guarantees will speak of the statements a caller may read. The
 implicit scope D, computed views and the non-destructive lifecycle proposed here are not pursued.
 #69 is done, #70, #71, #73 and #74 are closed, and #72 stays the validation matrix. This text is
 to be reduced to a decision record under #68.

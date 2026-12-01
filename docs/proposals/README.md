@@ -36,8 +36,8 @@ useful; a maintained guide describes the adopted revision and links to its contr
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).
 - [Authorized data access](data-access.md) and [access control](access-control.md) — superseded in
-  part. [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped on 2026-12-01 to a default context per caller ([#178](https://github.com/sempods/sempods-spec/pull/178)) and guarantees in
-  terms of statements. The open authorization changes moved to [#176](https://github.com/sempods/sempods-spec/issues/176).
+  part. [#68](https://github.com/sempods/sempods-spec/issues/68) was re-scoped on 2026-12-01 to a default context per caller, adopted in
+  [#178](https://github.com/sempods/sempods-spec/pull/178). Guarantees in terms of statements are planned. The open authorization changes moved to [#176](https://github.com/sempods/sempods-spec/issues/176).
 - [Protocol profiles](protocol-profiles.md) — recommended standards scope, OAuth/OIDC redirects,
   service refresh, registration and MCP transport/error cases, re-tested under #176. Records the adopted MCP
   discovery input and the independent client evidence remaining in #99.
