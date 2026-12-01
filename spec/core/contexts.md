@@ -42,11 +42,12 @@ places a notes app in `family/notes` at consent, so the app's statements land th
 
 <a id="SPS-CTX-039"></a>
 **`SPS-CTX-039`** — The pod MUST determine at most one default context for each caller at a time.
-A default context MUST be a registered context.
+A default context MUST be a registered context. Where the pod has exactly one registered context,
+that context MUST be the default context of every caller.
 
 The pod may use one default context for every caller, or one per application, for example the one
-the person chooses at consent. A pod with one context uses that one. A client does not need to know
-its default context, and the contract does not tell it. [`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)
+the person chooses at consent. A client does not need to know its default context, and the contract
+does not tell it. [`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)
 says how a write uses it.
 
 ## 2. Context IRIs
