@@ -55,10 +55,13 @@ choosing, and can prove it.
 
 - **Pod**: a tenant / account boundary. Implementations may use separate repositories/stores per pod.
 - **Context**: named graph / RDF context. Every statement belongs to exactly one context.
-- **Grant**: a permission on a context, written `<context-iri>#read|write|manage`. Durable
-  server-side policy, resolved per request — it never travels in an access token.
-- **Scope**: an OAuth scope in the RFC 6749 sense — a coarse feature capability such as
-  `public-read`. These *do* travel in the token.
+- **Grant**: what someone may do with a context. The pod keeps grants on its server and checks
+  them on every request. There are five permissions: `read`, `read**`, `write`, `write**` and
+  `manage`. A grant names a context or, for pod-wide `manage`, the context namespace. This
+  repository writes a grant as `<anchor>#<permission>`, for example `notes#read`. An access token
+  never contains a grant.
+- **Scope**: an OAuth scope in the RFC 6749 sense. A feature scope such as `public-read` names a
+  capability, and the access token carries the feature scopes it was granted.
 - **Core**: the chapters every implementation must satisfy. No opt-out, no partial core.
 - **Module**: an optional, separately versioned chapter set. An implementation advertises which ones
   it provides; it does not silently omit them.
@@ -76,7 +79,10 @@ the affected requirements, these invariants and the corresponding contract views
 
 1. Every statement always has exactly one Context (named graph).
 2. Read sandbox: a request can only read contexts it has read rights for.
-3. Write sandbox: a request can only write into contexts it has write rights for.
+3. Write sandbox: a request can only write into contexts it has write rights for. One named
+   exception: deleting a context through the lifecycle is administration of the context, not a
+   write into it, and needs `manage` instead
+   ([`SPS-CTX-019`](spec/modules/context-management.md#SPS-CTX-019)).
 4. A CRUD write names its target context explicitly — there is no implicit fallback context.
 5. Pods are isolated by default. No cross-pod access without an explicit, spec-defined sync
    mechanism.
@@ -91,7 +97,9 @@ the affected requirements, these invariants and the corresponding contract views
 - Errors are deterministic HTTP status codes.
 - **A requirement that leaks context topology is a defect in the specification.** The pattern to
   keep: a caller who asks for a context they cannot read gets the same answer as one asking about a
-  context that holds nothing.
+  context that holds nothing. One qualification: within a caller's `manage` reach, the registry
+  shows that a context exists and what its description says, never its statements
+  ([`SPS-CORE-017`](spec/core/index.md#SPS-CORE-017)).
 
 ## Core and modules
 
@@ -193,7 +201,7 @@ Vision, proposals and fixture explanation:
   adoption, based on the completed #90 recommendation
 - [Access control](docs/proposals/access-control.md) — proposed policy-independent guarantees,
   delegation, revocation, query equivalence, mutation boundaries and sharing design
-- [`manage` as administration](docs/proposals/manage-administration.md) — proposed `manage` without
+- [`manage` as administration](docs/proposals/manage-administration.md) — partly adopted `manage` without
   data access, the `**` subtree forms, the pod-wide anchor, who holds it and the confirmation signal
   under #156
 - [Protocol profiles](docs/proposals/protocol-profiles.md) — remaining #69 standards/profile

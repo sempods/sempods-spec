@@ -151,10 +151,10 @@ written here.
 # nothing
 ```
 
-This is what [`SPS-GRANT-016`](../spec/core/grants.md#SPS-GRANT-016) already demands for
-applications, in a shape one step deeper: revocation is a **recomputation** and not a string match,
-because what has to go is derived rather than named. Extending it from *what an application received*
-to *what a person passed on* is the same instruction with a longer chain to walk.
+When a person loses authority, the pod recomputes what they delegated to each application
+([`SPS-GRANT-015`](../spec/core/grants.md#SPS-GRANT-015)). This example applies the same idea to the
+proposed reader resharing. When Alice withdraws Bob's access, Carla loses the access she received
+through Bob.
 
 ## The same withdrawal, if Carla was granted directly too
 
