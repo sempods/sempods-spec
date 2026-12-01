@@ -102,11 +102,14 @@ has to be visible before the caller has any access at all.
 
 <a id="SPS-MCP-011"></a>
 **`SPS-MCP-011`** — Calling it MUST produce the `401` challenge of `SPS-MCP-009`, unless the
-bearer's grants let it read or write a context. With such a bearer and no re-authorization request,
-the call MUST be an idempotent acknowledgement.
+bearer's grants let it read or write a context, or the call is the replay of
+[`SPS-MCP-013`](#SPS-MCP-013). With such a bearer and no re-authorization request, the call MUST be
+an idempotent acknowledgement.
 
 `manage` alone lets a bearer read or write nothing, and no MCP tool administers. So a bearer whose
-only grant is `family#manage` receives the challenge.
+only grant is `family#manage` receives the challenge. The person may still approve only `manage`
+in the round trip that follows. The replay is then acknowledged and names no writable context, so
+the client does not loop.
 
 <a id="SPS-MCP-029"></a>
 **`SPS-MCP-029`** — The `authorize` tool MUST declare exactly one argument, a boolean
@@ -128,6 +131,7 @@ recover access stops working across implementations, which is the one thing it c
 |---|---|---|---|
 | none | `401` challenge | nothing from it; public contexts only | `401` challenge |
 | `family#manage` only | `401` challenge | nothing from it | tool error ([`SPS-MCP-018`](#SPS-MCP-018)) |
+| `family#manage` only, in the replay after the round trip | acknowledgement, no writable context | nothing from it | tool error |
 | `family#read**` | acknowledgement, no writable context | reads it, also when it was created after the grant | tool error |
 | `notes#write`, `family#manage` | acknowledgement naming `notes` | nothing from it | tool error |
 

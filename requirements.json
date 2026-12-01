@@ -1728,7 +1728,7 @@
       "id": "SPS-MCP-011",
       "part": "mcp",
       "chapter": "spec/modules/mcp.md",
-      "summary": "Calling it MUST produce the `401` challenge of `SPS-MCP-009`, unless the bearer's grants let it read or write a context.",
+      "summary": "Calling it MUST produce the `401` challenge of `SPS-MCP-009`, unless the bearer's grants let it read or write a context, or the call is the replay of [`SPS-MCP-013`](#SPS-MCP-013).",
       "withdrawn": false
     },
     {
