@@ -1,11 +1,8 @@
 # Protocol profiles for the data-access contract
 
 Status: **Proposed; non-normative.**
-Owning decision issue: [#69](https://github.com/sempods/sempods-spec/issues/69), under
-[#68](https://github.com/sempods/sempods-spec/issues/68).
-Adoption: [#70](https://github.com/sempods/sempods-spec/issues/70) prepares selected requirements,
-[#71](https://github.com/sempods/sempods-spec/issues/71) their views and
-[#72](https://github.com/sempods/sempods-spec/issues/72) their validation; #74 owns adoption.
+Owning issue: [#176](https://github.com/sempods/sempods-spec/issues/176), split from [#68](https://github.com/sempods/sempods-spec/issues/68) on 2026-12-01. It re-tests each profile against the vision;
+the earlier adoption path through #70, #71 and #74 is closed.
 No change proposed here is adopted by merging this document.
 
 ## Boundary
