@@ -1072,8 +1072,8 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                 if ACL_CONTROL in modes:
                     failures.append(
                         f"{where}: a registration grants acl:Control, which is management of an "
-                        "access control resource — SPS-AUTH-013 limits services to per-context grants, "
-                        "and context management has a sempods term of its own that is not named yet"
+                        "access control resource — the ACP mapping of sempods' manage permission is "
+                        "not settled yet (sempods-spec#163)"
                     )
                 for mode, implied in ((ACL_WRITE, {ACL_READ}), (ACL_CONTROL, {ACL_READ, ACL_WRITE})):
                     if mode in modes and implied - modes:

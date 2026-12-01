@@ -107,16 +107,15 @@ says `write` covers `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-0
 such rule, so the implication is applied when the policy is written — a policy saying only
 `acl:Write` would grant only that to anyone reading it as plain ACP.
 
-The implication itself is not politeness: a write path is a read oracle — a conditional request, an
-entity tag, a patch that succeeds or fails on what is already there — so
-[`SPS-GRANT-010`](../spec/core/grants.md#SPS-GRANT-010) refuses to pretend that read can be withheld
-from somebody who may write.
+A write can reveal what is stored. A conditional write tells Ben whether the stored data matches an
+entity tag he knows, and a patch succeeds or fails on what is already there. This is one reason
+`write` includes `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)).
 
 ## What the client sees
 
 Three areas, three answers, and the pod tells a client which is which: `GET {pod}/_system/contexts`
 lists what the caller may reach and what they may write to
-([`SPS-CTX-021`](../spec/core/contexts.md#SPS-CTX-021)). Ben sees `recipes` and `trip`, and can write
+([`SPS-CTX-034`](../spec/core/contexts.md#SPS-CTX-034)). Ben sees `recipes` and `trip`, and can write
 to `trip`. He never learns that `finances` exists.
 
 Following the [discovery guidance](../spec/core/contexts.md#3-discovery), Ben's client can take

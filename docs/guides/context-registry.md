@@ -92,7 +92,9 @@ retain the current Context membership, grant implications and lifecycle contract
 
 | Setup/request | Required result or invariant |
 |---|---|
-| Read, write and manage callers GET C | Same registry description, no caller rights; catalogue respectively includes read, read/write and read/write/manage links. |
+| A caller holding only `read` on private C | `GET C` returns the registry description, which names no caller permissions. The catalogue links C with `sps:readableContext`. |
+| A caller holding only `write` on private C | The same description. The catalogue links C with `sps:readableContext` and `sps:writableContext`. |
+| A caller holding only `manage` on private C | The same description. The catalogue links C with `sps:manageableContext`. |
 | Anonymous caller; C public | Catalogue includes C as readable; description is visible. Supplied invalid credentials give `401` with a Bearer challenge, even when data is public; RFC 6750 recommends `error="invalid_token"` for an invalid or expired token. |
 | Caller cannot see C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
 | GET C/L without Accept, with JSON-LD, or with application/json | `200` canonical JSON-LD; the JSON alias does not select a legacy DTO. |
@@ -112,7 +114,7 @@ retain the current Context membership, grant implications and lifecycle contract
 | Manager deletes its only visible C, with or without other hidden Contexts | `204` in both cases. C, its statements, grants and media assignments are removed; other Contexts remain. |
 | Owner deletes the pod's last C | `204`; the registry is empty. An authorized catalogue GET returns `200` with no Context entries. |
 | Owner creates C in an empty pod providing context-management | `201`; this also works after deleting the last Context. |
-| Pod does not provide context-management | At least one registered Context is provided outside this HTTP interface (SPS-CTX-028). |
+| Pod does not provide context-management | Its Contexts are provisioned outside this HTTP interface; the catalogue may be empty. |
 
 Normative sources: [`SPS-CTX-031`](../../spec/core/contexts.md#SPS-CTX-031)–
 [`SPS-CTX-036`](../../spec/core/contexts.md#SPS-CTX-036),

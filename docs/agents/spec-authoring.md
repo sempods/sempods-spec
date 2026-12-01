@@ -14,6 +14,10 @@ issue; a substantial design may link a proposal. Check that the actor belongs to
 scope, that the obligation is testable, and that it states one thing an implementer can satisfy or
 violate. Split independent obligations so a conformance report can identify which failed.
 
+A change to a chapter applies the same test to the requirements it touches. Many were taken over
+from the reference implementation without it. Remove one the test no longer supports, or one another
+requirement already covers, as [§5](#5-withdraw-never-delete) allows.
+
 ### Standards incorporation
 
 Apply [`SPS-CORE-021`](../../spec/core/index.md#SPS-CORE-021): the chapter's SPS requirements select
@@ -49,6 +53,13 @@ Choosing the level:
 - **`MAY`** — genuinely free. Note that a `MAY` still needs a requirement ID whenever a client is
   entitled to *rely on either outcome*, because that is a testable statement about the client's
   obligations.
+
+A section of a chapter has three layers. It opens with what the reader can do there, with an
+example. Then come the requirements, one obligation each. It ends with a table of cases where a
+reader would otherwise have to work them out. The requirements bind. A standards profile that a
+chapter declares binds as well, within the scope its requirements select
+([`SPS-CORE-021`](../../spec/core/index.md#SPS-CORE-021)). Examples and cases are informative. They
+must agree with the requirements, and each case cites the requirement it shows.
 
 Subject and voice: name the actor. "The server MUST reject…", "A client MUST NOT assume…". A
 requirement in the passive voice hides who is bound by it, and in a protocol with two sides that is

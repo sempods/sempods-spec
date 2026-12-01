@@ -46,6 +46,10 @@ useful; a maintained guide describes the adopted revision and links to its contr
   source/media authority, last-Context removal and collection eligibility. #92/PR #93 owns the
   separate RDF registry adoption from the completed #90 recommendation; its normative chapters and
   maintained examples own those details.
+- [`manage` as administration](manage-administration.md) — partly adopted. The grants chapter now
+  has five permissions, including pod-wide `manage`. The proposal also describes owner consoles and
+  the fresh-confirmation signal. [#156](https://github.com/sempods/sempods-spec/issues/156) tracks
+  adoption.
 - [Authorization implementation support](authorization-implementation/README.md) — a possible ACP
   profile and native-state design retained solely for [#64](https://github.com/sempods/sempods-spec/issues/64)'s
   disposition under the temporary implementation-support exception.

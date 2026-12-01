@@ -114,4 +114,4 @@ sps:manageableContext
   rdfs:label "manageable Context"@en ;
   rdfs:domain sd:GraphCollection ;
   rdfs:range sd:NamedGraph ;
-  rdfs:comment "Links a registry catalogue to a Context for which the requesting client has effective manage permission under the applicable Context contract. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
+  rdfs:comment "Links a registry catalogue to a Context that the requesting client's effective manage permission reaches: the client administers this Context and those below it, which gives it no data access by itself. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
