@@ -49,19 +49,31 @@ implementation proposal support. An implementation's behavior does not establish
 owns the framework direction. Use [spec authoring](spec-authoring.md#standards-incorporation) to
 select and declare standards profiles; implementation documentation is not a source of obligations.
 
-**3. Make it easy to read and use.** Write for someone building their first pod. Use a natural,
-welcoming tone, familiar words and short sentences, with one main point per sentence. Keep the
-detail an implementer needs and use defined protocol terms consistently.
+**3. Make it easy to read and use.** Write for someone building their first pod, who may read
+English as a second language. Use a natural, welcoming tone, familiar words and short sentences.
+Keep the detail an implementer needs and use defined protocol terms consistently.
+[ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) is a good model for sentences,
+though not for its dictionary.
 
 - **Guide the reader.** Start with what they can do or need to know, then add the details. Let a
   concrete example make an unfamiliar idea clear. Keep conditions and exceptions precise.
+- **One idea per sentence.** A sentence that defines a term, lists its values and contrasts it with
+  another term is three sentences.
+- **Let the reader read straight through.** Do not split a clause with an insertion between dashes
+  or parentheses. Do not leave out words the reader has to supply, as in "a scope travels in the
+  token and a grant does not". Break up stacks of modifiers such as "durable server-side policy".
 - **Name the actor and action.** "The server rejects the request" is clearer than "Rejection of
   the request is performed". For normative wording, follow [spec authoring](spec-authoring.md#2-write-it).
-- **Say what the thing is.** Use "Make context management optional" instead of "Stop requiring
-  context management". This applies to headings, prose, test names and commit subjects. Keep real
-  prohibitions such as `MUST NOT`.
+- **Say what the thing is.** Say what it is or does before what it is not. Use "Make context
+  management optional" instead of "Stop requiring context management". This applies to headings,
+  prose, test names and commit subjects. Keep real prohibitions such as `MUST NOT`.
 - **Keep useful rationale.** Put history in commit messages. Keep a reason a reader needs to
   maintain the contract in a guide or proposal.
+
+For example, "A grant is durable server-side policy on a context — `read` or `write` — and never
+travels in a token" becomes "A grant says what someone may do with a context. For example,
+`notes#read` lets its holder read `notes`. The pod stores grants durably on its server. They never
+appear in an access token."
 
 **4. Check inherited obligations before assigning IDs.** Follow
 [spec authoring](spec-authoring.md#standards-incorporation) for profile scope and
