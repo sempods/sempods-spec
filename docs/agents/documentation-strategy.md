@@ -72,7 +72,7 @@ though not for its dictionary.
 
 For example, "A grant is durable server-side policy on a context — `read` or `write` — and never
 travels in a token" becomes "A grant says what someone may do with a context. For example,
-`notes#read` lets its holder read `notes`. The pod keeps grants on its server. They never appear
+`notes#read` lets its holder read `notes`. The pod stores grants durably on its server. They never appear
 in an access token."
 
 **4. Check inherited obligations before assigning IDs.** Follow
