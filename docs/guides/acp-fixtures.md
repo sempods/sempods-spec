@@ -33,7 +33,8 @@ boundary here is how the fixtures use it:
 - Modes are written explicitly. ACP supplies no sempods mode implication. The fixtures write
   `Read` beside `Write` to illustrate
   [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009). Their resource `Control` bundle is a
-  proposed mapping; the broader Context `manage` mode and its descendant coverage are not tested.
+  proposed mapping. Context `manage`, which maps to `Control` alone, and the descendant coverage of
+  the `**` forms are not tested.
 - Ordinary fixtures use a positive, non-inheriting shape. This is a fixture profile, not a sempods
   ACP requirement. The evaluator handles ACP negative constructs in its algorithm; the guards
   constrain what ordinary scenarios may contain.
@@ -78,8 +79,9 @@ retains those open mechanisms, including shared-policy authority and revalidatio
 
 Example 70 compares supplied end states for reader resharing. It tests no grant-writing operation,
 provenance tracking or revocation sweep. The
-[peer-manage alternative](../proposals/access-control.md#who-may-share-and-why-there-is-no-chain)
-is proposed; no interpersonal sharing API is specified.
+[`manage`-based sharing design](../proposals/access-control.md#who-may-share-and-why-there-is-no-chain)
+is adopted as [`SPS-GRANT-034`](../../spec/core/grants.md#SPS-GRANT-034); no interpersonal sharing
+API is specified.
 
 Future-contract validation and any changed cases belong to
 [#72](https://github.com/sempods/sempods-spec/issues/72). [Repository checks](repository-checks.md)

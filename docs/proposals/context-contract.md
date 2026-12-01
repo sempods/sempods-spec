@@ -28,13 +28,11 @@ The [vision's selection test](../vision.md#what-belongs-in-the-contract) separat
 | Context access profile | An advertised Context has registry RDF, a caller-authorized projection and an access summary. Its SPARQL projection is a logical named graph, including when computed over a store with no physical named graphs. |
 | Lifecycle | Optional context-management supplies authorized creation/deletion. External provisioning and administration remain implementation choices; core discovery/selection works without the module. |
 
-In the first RDF delivery, retain the current Context-mode implications for compatibility. In the
-full view contract, read, data-write and view-management authority are independent. A manager can
-register or remove a computed view without authority to edit, or even read, its sources. Where a
-membership-based policy profile implies read/write from manage, report the resulting modes;
-do not extend that implication to every view. Slash-bounded management limits administrative
-authority, not RDF containment or domain relationships. Neither wire-level grant parsing nor a
-particular policy representation follows from a Context's identity.
+The permissions are those of [grants.md §2](../../spec/core/grants.md#2-permissions) since #158:
+`write` includes `read`, and `manage` includes neither. A manager can register or remove a computed
+view without authority to edit, or even read, its sources. Slash-bounded management limits
+administrative authority, not RDF containment or domain relationships. Neither wire-level grant
+parsing nor a particular policy representation follows from a Context's identity.
 
 The baseline is the proposal and current contract at
 [`303d8aa`](https://github.com/sempods/sempods-spec/tree/303d8aa3acf3d7838e7c1a7062a705ab958d7954).
@@ -127,7 +125,7 @@ or inspect hidden resource existence to decide the summary. Storage of grants or
 |---|---|
 | `readableContext` | The caller may select C's authorized data projection, possibly empty. Resource rules still filter that projection. It does not promise access to all of C's sources. |
 | `writableContext` | C supports the membership-write contract and the caller has scope-level authority for selected data writes. Additional target, payload and complete-effect checks can refuse an individual mutation. |
-| `manageableContext` | The management module provides lifecycle for C and the caller has authority to manage that view. External CMS administration alone does not qualify; without the module this set is empty. Data access is independent. |
+| `manageableContext` | Adopted by #160: the caller's `manage` reaches C ([`SPS-CTX-034`](../../spec/core/contexts.md#SPS-CTX-034)), with or without the management module. It implies no data access. |
 
 Absence of a mode means that operation class is unavailable to this caller at the represented state;
 it is not permission to try a broader fallback. A model with only resource-dependent rules still
@@ -185,11 +183,11 @@ The RDF registry surface from #90 is adopted separately under
 [#92](https://github.com/sempods/sempods-spec/issues/92). Its normative owners are
 [`SPS-CTX-031`](../../spec/core/contexts.md#SPS-CTX-031)–
 [`SPS-CTX-036`](../../spec/core/contexts.md#SPS-CTX-036) and
-[`SPS-CTX-037`](../../spec/modules/context-management.md#SPS-CTX-037), with
-[representations and HTTP verification cases](../guides/context-registry.md).
-Current grant implications, creation input/effects and destructive deletion remain in force.
-The independent read/write/manage modes above and the optional lifecycle effects below remain
-recommendations under #69. Keeping management optional does not settle its deletion semantics.
+[`SPS-CTX-037`](../../spec/modules/context-management.md#SPS-CTX-037), with [representations and
+HTTP verification cases](../guides/context-registry.md). Creation input/effects and destructive
+deletion remain in force. The independent `manage` permission is adopted (#158). The read and write
+meanings for computed views above and the optional lifecycle effects below remain recommendations
+under #69. Keeping management optional does not settle its deletion semantics.
 
 Current context-management permits deletion of the last Context and owner creation in an empty
 registry under [`SPS-CTX-017`](../../spec/modules/context-management.md#SPS-CTX-017) and
@@ -228,8 +226,7 @@ It remains retained; lack of a readable projection is not evidence that it is di
 implementation may offer separately authorized source administration for recovery or deletion.
 This proposal adds no recovery endpoint, mandatory archive, retention timer or storage schema.
 A new view over those sources needs explicit provisioning and fresh authority; ordinary Context
-creation at the old IRI is not recovery. This retention cost is intentional: view-management
-permission alone must not destroy source data. Storage reclamation without changing these logical
+creation at the old IRI is not recovery. Storage reclamation without changing these logical
 outcomes remains an implementation choice.
 
 ### Lifecycle authorization and completion
@@ -456,7 +453,7 @@ discovery cases with empty and nonempty graphs.
 | Same pod; resource GET and find selecting unknown C, or explicit empty selection | Resource `404`, find successful empty result; never D or unsupported-feature `400`. Malformed selectors remain `400`. |
 | Empty registry, with or without management; consented ordinary resource PUT | Write to D `201`, registry still empty. Storage may use an internal default Context. No consent: write `403`. |
 | CMS spaces C/E over D; no management; catalogue GET and selected reads | Visible spaces have readable relationships and descriptions, no manageable relationships. Selection works through core; no Context creation/setup is needed. |
-| Same CMS pod; CMS owner requests conformance and catalogue | Both `200`; no management module declaration or manageable relationships. CMS ownership does not supply a sempods lifecycle API. |
+| Same CMS pod; CMS owner requests conformance and catalogue | Both `200`; no management module declaration. Manageable relationships follow `manage` reach, not the module. CMS ownership does not supply a sempods lifecycle API. |
 | Management advertised; permitted Context creation, then ordinary data creation | Context PUT `201`; ordinary PUT still writes D. Context creation neither redirects D nor becomes a prerequisite for the data write. |
 | No physical named graphs; computed C selects Alice's tasks from D; ordinary creation and then assignee update | C includes the matching task, then drops it when it no longer matches. No Context-membership write was needed. |
 | C has child path C/sub and both views select the same task | No domain relation or RDF containment is inferred from the path; updates to shared source data can change both projections. |
@@ -486,11 +483,11 @@ model. Their vocabulary properties and representations are owned by the normativ
 [Kotlin #180](https://github.com/sempods/sempods-kotlin/issues/180), coordinating #166/#176.
 
 Full adoption of ordinary access without Context setup, core discovery/selection and optional
-context-management remains under #69–#74/#68.
-It must review the default-access resolution and settle authentication/delegation decisions, then
-align core/module versions, stored/computed projections, membership-write limits, independent
-modes, Context-free data writes and the [lifecycle/media cases](#lifecycle-acceptance-cases).
-Retention without a public recovery API and the changed media assignment/type rules require explicit
-review and compatibility treatment; they are not corrections to the current destructive contract. The adopted RDF slice
-advertises no new module and does not satisfy #68's adoption gate. The
-[data-access inventory](data-access.md#requirement-changes-to-prepare) owns the wider impact.
+context-management remains under #69–#74/#68. It must review the default-access resolution and
+settle authentication/delegation decisions, then align core/module versions, stored/computed
+projections, membership-write limits, independent modes (adopted for `manage` by #158), Context-free
+data writes and the [lifecycle/media cases](#lifecycle-acceptance-cases). Retention without a public
+recovery API and the changed media assignment/type rules require explicit review and compatibility
+treatment; they are not corrections to the current destructive contract. The adopted RDF slice
+advertises no new module and does not satisfy #68's adoption gate. The [data-access
+inventory](data-access.md#requirement-changes-to-prepare) owns the wider impact.
