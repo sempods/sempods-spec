@@ -93,8 +93,8 @@ Choosing D grants nothing; permission on independent A does not authorize a writ
 
 The current contract still requires explicit Context selection on data writes. Since #160 it sets no
 minimum count of Contexts; an empty registry with context-management permits Context creation, not
-Context-free data writes. The recommendation
-changes both restrictions only through coordinated normative adoption.
+Context-free data writes. The proposal to allow data writes without explicit Context selection still
+needs normative adoption.
 
 ### Stored and computed views
 

@@ -11,8 +11,9 @@ against [the vision](../vision.md). It deleted `SPS-GRANT-004`, `-010`, `-016`, 
 [#159](https://github.com/sempods/sempods-spec/issues/159) left to the pod whether a service may
 hold `manage`, and deleted `SPS-AUTH-013`, `-014` and `-015`.
 [#160](https://github.com/sempods/sempods-spec/issues/160) made `manageableContext` mean that
-`manage` reaches a context, left a pod's internal policy model to the pod, and deleted the context
-naming rules. The other sub-issues of #156 own the rest, including the confirmation signal.
+`manage` reaches a context, left a pod's internal policy model to the pod, and removed the delegation
+types from context names. The catalogue reports no management anchors; it lists registered contexts
+only. The other sub-issues of #156 own the rest, including the confirmation signal.
 
 ## Purpose and scope
 
@@ -426,5 +427,3 @@ hidden context still answers as an absent one.
   [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013) limits what the application receives.
 - Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
   confirmation names the change it approves.
-- Whether the catalogue reports the caller's management anchors, so that a console can tell where it
-  may create when no context it administers is registered yet.

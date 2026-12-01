@@ -34,21 +34,27 @@ Internally, a pod can use its own identifiers. The client interface uses full IR
 
 ## 2. What a context may be called
 
-The rules are permissive about names and strict about structure.
+A caller whose `manage` reaches `projects` can create `projects/alpha`. It cannot create
+`projects/_system/alpha`, because the segment `_system` is reserved.
 
 <a id="SPS-CTX-009"></a>
 **`SPS-CTX-009`** — An implementation MUST accept a freely chosen context name that breaks neither
 [`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010) nor
-[`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013). `privat`, `2026-sommer`, `projects/alpha` and
-`apps/sync` are all valid.
+[`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013).
+
+| Path | Accepted | Rule |
+|---|---|---|
+| `privat`, `2026-sommer`, `projects/alpha`, `apps/sync` | yes | `SPS-CTX-009` |
+| `projects/_system/alpha` | no | [`SPS-CTX-010`](../core/contexts.md#SPS-CTX-010) |
+| `projects//alpha`, with an empty segment | no | [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) |
 
 <a id="SPS-CTX-014"></a>
 **`SPS-CTX-014`** — This route MUST apply the naming rules on **creation only**. Reading and
 deleting MUST keep working for every context that exists, including shapes that predate a rule.
 
-A rule that made an existing context unreadable or undeletable would be a one-way door. [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) is the exception that proves it: a path that
-was never addressable was never a context, whenever it was written — which is why it is an invariant
-in core rather than a check this route performs.
+So a naming rule added later cannot stop anyone from reading or deleting a context that already
+exists. [`SPS-CTX-013`](../core/contexts.md#SPS-CTX-013) needs no such protection. A path that
+cannot be addressed was never a context, so nothing exists to read or delete.
 
 ## 3. Lifecycle
 
@@ -57,8 +63,12 @@ in core rather than a check this route performs.
 request body is OPTIONAL; where present it MAY carry a human-readable `label`, a `description`, and
 a `public` flag.
 
-A request without the `public` flag, or without a body, creates a private context: only an explicit
-choice makes a context public ([`SPS-CTX-030`](../core/contexts.md#SPS-CTX-030)).
+<a id="SPS-CTX-027"></a>
+**`SPS-CTX-027`** — A first creation MUST make the context private when the request has no `public`
+flag, including a request without a body.
+
+A missing flag is no explicit choice ([`SPS-CTX-030`](../core/contexts.md#SPS-CTX-030)). The rule
+binds to the request, so a choice made elsewhere in advance cannot make the new context public.
 
 <a id="SPS-CTX-016"></a>
 **`SPS-CTX-016`** — `PUT` MUST be idempotent. Creating a context that already exists MUST answer
@@ -74,7 +84,7 @@ description defined by [`SPS-CTX-031`](../core/contexts.md#SPS-CTX-031) and
 [`SPS-CTX-036`](../core/contexts.md#SPS-CTX-036)'s cache isolation. The server MUST establish that
 an acceptable success representation can be returned before creating the Context; unsatisfiable
 `Accept` MUST return `406` without creation. The optional JSON creation input and the create-only
-`201`/`200` effects remain those of `SPS-CTX-015`, `SPS-CTX-016` and `SPS-CTX-030`.
+`201`/`200` effects remain those of `SPS-CTX-015`, `SPS-CTX-016` and `SPS-CTX-027`.
 
 This response representation does not make PUT a general RDF update or add conditional writes.
 A client reads the registry with GET for its validator and conditional-read contract.
@@ -91,10 +101,9 @@ on a context: [`SPS-MEDIA-021`](media.md#SPS-MEDIA-021) removes its media assign
 **`SPS-CTX-018`** — Deletion MUST NOT cascade into sub-contexts. Deleting `R` leaves `R/sub` in
 place.
 
-The two preceding requirements read as a contradiction and are not. Deletion cascades through
-everything that *pointed at* the context and stops at everything that merely *sits below* it in the
-path. A sub-context is a separate context that shares a prefix, and [`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007) already refuses
-to treat a shared prefix as containment.
+Deleting `family` removes its statements, the grants anchored at it and, with the media module, its
+media assignments. It leaves `family/trip` in place, because a sub-context is a context of its own.
+It also leaves statements in other contexts that mention `family`. They are data in those contexts.
 
 <a id="SPS-CTX-019"></a>
 **`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the

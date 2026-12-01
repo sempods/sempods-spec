@@ -1088,6 +1088,13 @@
       "withdrawn": false
     },
     {
+      "id": "SPS-CTX-021",
+      "part": "core",
+      "chapter": "spec/core/contexts.md",
+      "summary": "`GET {pod}/_system/contexts` MUST return the caller's catalogue.",
+      "withdrawn": false
+    },
+    {
       "id": "SPS-CTX-024",
       "part": "core",
       "chapter": "spec/core/contexts.md",
@@ -1106,6 +1113,13 @@
       "part": "core",
       "chapter": "spec/core/contexts.md",
       "summary": "A statement whose subject is a `_system` IRI MUST be treated as ordinary data.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-CTX-027",
+      "part": "context-management",
+      "chapter": "spec/modules/context-management.md",
+      "summary": "A first creation MUST make the context private when the request has no `public` flag, including a request without a body.",
       "withdrawn": false
     },
     {
@@ -1140,7 +1154,7 @@
       "id": "SPS-CTX-034",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "The catalogue MUST report the current effective permissions of the requesting client, after its delegation limits and with public read applied.",
+      "summary": "The catalogue MUST report the current effective permissions of the requesting client, after its delegation limits and with public read where it applies to the request.",
       "withdrawn": false
     },
     {

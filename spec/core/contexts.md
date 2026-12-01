@@ -2,8 +2,9 @@
 
 A **context** is a named graph in a pod. It is also the unit of permission: a caller reads, writes
 or administers a context as a whole. For example, a caller with `notes#read` reads every statement in
-`notes` and none in `contacts`. This chapter says what a context is, what its IRI may look like, how a
-caller finds the contexts it may use, and how the control plane stays out of the data path.
+`notes` and none in the private context `contacts`. This chapter says what a context is, what its IRI
+may look like, how a caller finds the contexts it may use, and how the control plane stays out of
+the data path.
 
 Creating and deleting contexts is a separate, optional surface:
 [`../modules/context-management.md`](../modules/context-management.md). The rules here hold however
@@ -85,6 +86,9 @@ A caller asks the catalogue `{pod}/_system/contexts` which contexts it can use, 
 with each. A caller with `notes#write` and `family#manage` sees `notes` as readable and writable,
 and `family` and every registered context below it as manageable.
 
+<a id="SPS-CTX-021"></a>
+**`SPS-CTX-021`** — `GET {pod}/_system/contexts` MUST return the caller's catalogue.
+
 <a id="SPS-CTX-024"></a>
 **`SPS-CTX-024`** — `GET {pod}/_system/contexts/{path}` MUST return the registry description of a
 context the caller can see. A caller can see a context it may read, and one its `manage` reaches.
@@ -129,25 +133,35 @@ An empty catalogue MUST still return `200` with L's identity and collection type
 
 <a id="SPS-CTX-034"></a>
 **`SPS-CTX-034`** — The catalogue MUST report the current effective permissions of the requesting
-client, after its delegation limits and with public read applied. `sps:readableContext` MUST hold
+client, after its delegation limits and with public read where it applies to the request.
+`sps:readableContext` MUST hold
 the contexts it may read, `sps:writableContext` those it may write, and `sps:manageableContext`
 those its `manage` reaches ([`grants.md`](grants.md) §3). The catalogue MUST NOT report a person's
 broader rights to an application acting for that person.
-
-<a id="SPS-CTX-038"></a>
-**`SPS-CTX-038`** — A client MUST treat the catalogue as information about this response, not as
-permission for a later request.
 
 | Caller holds | `notes` | `family` | `family/kids` |
 |---|---|---|---|
 | `notes#write` | readable, writable | — | — |
 | `family#manage` | — | manageable | manageable |
 | `family#manage`, `family#read` | — | readable, manageable | manageable |
-| nothing; `notes` is public | readable | — | — |
+| no credential; `notes` is public | readable | — | — |
+| a token with `public-read` and no grants; `notes` is public | readable | — | — |
+| a token without grants or `public-read`; `notes` is public | — | — | — |
+
+The last three rows follow [`grants.md`](grants.md) §7.
 
 A context appears in the catalogue when the caller has at least one of the three relationships to
 it. It does not need to hold any data. An invalid credential still answers `401` under the
 authentication contract.
+
+<a id="SPS-CTX-038"></a>
+**`SPS-CTX-038`** — A client MUST treat the catalogue as information about this response, not as
+permission for a later request.
+
+The pod decides each request on its current grants ([`SPS-GRANT-002`](grants.md#SPS-GRANT-002),
+[`SPS-GRANT-003`](grants.md#SPS-GRANT-003), [`SPS-GRANT-023`](grants.md#SPS-GRANT-023)). Suppose
+Alice revokes a caller's `notes#read` after it fetched the catalogue. From its next request on, the
+caller cannot read `notes`, whatever catalogue it holds.
 
 <a id="SPS-CTX-035"></a>
 **`SPS-CTX-035`** — Successful registry and catalogue GET responses MUST supply strong ETags and
