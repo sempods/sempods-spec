@@ -566,7 +566,7 @@
       "id": "SPS-CORE-017",
       "part": "core",
       "chapter": "spec/core/index.md",
-      "summary": "On a **read**, an implementation MUST NOT reveal that a context exists when the caller has no read grant for it.",
+      "summary": "On a **read**, an implementation MUST NOT reveal that a context exists when the caller cannot read it.",
       "withdrawn": false
     },
     {
@@ -1511,7 +1511,7 @@
       "id": "SPS-GRANT-003",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A grant that is revoked MUST take effect on the caller's next request.",
+      "summary": "The pod MUST stop counting a revoked grant from the caller's next request on.",
       "withdrawn": false
     },
     {
@@ -1637,7 +1637,7 @@
       "id": "SPS-GRANT-026",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "The statements parsed from a write request MUST concern the target resource only.",
+      "summary": "The pod MUST reject a write whose body contains a statement about a subject other than the target resource.",
       "withdrawn": false
     },
     {

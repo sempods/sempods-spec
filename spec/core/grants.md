@@ -40,9 +40,12 @@ client and the subject are the same service ([`SPS-AUTH-017`](auth.md#SPS-AUTH-0
 same pair ([`SPS-MCP-008`](../modules/mcp.md#SPS-MCP-008)).
 
 <a id="SPS-GRANT-003"></a>
-**`SPS-GRANT-003`** — A grant that is revoked MUST take effect on the caller's next request. An
-implementation MUST NOT let an already-issued access token retain access for the remainder of its
-lifetime.
+**`SPS-GRANT-003`** — The pod MUST stop counting a revoked grant from the caller's next request
+on. This also holds for an access token issued before the grant was revoked.
+
+Bob's application holds `notes#read`, and its token is valid for another hour. Alice revokes the
+grant. On the next request, the application can no longer read `notes`. If it also holds
+`notes#read**` from another grant, it still reads `notes` through that one.
 
 ## 2. Permissions
 
@@ -252,8 +255,8 @@ public contexts.
 
 <a id="SPS-GRANT-020"></a>
 **`SPS-GRANT-020`** — `public-read` is a feature scope, not a grant. When an access token carries
-it, the pod MUST add its currently public contexts to what the caller may read under the grants
-resolved from storage.
+it, the pod MUST add its currently public contexts to what the caller may read under its current
+grants.
 
 The access token carries `public-read` like any other granted feature scope
 ([`SPS-AUTH-028`](auth.md#SPS-AUTH-028), [`SPS-AUTH-029`](auth.md#SPS-AUTH-029)). Public data is
@@ -277,8 +280,8 @@ read.
 **`SPS-GRANT-025`** — On a write, the pod MUST change statements only in the target context.
 
 <a id="SPS-GRANT-026"></a>
-**`SPS-GRANT-026`** — The statements parsed from a write request MUST concern the target resource
-only. An implementation MUST reject a request carrying statements about other subjects alongside it.
+**`SPS-GRANT-026`** — The pod MUST reject a write whose body contains a statement about a subject
+other than the target resource.
 
 A write names its one context itself ([`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)). For a
 well-formed direct HTTP write, the pod answers `401` for a missing or rejected token. It answers

@@ -225,7 +225,7 @@ authentication.
 
 <a id="SPS-CORE-017"></a>
 **`SPS-CORE-017`** — On a **read**, an implementation MUST NOT reveal that a context exists when
-the caller has no read grant for it. The one exception is the context registry: it can reveal a
+the caller cannot read it. The one exception is the context registry: it can reveal a
 context to a caller whose `manage` reaches it ([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)). When a
 caller limits a data read to named contexts, the implementation MUST silently leave out every named
 context the caller cannot read. Leaving it out MUST NOT produce a `403`, a `404`, a diagnostic
