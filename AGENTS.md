@@ -55,11 +55,13 @@ choosing, and can prove it.
 
 - **Pod**: a tenant / account boundary. Implementations may use separate repositories/stores per pod.
 - **Context**: named graph / RDF context. Every statement belongs to exactly one context.
-- **Grant**: a permission on a context — `read`, `read**`, `write`, `write**` or `manage` —
-  written `<context-iri>#<permission>`. Durable server-side policy, resolved per request — it never
-  travels in an access token.
-- **Scope**: an OAuth scope in the RFC 6749 sense — a coarse feature capability such as
-  `public-read`. These *do* travel in the token.
+- **Grant**: what someone may do with a context. The pod keeps grants on its server and checks
+  them on every request. There are five permissions: `read`, `read**`, `write`, `write**` and
+  `manage`. A grant names a context or, for pod-wide `manage`, the context namespace. This
+  repository writes a grant as `<anchor>#<permission>`, for example `notes#read`. An access token
+  never contains a grant.
+- **Scope**: an OAuth scope in the RFC 6749 sense. A feature scope such as `public-read` names a
+  capability, and the access token carries the feature scopes it was granted.
 - **Core**: the chapters every implementation must satisfy. No opt-out, no partial core.
 - **Module**: an optional, separately versioned chapter set. An implementation advertises which ones
   it provides; it does not silently omit them.

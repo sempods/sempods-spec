@@ -107,10 +107,9 @@ says `write` covers `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-0
 such rule, so the implication is applied when the policy is written — a policy saying only
 `acl:Write` would grant only that to anyone reading it as plain ACP.
 
-The implication itself is not politeness: a write path is a read oracle — a conditional request, an
-entity tag, a patch that succeeds or fails on what is already there — so
-[`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009) refuses to pretend that read can be withheld
-from somebody who may write.
+A write can reveal what is stored. A conditional write tells Ben whether the stored data matches an
+entity tag he knows, and a patch succeeds or fails on what is already there. This is one reason
+`write` includes `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)).
 
 ## What the client sees
 

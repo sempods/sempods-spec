@@ -34,8 +34,9 @@ NOT expose an internal identifier in its place, and MUST NOT require a client to
 
 <a id="SPS-CTX-003"></a>
 **`SPS-CTX-003`** — An implementation MUST NOT introduce a permission abstraction above or beside
-the context — no project, no folder, no role, no group. Every permission attaches to a context, or,
-for `manage` on the whole pod, to the context namespace ([`SPS-GRANT-005`](grants.md#SPS-GRANT-005)).
+the context — no project, no folder, no role, no group. Every permission attaches to a context,
+with one exception. Pod-wide `manage` attaches to the pod's context namespace
+([`SPS-GRANT-005`](grants.md#SPS-GRANT-005)).
 
 That last one is a requirement about what an implementation may *add*, which is unusual and
 deliberate. A role layer bolted on top would still be expressible in grants, and the two would
@@ -193,8 +194,9 @@ limits and applicable public read. Visibility MUST require at least one such mod
 NOT substitute a person's broader rights or treat a copied catalogue statement as authorization.
 Clients MUST treat the summary as response-relative information, not permission for a later request.
 
-Write therefore appears in both readable and writable sets; manage appears in the manageable set alone. Anonymous
-callers see public Contexts through the readable relationship; invalid supplied credentials remain
+A `write` grant puts its context in both the readable and the writable set. A `manage` grant puts
+the contexts it reaches in the manageable set only. A caller who also holds `read` on such a context
+sees it in the readable set too. Anonymous callers see public Contexts through the readable relationship; invalid supplied credentials remain
 `401` under the authentication contract. Membership does not require data in the named graph.
 
 <a id="SPS-CTX-035"></a>

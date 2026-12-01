@@ -224,11 +224,12 @@ a bearer token is not an error. `401` is correct only where the operation itself
 authentication.
 
 <a id="SPS-CORE-017"></a>
-**`SPS-CORE-017`** — On a **read**, an implementation MUST NOT disclose the existence of a context
-the caller has no read grant for, except through the context registry to a caller whose `manage`
-reaches that context ([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)). A context named in a read downscope that the caller cannot read
-MUST be excluded silently: no `403`, no `404`, no diagnostic header, and no difference from a
-context that holds nothing.
+**`SPS-CORE-017`** — On a **read**, an implementation MUST NOT reveal that a context exists when
+the caller has no read grant for it. The one exception is the context registry: it can reveal a
+context to a caller whose `manage` reaches it ([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)). When a
+caller limits a data read to named contexts, the implementation MUST silently leave out every named
+context the caller cannot read. Leaving it out MUST NOT produce a `403`, a `404`, a diagnostic
+header, or any difference from a context that holds nothing.
 
 This is the cross-cutting rule an implementation is most likely to break by accident, usually by
 answering `403` where silence was required — which tells the caller the context exists. What an

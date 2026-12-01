@@ -2,12 +2,13 @@
 
 Status: Partly adopted; non-normative.
 Owning issue: [#156](https://github.com/sempods/sempods-spec/issues/156)
-Adoption: [#158](https://github.com/sempods/sempods-spec/issues/158) adopted the grants chapter,
-re-tested against [the vision](../vision.md): the grant string became notation, and
-`SPS-GRANT-004`, `-010`, `-016`, `-021`, `-022`, `-027` and `-029` were deleted rather than extended;
-`-008` and `-017` were narrowed. It also adopted the invariant 3 exception for deleting a context,
-the topology qualification and the registry exception in `SPS-CORE-017`. The other sub-issues of
-#156 own the rest.
+Adoption: the [grants chapter](../../spec/core/grants.md) now defines the five permissions, with
+`manage` as administration. A manager may delete a context, and the registry shows a context's
+description within the manager's reach. The grant string is notation only.
+[#158](https://github.com/sempods/sempods-spec/issues/158) adopted this and re-tested the chapter
+against [the vision](../vision.md). It deleted `SPS-GRANT-004`, `-010`, `-016`, `-021`, `-022`,
+`-027` and `-029`, and narrowed `-008` and `-017`. The other sub-issues of #156 own the rest,
+including the confirmation signal.
 
 ## Purpose and scope
 
@@ -71,7 +72,9 @@ a grant the manager does not administer.
 `write` implies `read`, and `write**` implies `read**`; a `**` form also implies its plain form.
 `manage` implies neither. A request names no permission that another one it names already implies:
 `read**` with `write**` and `read` with `write**` are redundant, while `read**` with `write` gives
-something neither gives alone. #158 left that to consent (#161) and deleted `SPS-GRANT-010`. Somebody who should administer a space and use its data holds both, for example
+something neither gives alone. How the person selects such combinations at consent belongs to
+#161. Whatever the selection, [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013) limits what the application
+receives. Somebody who should administer a space and use its data holds both, for example
 `family#write**` and `family#manage`.
 
 The plain forms keep today's meaning of `read` and `write`, and `manage` keeps its subtree reach.
@@ -238,9 +241,8 @@ The client sends the person through a new authorization for that change and retr
 it receives. This `401` is a new answer in the error model
 ([`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014),
 [`SPS-CORE-015`](../../spec/core/index.md#SPS-CORE-015)). The pod decides authorization first
-([`SPS-CORE-018`](../../spec/core/index.md#SPS-CORE-018),
-`SPS-GRANT-027`); only a caller that would otherwise be
-allowed receives it. It is distinct from the two answers a client already knows. An invalid or
+([`SPS-CORE-018`](../../spec/core/index.md#SPS-CORE-018)). Only a caller that passes that check
+receives it. It is distinct from the two answers a client already knows. An invalid or
 expired token answers `401` with `invalid_token`. A caller without `manage` on the target answers
 `403`, as today, and no confirmation would change that.
 
@@ -366,11 +368,11 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 | [`SPS-GRANT-007`](../../spec/core/grants.md#SPS-GRANT-007), [`-008`](../../spec/core/grants.md#SPS-GRANT-008) | the slash rule and the expansion apply to the `**` forms |
 | [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009) | `manage` implies neither `write` nor `read`; `write**` implies `read**` |
 | [`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011) | the owner holds the root anchor plus every data permission |
-| [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015), `-016` | examples and rationale that derive `write` from `manage`; a narrowing recomputes the intersection per permission and reach |
+| [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015) | recompute existing delegations when the person loses effective authority |
 | [`SPS-GRANT-028`](../../spec/core/grants.md#SPS-GRANT-028), [`-033`](../../spec/core/grants.md#SPS-GRANT-033) | expansion and absent targets for the `**` forms, kept as reach rather than a list of contexts |
 | [`SPS-AUTH-013`](../../spec/core/auth.md#SPS-AUTH-013), [`SPS-AUTH-014`](../../spec/core/auth.md#SPS-AUTH-014) | a service holds `read` and `write` only; the root rule moves to `SPS-GRANT-005` |
-| [`SPS-AUTH-064`](../../spec/core/auth.md#SPS-AUTH-064), [`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014), [`-015`](../../spec/core/index.md#SPS-CORE-015), `SPS-GRANT-027` | the confirmation challenge: resource metadata, a new answer in the error model, after authorization |
-| `SPS-GRANT-010`, [`-013`](../../spec/core/grants.md#SPS-GRANT-013) | no implied permission in a request; delegation intersected per permission and reach |
+| [`SPS-AUTH-064`](../../spec/core/auth.md#SPS-AUTH-064), [`SPS-CORE-014`](../../spec/core/index.md#SPS-CORE-014), [`-015`](../../spec/core/index.md#SPS-CORE-015) | the confirmation challenge: resource metadata, a new answer in the error model, after authorization |
+| [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013), [`-028`](../../spec/core/grants.md#SPS-GRANT-028) | intersect the request, the approval and the effective authority per permission and reach |
 | [`SPS-GRANT-014`](../../spec/core/grants.md#SPS-GRANT-014), [`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044) | an intersection that administers is not empty, also on a pod without contexts |
 | [`SPS-CTX-017`](../../spec/modules/context-management.md#SPS-CTX-017), [`SPS-CTX-019`](../../spec/modules/context-management.md#SPS-CTX-019) | creation and deletion need `manage` reaching the target; the confirmation signal applies; deletion as administration |
 | [`SPS-CTX-021`](../../spec/core/contexts.md#SPS-CTX-021), [`-034`](../../spec/core/contexts.md#SPS-CTX-034) | `manageableContext` alone for a `manage` holder |
@@ -414,7 +416,8 @@ hidden context still answers as an absent one.
 - How the person selects independent modes and their reach, such as `write**` and `manage`, at
   consent, without a context-naming OAuth scope
   ([`SPS-AUTH-024`](../../spec/core/auth.md#SPS-AUTH-024)).
-  Since #158, no requirement restricts that combination.
+  `write**` and `manage` are independent permissions, and
+  [`SPS-GRANT-013`](../../spec/core/grants.md#SPS-GRANT-013) limits what the application receives.
 - Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
   confirmation names the change it approves.
 - Whether the catalogue reports the caller's management anchors, so that a console can tell where it

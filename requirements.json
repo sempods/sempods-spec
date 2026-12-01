@@ -566,7 +566,7 @@
       "id": "SPS-CORE-017",
       "part": "core",
       "chapter": "spec/core/index.md",
-      "summary": "On a **read**, an implementation MUST NOT disclose the existence of a context the caller has no read grant for, except through the context registry to a caller whose `manage` reaches that context ([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)).",
+      "summary": "On a **read**, an implementation MUST NOT reveal that a context exists when the caller has no read grant for it.",
       "withdrawn": false
     },
     {
@@ -1497,14 +1497,14 @@
       "id": "SPS-GRANT-001",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A **grant** is durable server-side policy on one context, or on all contexts of a pod (§2).",
+      "summary": "The pod MUST NOT put a grant in an access token.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-002",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST decide each authenticated request by the grants current for the **pair** of the verified client identifier and the verified subject.",
+      "summary": "The pod MUST authorize an authenticated request by the current grants of the **pair** of verified client identifier and verified subject.",
       "withdrawn": false
     },
     {
@@ -1518,119 +1518,119 @@
       "id": "SPS-GRANT-005",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A grant MUST name a canonical context IRI inside the pod's base URL, or the pod's context namespace `{pod}/_system/contexts` for `manage` on every context of the pod.",
+      "summary": "The pod MUST reject a grant unless its anchor is one of these:",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-006",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A grant's permission MUST be exactly one of `read`, `read**`, `write`, `write**` and `manage`.",
+      "summary": "The pod MUST reject any permission other than `read`, `read**`, `write`, `write**` and `manage`.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-007",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A `read` or `write` grant on `R` MUST reach `R` only.",
+      "summary": "The pod MUST give each permission the reach in the §2 table.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-008",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Where an implementation lists the contexts a grant reaches — to report what a caller may read, write or administer, or what an application holds — it MUST list registered contexts only.",
+      "summary": "When the pod lists the contexts a grant reaches, it MUST list registered contexts only.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-009",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Within its reach, each permission MUST allow exactly what the table in §2 gives it: `read` and `read**` allow reading; `write` and `write**` allow reading and writing; `manage` allows administration and, by itself, neither reading nor writing.",
+      "summary": "Within a grant's reach, the pod MUST allow exactly what the §2 table gives its permission.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-011",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "The pod owner MUST be allowed to read, write and administer every context of that pod, registered or not, without a stored grant.",
+      "summary": "The pod MUST allow its owner to read, write and administer every context of the pod, registered or not.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-012",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An identity other than the pod owner MUST hold on a pod only the grants given to that identity on that pod.",
+      "summary": "The pod MUST limit any other identity to the grants given to that identity on that pod, and to public read (§7).",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-013",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "What an application receives MUST be the intersection of what it requested, what the person approved at consent, and what the person **effectively holds**:",
+      "summary": "The pod MUST give an application what three things have in common: its request, the person's approval at consent, and what the person **effectively holds**.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-014",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Where the intersection allows neither reading, writing nor administration, and no public context is available, the authorization flow MUST fail with `consent_required`.",
+      "summary": "The authorization server MUST answer `consent_required` when both of these hold:",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-015",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "When what a person effectively holds on a pod narrows — a grant is withdrawn, a context is deleted, or the person stops being the pod owner — an implementation MUST recompute the intersection of every application delegation the person authorized, and MUST keep only what the person still holds.",
+      "summary": "When a person loses effective authority on a pod, the pod MUST recompute every delegation that person authorized there.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-017",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "However a context is deleted, the grants on it MUST go with it, application delegations included.",
+      "summary": "When a context is deleted, in whatever way, the pod MUST remove the grants anchored at it, application delegations included.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-018",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A narrowing that happens while a consent is being completed MUST still reach the delegation that consent stores.",
+      "summary": "If a person loses authority while a consent is in progress, the pod MUST apply the loss to the delegation that consent creates.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-019",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Widening a person's grants MUST NOT widen an application retroactively.",
+      "summary": "The pod MUST NOT enlarge an existing delegation when the person gains authority.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-020",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "`public-read` is a **scope**, not a grant.",
+      "summary": "`public-read` is a feature scope, not a grant.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-023",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST enforce grants on the server.",
+      "summary": "The pod MUST enforce grants on its server.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-024",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A read MUST return statements only from contexts the caller may read.",
+      "summary": "On a read, the pod MUST return statements only from contexts the caller may read.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-025",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A write MUST change statements only in the context it targets.",
+      "summary": "On a write, the pod MUST change statements only in the target context.",
       "withdrawn": false
     },
     {
@@ -1644,56 +1644,63 @@
       "id": "SPS-GRANT-028",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST take that intersection per permission and over reach, not over grant strings, and MUST keep the result as grants, so that it follows contexts created later.",
+      "summary": "The pod MUST intersect per permission and over reach, not over grant strings.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-030",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST NOT require an application to be installed or pre-registered with the pod before a person may delegate to it.",
+      "summary": "The pod MUST NOT require an application to be installed or pre-registered before a person may delegate to it.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-031",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "A caller presenting **no credential at all** MUST be able to read the pod's public contexts, over every read surface this specification defines.",
+      "summary": "The pod MUST let a caller without any credential read its public contexts, on every read surface this specification defines.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-032",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An unauthenticated caller's readable set MUST be exactly the pod's public contexts — no more, and not empty because no token was presented.",
+      "summary": "The pod MUST give a caller without credentials read access to exactly its public contexts.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-033",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Reach is a rule over context IRIs.",
+      "summary": "The pod MUST apply reach to a context IRI whether or not that context is registered.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-034",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Whatever interface an implementation offers for administering grants, it MUST let a caller list, add and withdraw only grants whose context lies within the caller's `manage` reach.",
+      "summary": "If the pod offers an interface to administer grants, it MUST let a caller list, add and withdraw only grants whose anchor lies within the caller's `manage` reach.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-035",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST NOT require the authorizing person to be the pod owner.",
+      "summary": "The pod MUST NOT require the person who delegates to be the pod owner.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-036",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Such an interface MUST NOT let a `manage` holder add to or widen an application's delegation.",
+      "summary": "The pod MUST NOT let a manager add to an application's delegation or widen it.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-GRANT-037",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "The pod MUST NOT use the contents of an access token as the authorization decision for a context.",
       "withdrawn": false
     },
     {

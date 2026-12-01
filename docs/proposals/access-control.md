@@ -681,9 +681,10 @@ pod.
 **And that is what removes the chain.** A share is always issued directly by somebody holding
 `manage` at the moment they issue it, so there is no derived access to trace and no provenance to
 keep: deciding whether a grant may be removed never requires knowing who wrote it. What a peer does
-on revocation is recompute the remaining authority — the instruction
-[`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015) already gives for delegations, and not one
-step deeper.
+on revocation is recompute the remaining authority. The pod already does that for what a person
+delegated to applications ([`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015)). In this
+proposal, withdrawing a manager's grant leaves the grants that manager gave to other people in
+place.
 
 The reader-resharing alternative needs provenance to distinguish the supplied end states.
 [`examples/70-resharing.md`](../../examples/70-resharing.md) shows two states that compile to the
