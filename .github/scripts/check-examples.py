@@ -1219,14 +1219,19 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                     "acr-delegation block, so nothing says whether it is context manage or "
                     "resource management"
                 )
-            if ACL_CONTROL in modes and kind in ("resource", "delegation"):
-                missing = {ACL_READ, ACL_WRITE} - modes
-                if missing:
-                    failures.append(
-                        f"{where}: a policy allows acl:Control without "
-                        + ", ".join(sorted(short(m) for m in missing))
-                        + " — resource management is the bundle, written out when the policy is"
-                    )
+            # Per policy and on what it allows, like the closure in inspect_acr: another policy's
+            # Read and Write, or a denied mode, says nothing about this policy's Control.
+            if kind in ("resource", "delegation"):
+                for policy in sorted(applies, key=str):
+                    allowed = set(graph.objects(policy, P["allow"]))
+                    missing = {ACL_READ, ACL_WRITE} - allowed if ACL_CONTROL in allowed else set()
+                    if missing:
+                        failures.append(
+                            f"{where}: a policy allows acl:Control without "
+                            + ", ".join(sorted(short(m) for m in missing))
+                            + " — resource management is the bundle, written out when the "
+                            "policy is"
+                        )
 
         # An inline policy nothing applies is the same silence as an unapplied shared one, and it
         # sits inside a graph whose other policy can carry every case in the file.
@@ -1953,6 +1958,18 @@ BROKEN = [
       "  <https://example.invalid/runner#in> <https://a.example/c> ;\n"
       "  <https://example.invalid/runner#grants> acl:Read, acl:Write ] .\n```\n"
       "```turtle context"), "a fixture supplies one current grant set per client and context"),
+    ("resource management whose Read and Write sit in another policy",
+     ("```turtle acr\n[ a acp:AccessControlResource ;\n"
+      "  acp:resource <https://a.example/c> ;\n"
+      "  acp:accessControl [ acp:apply <#p> ] ] .\n"
+      "<#p> a acp:Policy ; acp:allow acl:Read ;",
+      "```turtle acr-resource\n[ a acp:AccessControlResource ;\n"
+      "  acp:resource <https://a.example/c> ;\n"
+      "  acp:accessControl [ acp:apply <#p>, <#q> ] ] .\n"
+      "<#q> a acp:Policy ; acp:allow acl:Read, acl:Write ;\n"
+      "     acp:anyOf [ a acp:Matcher ; acp:agent <https://c.example/#me> ] .\n"
+      "<#p> a acp:Policy ; acp:allow acl:Control ;"),
+     "a policy allows acl:Control without acl:Read, acl:Write"),
     ("acl:Control in a block that does not say whether it is a context or a resource",
      ("acp:allow acl:Read ;", "acp:allow acl:Read, acl:Control ;"),
      "allows acl:Control outside an acr-context, acr-resource or acr-delegation block"),
