@@ -30,7 +30,10 @@ default context, no unassigned statement, and no statement in two contexts at on
 **`SPS-CTX-002`** — A context MUST be identified by its full canonical IRI. An implementation MUST
 NOT expose an internal identifier in its place, and MUST NOT require a client to construct one.
 
-How a pod decides who may do what is its own choice. It may keep grants, ACP policies, roles or
+How a pod stores a context is its own choice. It may keep one context in several internal graphs.
+A client sees one named graph per context. Its name is the context IRI.
+
+How a pod decides who may do what is its own choice too. It may keep grants, ACP policies, roles or
 groups. Clients see the result as permissions on contexts ([`grants.md`](grants.md)).
 
 ## 2. Context IRIs
