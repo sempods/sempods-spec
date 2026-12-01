@@ -264,6 +264,10 @@ are the checks it cannot make.
 - A standards-profile edit changes an inherited obligation without saying so.
 - `spec/README.md`'s chapter table no longer matches the chapters.
 - A proposal or guide reads as normative, or a guide no longer matches the revision it names.
+- A sentence breaks writing rule 3 in
+  [`documentation-strategy.md`](docs/agents/documentation-strategy.md#the-writing-rules): more than
+  one idea, a clause split by dashes or parentheses, words the reader has to supply, a stack of modifiers, or
+  what a thing is not before what it is.
 - A known implementation gap has no linked follow-up.
 - The description has no documentation evidence: the updates, or why none were needed.
 
