@@ -727,7 +727,7 @@ paths:
             RFC 8707, using the normal OAuth authorization error delivery rules.
 
         - { name: prompt, in: query, required: false, schema: { type: string } }
-      x-sps-requirements: [SPS-AUTH-001, SPS-AUTH-018, SPS-AUTH-056, SPS-AUTH-057, SPS-AUTH-021, SPS-AUTH-022, SPS-AUTH-023, SPS-AUTH-024, SPS-AUTH-025, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-041, SPS-AUTH-042, SPS-AUTH-043, SPS-AUTH-044, SPS-AUTH-061, SPS-MCP-036, SPS-MCP-037]
+      x-sps-requirements: [SPS-AUTH-001, SPS-AUTH-018, SPS-AUTH-056, SPS-AUTH-057, SPS-AUTH-021, SPS-AUTH-022, SPS-AUTH-023, SPS-AUTH-024, SPS-AUTH-025, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-041, SPS-AUTH-042, SPS-AUTH-043, SPS-AUTH-061, SPS-MCP-036, SPS-MCP-037]
       responses:
         '302':
           description: |
@@ -1086,6 +1086,8 @@ components:
       description: >-
         Missing credentials on a protected operation, or rejected credentials on any bearer
         resource operation. Public access without credentials remains available where specified.
+        A change that needs the person's approval also produces 401, with
+        insufficient_user_authentication (SPS-AUTH-069).
       headers:
         WWW-Authenticate:
           required: true
@@ -1101,6 +1103,9 @@ components:
             rejectedToken:
               summary: The supplied bearer token was rejected.
               value: 'Bearer error="invalid_token", resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"'
+            approvalRequired:
+              summary: The change needs the person's approval (SPS-AUTH-069).
+              value: 'Bearer error="insufficient_user_authentication", resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"'
 
     RegistryNotModified:
       description: Authorized representation unchanged; no body. Authorization and visibility precede conditional evaluation.

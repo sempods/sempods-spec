@@ -61,8 +61,8 @@ a `resource` module; the current contract makes Context the permission boundary.
 Example 50's ceiling is a mode bound targeted at a principal. It does not represent the current
 per-Context delegation scope or settle a future target-selection contract. Its public branch has no
 OAuth scope validation. The current `public-read` profile remains in
-[`SPS-AUTH-042`](../../spec/core/auth.md#SPS-AUTH-042)–
-[`SPS-AUTH-044`](../../spec/core/auth.md#SPS-AUTH-044); the fixture is not evidence about those flows.
+[`SPS-AUTH-042`](../../spec/core/auth.md#SPS-AUTH-042) and
+[`SPS-AUTH-043`](../../spec/core/auth.md#SPS-AUTH-043); the fixture is not evidence about those flows.
 
 Example 55 supplies a snapshot of current service grants and a service marker. The service-client
 identity and grant requirements are cited in that example. Replacing the person/context

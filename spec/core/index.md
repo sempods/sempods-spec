@@ -197,7 +197,7 @@ The chapters that follow use these status codes with these meanings and do not r
 | Status | When |
 |---|---|
 | `400` | Malformed request — including invalid SPARQL |
-| `401` | Authentication is required and was missing, or was present and rejected |
+| `401` | Authentication is required and was missing, or was present and rejected, or the change needs the person's approval ([`SPS-AUTH-069`](auth.md#SPS-AUTH-069)) |
 | `403` | Authenticated, but lacking the grant or scope the operation requires |
 | `404` | The resource or context does not exist, or the caller cannot see that it does; a write without the required authority on its target context follows [`SPS-CORE-018`](#SPS-CORE-018) |
 | `409` | The request was well formed and authorized, and cannot be completed against the pod's current state — because that state changed underneath the request, because completing it would break an invariant this specification requires, or because the outcome would otherwise depend on state the caller may not see. A target that does not exist is `404` and never this |
@@ -280,6 +280,7 @@ contract that composes them.
 | RFC 7591 (Dynamic Client Registration) | `auth` |
 | RFC 9728 (Protected Resource Metadata) | `auth` |
 | RFC 8414 (Authorization Server Metadata) | `auth` |
+| RFC 9470 (Step Up Authentication Challenge) | `auth`, approving a change |
 | SPARQL 1.1 Query | `sparql` |
 | JSON-LD 1.1 | `lod-crud` |
 | Linked Data Principles (Berners-Lee) | `lod-crud`, resource GET |

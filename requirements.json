@@ -269,13 +269,6 @@
       "withdrawn": false
     },
     {
-      "id": "SPS-AUTH-044",
-      "part": "core",
-      "chapter": "spec/core/auth.md",
-      "summary": "Where the pod has no public context, the implementation MUST answer `consent_required` rather than issue a token that can read nothing.",
-      "withdrawn": false
-    },
-    {
       "id": "SPS-AUTH-045",
       "part": "core",
       "chapter": "spec/core/auth.md",
@@ -427,6 +420,34 @@
       "part": "core",
       "chapter": "spec/core/auth.md",
       "summary": "A client using this pod-local profile for a surface other than MCP MUST validate discovery against the canonical pod base URL it intended to access, not a base inferred from returned metadata.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-069",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "Where the pod requires the person's approval for a change, it MUST answer `401` with the error `insufficient_user_authentication` of RFC 9470 and the `resource_metadata` of [`SPS-AUTH-064`](#SPS-AUTH-064).",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-070",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "An approval MUST cover exactly one change: its operation, its target and its content, for the client and the person it was given to.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-071",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "The pod MUST count an approval as used once the change takes effect.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-072",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "Where a person delegates `manage`, the consent MUST say that the application can give others access to data within its reach.",
       "withdrawn": false
     },
     {
