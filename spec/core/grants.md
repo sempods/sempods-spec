@@ -43,7 +43,7 @@ the **pair** of verified client identifier and verified subject.
 
 So two applications acting for the same person can hold different grants. In a service token, the
 client and the subject are the same service ([`SPS-AUTH-017`](auth.md#SPS-AUTH-017)). MCP uses the
-same pair ([`SPS-MCP-008`](../modules/mcp.md#SPS-MCP-008)).
+same pair ([`SPS-MCP-018`](../modules/mcp.md#SPS-MCP-018)).
 
 <a id="SPS-GRANT-003"></a>
 **`SPS-GRANT-003`** — The pod MUST stop counting a revoked grant from the caller's next request
