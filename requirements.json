@@ -1504,7 +1504,7 @@
       "id": "SPS-GRANT-002",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST resolve a request's grants from durable storage on every request, keyed by the **pair** of the verified client identifier and the verified subject.",
+      "summary": "An implementation MUST decide each authenticated request by the grants current for the **pair** of the verified client identifier and the verified subject.",
       "withdrawn": false
     },
     {
@@ -1536,10 +1536,17 @@
       "withdrawn": false
     },
     {
+      "id": "SPS-GRANT-008",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "Where an implementation lists the contexts a grant reaches — to report what a caller may read, write or administer, or what an application holds — it MUST list registered contexts only.",
+      "withdrawn": false
+    },
+    {
       "id": "SPS-GRANT-009",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Within its reach, `read` and `read**` MUST allow reading; `write` and `write**` MUST allow reading and writing.",
+      "summary": "Within its reach, each permission MUST allow exactly what the table in §2 gives it: `read` and `read**` allow reading; `write` and `write**` allow reading and writing; `manage` allows administration and, by itself, neither reading nor writing.",
       "withdrawn": false
     },
     {
@@ -1553,14 +1560,14 @@
       "id": "SPS-GRANT-012",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Every other identity MUST hold only the grants given to it.",
+      "summary": "An identity other than the pod owner MUST hold on a pod only the grants given to that identity on that pod.",
       "withdrawn": false
     },
     {
       "id": "SPS-GRANT-013",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "What an application receives MUST be the intersection of what it requested with what the authorizing person **effectively holds**:",
+      "summary": "What an application receives MUST be the intersection of what it requested, what the person approved at consent, and what the person **effectively holds**:",
       "withdrawn": false
     },
     {
@@ -1574,7 +1581,14 @@
       "id": "SPS-GRANT-015",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "When a person's grants narrow, an implementation MUST recompute the intersection of every application delegation the person authorized, and MUST keep only what the person still holds.",
+      "summary": "When what a person effectively holds on a pod narrows — a grant is withdrawn, a context is deleted, or the person stops being the pod owner — an implementation MUST recompute the intersection of every application delegation the person authorized, and MUST keep only what the person still holds.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-GRANT-017",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "However a context is deleted, the grants on it MUST go with it, application delegations included.",
       "withdrawn": false
     },
     {
@@ -1620,6 +1634,13 @@
       "withdrawn": false
     },
     {
+      "id": "SPS-GRANT-026",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "The statements parsed from a write request MUST concern the target resource only.",
+      "withdrawn": false
+    },
+    {
       "id": "SPS-GRANT-028",
       "part": "core",
       "chapter": "spec/core/grants.md",
@@ -1630,7 +1651,7 @@
       "id": "SPS-GRANT-030",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "An implementation MUST NOT require an application to be installed or pre-registered with the pod before a person may delegate to it, and MUST NOT require the authorizing person to be the pod owner.",
+      "summary": "An implementation MUST NOT require an application to be installed or pre-registered with the pod before a person may delegate to it.",
       "withdrawn": false
     },
     {
@@ -1658,7 +1679,21 @@
       "id": "SPS-GRANT-034",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "Whatever interface an implementation offers for administering grants, it MUST let a `manage` holder add or withdraw only grants on contexts within its reach.",
+      "summary": "Whatever interface an implementation offers for administering grants, it MUST let a caller list, add and withdraw only grants whose context lies within the caller's `manage` reach.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-GRANT-035",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "An implementation MUST NOT require the authorizing person to be the pod owner.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-GRANT-036",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "Such an interface MUST NOT let a `manage` holder add to or widen an application's delegation.",
       "withdrawn": false
     },
     {

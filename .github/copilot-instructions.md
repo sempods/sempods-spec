@@ -37,16 +37,18 @@ contract views together.
 
 1. Every statement belongs to exactly one **context** (named graph).
 2. Read sandbox: a request reads only contexts it has read rights for.
-3. Write sandbox: a request writes only into contexts it has write rights for.
+3. Write sandbox: a request writes only into contexts it has write rights for. Deleting a context
+   through the lifecycle is administration under `manage`, not a write.
 4. A CRUD write names its target context explicitly — there is no implicit fallback.
 5. Pods are isolated by default. No cross-pod access without a spec-defined sync mechanism.
 6. Prefer explicit specification plus conformance tests over clever query rewriting.
 
 Sandboxing is enforced server-side; client-supplied `FROM` / `FROM NAMED` is never trusted. Errors
-are deterministic HTTP status codes. A requirement that leaks context topology is a defect.
+are deterministic HTTP status codes. A requirement that leaks context topology is a defect; within a
+caller's `manage` reach, the registry shows a context and its description, never its statements.
 
-A **grant** is durable server-side policy on a context (`<context-iri>#read|write|manage`) and never
-travels in a token. A **scope** is an OAuth scope and does.
+A **grant** is durable server-side policy on a context — `read`, `read**`, `write`, `write**` or
+`manage`, written `<context-iri>#<permission>` — and never travels in a token. A **scope** is an OAuth scope and does.
 
 ## Requirement IDs
 

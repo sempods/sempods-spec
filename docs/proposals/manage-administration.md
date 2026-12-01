@@ -4,8 +4,8 @@ Status: Partly adopted; non-normative.
 Owning issue: [#156](https://github.com/sempods/sempods-spec/issues/156)
 Adoption: [#158](https://github.com/sempods/sempods-spec/issues/158) adopted the grants chapter,
 re-tested against [the vision](../vision.md): the grant string became notation, and
-`SPS-GRANT-004`, `-008`, `-010`, `-016`, `-017`, `-021`, `-022`, `-026`, `-027` and `-029` were
-deleted rather than extended. It also adopted the invariant 3 exception for deleting a context,
+`SPS-GRANT-004`, `-010`, `-016`, `-021`, `-022`, `-027` and `-029` were deleted rather than extended;
+`-008` and `-017` were narrowed. It also adopted the invariant 3 exception for deleting a context,
 the topology qualification and the registry exception in `SPS-CORE-017`. The other sub-issues of
 #156 own the rest.
 
@@ -71,8 +71,7 @@ a grant the manager does not administer.
 `write` implies `read`, and `write**` implies `read**`; a `**` form also implies its plain form.
 `manage` implies neither. A request names no permission that another one it names already implies:
 `read**` with `write**` and `read` with `write**` are redundant, while `read**` with `write` gives
-something neither gives alone (`SPS-GRANT-010` extends
-accordingly). Somebody who should administer a space and use its data holds both, for example
+something neither gives alone. #158 left that to consent (#161) and deleted `SPS-GRANT-010`. Somebody who should administer a space and use its data holds both, for example
 `family#write**` and `family#manage`.
 
 The plain forms keep today's meaning of `read` and `write`, and `manage` keeps its subtree reach.
@@ -315,7 +314,7 @@ all of it, nested creation included.
 | An application holding `notes#read` reads `notes/work` | `404`: the plain form reaches `notes` only |
 | An application holding `notes#read**` reads `notes/work` | allowed |
 | A service asks for `apps/sync#manage` | refused: services hold `read` and `write` only |
-| A manager deletes `family/trip` | the context and its data are gone; grants naming it go and delegations are recomputed (`SPS-GRANT-017`); `family/trip/day1` stays ([`SPS-CTX-018`](../../spec/modules/context-management.md#SPS-CTX-018)) |
+| A manager deletes `family/trip` | the context and its data are gone; grants naming it go and delegations are recomputed ([`SPS-GRANT-017`](../../spec/core/grants.md#SPS-GRANT-017)); `family/trip/day1` stays ([`SPS-CTX-018`](../../spec/modules/context-management.md#SPS-CTX-018)) |
 | A holder of `family#manage` re-creates `family/trip` | an empty context; nothing deleted returns |
 | A holder of `family/trip#manage` deleted `family/trip` and tries to re-create it | `403`: its grant went with the context |
 | A holder of `family#manage` sends `PUT` for the existing `family/kids` | `200` with the unchanged description ([`SPS-CTX-016`](../../spec/modules/context-management.md#SPS-CTX-016)) |
@@ -364,7 +363,7 @@ leave a private part out: `notes#read` reaches `notes` and not `notes/private`.
 |---|---|
 | grants.md §2 grammar, [`SPS-GRANT-006`](../../spec/core/grants.md#SPS-GRANT-006) | five permission values; `**` is part of a value, not a wildcard |
 | [`SPS-GRANT-005`](../../spec/core/grants.md#SPS-GRANT-005), [`SPS-GRANT-001`](../../spec/core/grants.md#SPS-GRANT-001), [`SPS-CTX-003`](../../spec/core/contexts.md#SPS-CTX-003), [`-004`](../../spec/core/contexts.md#SPS-CTX-004) | the root anchor, with `manage` only, as the one grant that names no context |
-| [`SPS-GRANT-007`](../../spec/core/grants.md#SPS-GRANT-007), `-008` | the slash rule and the expansion apply to the `**` forms |
+| [`SPS-GRANT-007`](../../spec/core/grants.md#SPS-GRANT-007), [`-008`](../../spec/core/grants.md#SPS-GRANT-008) | the slash rule and the expansion apply to the `**` forms |
 | [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009) | `manage` implies neither `write` nor `read`; `write**` implies `read**` |
 | [`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011) | the owner holds the root anchor plus every data permission |
 | [`SPS-GRANT-015`](../../spec/core/grants.md#SPS-GRANT-015), `-016` | examples and rationale that derive `write` from `manage`; a narrowing recomputes the intersection per permission and reach |
@@ -415,7 +414,7 @@ hidden context still answers as an absent one.
 - How the person selects independent modes and their reach, such as `write**` and `manage`, at
   consent, without a context-naming OAuth scope
   ([`SPS-AUTH-024`](../../spec/core/auth.md#SPS-AUTH-024)).
-  `SPS-GRANT-010` does not restrict that combination.
+  Since #158, no requirement restricts that combination.
 - Which parameters accompany `insufficient_user_authentication` (`max_age`, `acr_values`), and how a
   confirmation names the change it approves.
 - Whether the catalogue reports the caller's management anchors, so that a console can tell where it

@@ -15,10 +15,13 @@ Profiles: RFC 6749 (for what a *scope* is, and is not) and
 
 Both say something about permission, and they are different things.
 
-| | Travels in the access token | Example |
+| | Where it lives | Example |
 |---|---|---|
-| **Grant** | no | `notes#read`, `family#write**`, `family#manage` |
-| **Scope** (RFC 6749) | yes | `public-read` |
+| **Grant** | server-side policy, never in a token | `notes#read`, `family#write**`, `family#manage` |
+| **Feature scope** ([RFC 6749 §3.3](https://www.rfc-editor.org/rfc/rfc6749#section-3.3)) | the access token's `scope` claim ([`SPS-AUTH-029`](auth.md#SPS-AUTH-029)) | `public-read` |
+
+`offline_access` is requested as a scope too, but asks for a refresh token rather than for authority,
+so it is no feature scope ([`SPS-AUTH-059`](auth.md#SPS-AUTH-059)).
 
 <a id="SPS-GRANT-001"></a>
 **`SPS-GRANT-001`** — A **grant** is durable server-side policy on one context, or on all contexts
@@ -26,8 +29,8 @@ of a pod (§2). An implementation MUST NOT place a grant inside an access token,
 a token's contents as the authorization decision for a context.
 
 <a id="SPS-GRANT-002"></a>
-**`SPS-GRANT-002`** — An implementation MUST resolve a request's grants from durable storage on
-every request, keyed by the **pair** of the verified client identifier and the verified subject.
+**`SPS-GRANT-002`** — An implementation MUST decide each authenticated request by the grants
+current for the **pair** of the verified client identifier and the verified subject.
 
 So two applications acting for the same person can hold different grants. For a service token the
 subject is the client ([`SPS-AUTH-017`](auth.md#SPS-AUTH-017)), and the pair is one identity.
@@ -92,32 +95,48 @@ reach whether or not that context is registered, including a context created aft
 `family#write**` writes to `family/trip` created a year after the grant. `family#manage` can create
 `family/trip` in the first place, because the context it names does not exist yet at that moment.
 
+<a id="SPS-GRANT-008"></a>
+**`SPS-GRANT-008`** — Where an implementation lists the contexts a grant reaches — to report what a
+caller may read, write or administer, or what an application holds — it MUST list registered
+contexts only.
+
+Authorizing a named target and listing what a grant reaches are different questions:
+[`SPS-GRANT-033`](#SPS-GRANT-033) answers the first for contexts that do not exist yet, and this
+requirement keeps such contexts out of every list.
+
 ## 4. What a permission allows
 
 <a id="SPS-GRANT-009"></a>
-**`SPS-GRANT-009`** — Within its reach, `read` and `read**` MUST allow reading; `write` and
-`write**` MUST allow reading and writing. `manage` MUST allow administration and MUST NOT, by
-itself, allow reading or writing.
+**`SPS-GRANT-009`** — Within its reach, each permission MUST allow exactly what the table in §2
+gives it: `read` and `read**` allow reading; `write` and `write**` allow reading and writing;
+`manage` allows administration and, by itself, neither reading nor writing.
 
 Somebody who should administer a space and use its data holds both, for example `family#write**`
 and `family#manage`. Administration covers:
 
 - listing the grants on contexts within reach, and who holds them;
-- adding and withdrawing those grants ([`SPS-GRANT-034`](#SPS-GRANT-034));
+- adding and withdrawing those grants ([`SPS-GRANT-034`](#SPS-GRANT-034),
+  [`SPS-GRANT-036`](#SPS-GRANT-036));
 - creating and deleting contexts within reach, where the
   [context-management module](../modules/context-management.md) is offered.
 
 <a id="SPS-GRANT-034"></a>
 **`SPS-GRANT-034`** — Whatever interface an implementation offers for administering grants, it
-MUST let a `manage` holder add or withdraw only grants on contexts within its reach. It MUST NOT let
-a `manage` holder add to or widen an application's delegation; that changes only through the
-person's consent ([`SPS-GRANT-013`](#SPS-GRANT-013)).
+MUST let a caller list, add and withdraw only grants whose context lies within the caller's
+`manage` reach. `manage` on the context namespace also reaches grants on the namespace itself.
+
+<a id="SPS-GRANT-036"></a>
+**`SPS-GRANT-036`** — Such an interface MUST NOT let a `manage` holder add to or widen an
+application's delegation. A delegation widens only through the person's consent
+([`SPS-GRANT-013`](#SPS-GRANT-013)); a manager may withdraw one within its reach.
 
 | Holder of | Request | Outcome |
 |---|---|---|
 | `family#manage` | withdraw Bob's `family/kids#read**` | allowed |
 | `family/kids#manage` | withdraw a grant on `family` | refused: `family` is outside its reach |
 | `family#manage` | add `family/trip#write` for Carol | allowed |
+| `{pod}/_system/contexts#manage` | withdraw Dan's `{pod}/_system/contexts#manage` | allowed |
+| `notes#read` | withdraw a grant on `notes` | refused: `read` administers nothing |
 | `family#manage` | add `family#write` to an application acting for Carol | refused: only Carol's consent widens it |
 
 [Web Access Control](https://solid.github.io/web-access-control-spec/) has similar ideas:
@@ -136,14 +155,16 @@ Applications acting for the owner still receive only what they were delegated
 ([`SPS-GRANT-013`](#SPS-GRANT-013)).
 
 <a id="SPS-GRANT-012"></a>
-**`SPS-GRANT-012`** — Every other identity MUST hold only the grants given to it.
+**`SPS-GRANT-012`** — An identity other than the pod owner MUST hold on a pod only the grants
+given to that identity on that pod. Without one it MUST NOT read, write or administer any context
+there, except through public read (§7).
 
 <a id="SPS-GRANT-013"></a>
-**`SPS-GRANT-013`** — What an application receives MUST be the intersection of what it requested
-with what the authorizing person **effectively holds**:
+**`SPS-GRANT-013`** — What an application receives MUST be the intersection of what it requested,
+what the person approved at consent, and what the person **effectively holds**:
 
 ```
-granted = requested ∩ person's effective permissions
+granted = requested ∩ approved ∩ person's effective permissions
 ```
 
 <a id="SPS-GRANT-028"></a>
@@ -161,8 +182,11 @@ later.
 
 <a id="SPS-GRANT-030"></a>
 **`SPS-GRANT-030`** — An implementation MUST NOT require an application to be installed or
-pre-registered with the pod before a person may delegate to it, and MUST NOT require the authorizing
-person to be the pod owner.
+pre-registered with the pod before a person may delegate to it.
+
+<a id="SPS-GRANT-035"></a>
+**`SPS-GRANT-035`** — An implementation MUST NOT require the authorizing person to be the pod
+owner.
 
 <a id="SPS-GRANT-014"></a>
 **`SPS-GRANT-014`** — Where the intersection allows neither reading, writing nor administration,
@@ -175,19 +199,24 @@ delegation of `manage` on an empty pod is not empty: it allows creating the firs
 ## 6. Narrowing and widening
 
 <a id="SPS-GRANT-015"></a>
-**`SPS-GRANT-015`** — When a person's grants narrow, an implementation MUST recompute the
-intersection of every application delegation the person authorized, and MUST keep only what the
-person still holds.
+**`SPS-GRANT-015`** — When what a person effectively holds on a pod narrows — a grant is
+withdrawn, a context is deleted, or the person stops being the pod owner — an implementation MUST
+recompute the intersection of every application delegation the person authorized, and MUST keep
+only what the person still holds.
 
 An application was given `notes#write**`. The person now holds `notes#write` and `notes#read**`, so
 the application keeps those two. If the person holds nothing on `notes` any more, the application
-keeps nothing there. Deleting a context removes the grants on it
-([`SPS-CTX-017`](../modules/context-management.md#SPS-CTX-017)), which narrows in the same way.
+keeps nothing there. When the pod changes owner, a console the former owner delegated keeps only
+what the former owner's explicit grants still give.
+
+<a id="SPS-GRANT-017"></a>
+**`SPS-GRANT-017`** — However a context is deleted, the grants on it MUST go with it, application
+delegations included. A context created later at the same IRI MUST NOT bring them back.
 
 <a id="SPS-GRANT-018"></a>
 **`SPS-GRANT-018`** — A narrowing that happens while a consent is being completed MUST still reach
-the delegation that consent stores. Where nothing survives, the consent MUST answer
-`consent_required`.
+the delegation that consent stores. Where the result then fails
+[`SPS-GRANT-014`](#SPS-GRANT-014), the authorization server MUST answer `consent_required`.
 
 <a id="SPS-GRANT-019"></a>
 **`SPS-GRANT-019`** — Widening a person's grants MUST NOT widen an application retroactively. An
@@ -228,6 +257,12 @@ contexts a request should touch.
 <a id="SPS-GRANT-025"></a>
 **`SPS-GRANT-025`** — A write MUST change statements only in the context it targets.
 
-A write names that one context itself ([`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)); there is no
-default. A missing or rejected token answers `401`, and a valid one without the needed authority `403`
-([`SPS-CORE-014`](index.md#SPS-CORE-014), [`SPS-CORE-015`](index.md#SPS-CORE-015)).
+<a id="SPS-GRANT-026"></a>
+**`SPS-GRANT-026`** — The statements parsed from a write request MUST concern the target resource
+only. An implementation MUST reject a request carrying statements about other subjects alongside it.
+
+A write names its one context itself ([`SPS-CRUD-007`](lod-crud.md#SPS-CRUD-007)); there is no
+default. On an operation that needs authentication, a missing or rejected token answers `401`, and
+a valid one without the needed authority `403` ([`SPS-CORE-014`](index.md#SPS-CORE-014),
+[`SPS-CORE-015`](index.md#SPS-CORE-015)). A read never reveals what the caller may not see: it
+answers as if the data were absent ([`SPS-CORE-017`](index.md#SPS-CORE-017)).
