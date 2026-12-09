@@ -6,7 +6,7 @@ or administers a context as a whole. For example, a caller with `notes#read` rea
 may look like, how a caller finds the contexts it may use, and how the control plane stays out of
 the data path.
 
-Creating and deleting contexts is a separate, optional surface:
+Creating, changing and deleting contexts is a separate, optional surface:
 [`../modules/context-management.md`](../modules/context-management.md). The rules here hold however
 a context came into existence, including contexts a pod provisions outside that module.
 

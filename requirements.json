@@ -1077,7 +1077,7 @@
       "id": "SPS-CTX-015",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "`PUT {pod}/_system/contexts/{path}` MUST create the context at that IRI.",
+      "summary": "`PUT {pod}/_system/contexts/{path}` MUST create the context at that IRI, or replace the `label`, `description` and `public` of the existing context with those of the request.",
       "withdrawn": false
     },
     {
@@ -1140,7 +1140,7 @@
       "id": "SPS-CTX-027",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "A first creation MUST make the context private when the request has no `public` flag, including a request without a body.",
+      "summary": "A `PUT` without a `public` flag MUST leave the context private, whether it creates the context or replaces it.",
       "withdrawn": false
     },
     {
@@ -1196,7 +1196,7 @@
       "id": "SPS-CTX-037",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "Successful Context PUT responses (`200` and `201`) MUST return the registry RDF description defined by [`SPS-CTX-031`](../core/contexts.md#SPS-CTX-031) and [`SPS-CTX-032`](../core/contexts.md#SPS-CTX-032), using their content negotiation and [`SPS-CTX-036`](../core/contexts.md#SPS-CTX-036)'s cache isolation.",
+      "summary": "Successful `PUT` responses (`200` and `201`) MUST return the registry RDF description defined by [`SPS-CTX-031`](../core/contexts.md#SPS-CTX-031) and [`SPS-CTX-032`](../core/contexts.md#SPS-CTX-032), using their content negotiation and [`SPS-CTX-036`](../core/contexts.md#SPS-CTX-036)'s cache isolation.",
       "withdrawn": false
     },
     {
@@ -1211,6 +1211,13 @@
       "part": "core",
       "chapter": "spec/core/contexts.md",
       "summary": "The pod MUST determine at most one default context for each caller at a time.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-CTX-040",
+      "part": "context-management",
+      "chapter": "spec/modules/context-management.md",
+      "summary": "On a context `PUT`, the server MUST evaluate `If-Match` and `If-None-Match: *` when supplied, as specified in [RFC 9110 §13](https://www.rfc-editor.org/rfc/rfc9110.html#section-13).",
       "withdrawn": false
     },
     {
