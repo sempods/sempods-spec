@@ -87,11 +87,13 @@ request wins.
 
 <a id="SPS-CTX-040"></a>
 **`SPS-CTX-040`** — `PUT` MUST honour `If-Match` and `If-None-Match: *` under RFC 9110. An
-`If-Match` that matches none of the strong ETags of the context's current registry representations
-([`SPS-CTX-035`](../core/contexts.md#SPS-CTX-035)) MUST answer `412`. An `If-None-Match: *` on an
-existing context MUST answer `412`.
+`If-Match` with a list of entity tags MUST answer `412` when none of them is a strong ETag of the
+context's current registry representations ([`SPS-CTX-035`](../core/contexts.md#SPS-CTX-035)). An
+`If-None-Match: *` on an existing context MUST answer `412`.
 
-A client that only wants to make sure a context exists sends `If-None-Match: *`. It treats `412` as
+`If-Match: *` compares no tag. RFC 9110 makes it true whenever the context exists, so a `PUT` with
+it only replaces. On an absent context it gives `412`. A client that only wants to make
+sure a context exists sends `If-None-Match: *`. It treats `412` as
 "the context exists", and nothing changes. A client that changes one member reads the context with
 `GET`, keeps its `ETag`, and sends the full replacement with `If-Match`. A `412` then tells it that
 someone else changed the context in between. Authorization comes before every precondition, so a
@@ -159,6 +161,7 @@ unless a row says otherwise.
 | `PUT notes/archive` with `If-None-Match: *`, where `notes/archive` does not exist | `201`. The context is created ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | `PUT notes` with `If-Match` and the ETag from a `GET` made before another caller changed `notes` | `412`. Nothing changes ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | `PUT notes` with `If-Match` and its current ETag | `200`. The replacement is applied ([`SPS-CTX-040`](#SPS-CTX-040)). |
+| `PUT notes` with `If-Match: *`; then `PUT notes/archive` with `If-Match: *` | `200` for `notes`, which exists. `412` for `notes/archive`, which does not, and nothing is created ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | Bob sends `PUT notes` or `PUT notes/archive`, with or without a precondition | `403`. The answer is the same whether the context exists ([`SPS-CTX-019`](#SPS-CTX-019), [`SPS-CORE-018`](../core/index.md#SPS-CORE-018)). |
 | The pod requires the person's approval; `PUT notes` with a token the person authorized | `401` with `insufficient_user_authentication`. The client starts an interactive authorization and sends the same `PUT` with the new token, which gives `200` ([`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069)). |
 | The pod requires the person's approval; `PUT notes` from a service client | `403`. A service has no person who could approve ([`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069)). |

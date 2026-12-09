@@ -204,8 +204,10 @@ components:
       schema:
         type: string
       description: >-
-        Replace the context only if one of these entity tags is the strong ETag of its current
-        registry representation, as `GET` returns it (SPS-CTX-035). Otherwise `412` (SPS-CTX-040).
+        A list of entity tags replaces the context only if one of them is the strong ETag of its
+        current registry representation, as `GET` returns it (SPS-CTX-035). Otherwise `412`
+        (SPS-CTX-040). `*` compares no tag. It replaces the context only if the context exists,
+        and gives `412` for an absent one (RFC 9110 §13.1.1).
 
     IfNoneMatch:
       name: If-None-Match
