@@ -247,9 +247,10 @@ components:
 
     AuthenticationRequired:
       description: >-
-        A missing or rejected bearer token gives `401` (SPS-CORE-015). When an authorized change
-        needs a person's approval, the server sends `401` with `insufficient_user_authentication`
-        only to a client using a token that person authorized (SPS-AUTH-069).
+        A missing or rejected bearer token gives `401` (SPS-CORE-015). Context lifecycle writes have
+        no public-read exception. When an authorized change needs a person's approval, the server
+        sends `401` with `insufficient_user_authentication` only to a client using a token that
+        person authorized (SPS-AUTH-069).
       headers:
         WWW-Authenticate:
           required: true

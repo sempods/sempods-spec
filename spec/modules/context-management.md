@@ -142,7 +142,8 @@ replacement, so it needs the same authority as creating the context.
 A caller whose only grant is `family#manage` can make `family` public or delete it along with its
 statements ([`SPS-CTX-017`](#SPS-CTX-017)). While `family` is private, reading its statements
 requires separate read authority. Once `family` is public, anyone can read them without credentials
-([`SPS-GRANT-031`](../core/grants.md#SPS-GRANT-031)).
+([`SPS-GRANT-031`](../core/grants.md#SPS-GRANT-031)). Replacing and deleting a context are
+administration of the context, not writes into it, so they need no write grant.
 
 For example, an authenticated caller without `manage` reaching `family/trip` receives `403` for a
 well-formed `PUT`, whether `family/trip` exists or not.
