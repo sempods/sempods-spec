@@ -54,9 +54,9 @@ paths:
         **private** after the request (SPS-CTX-027). A context becomes readable without a grant
         because somebody said so, never because they said nothing.
 
-        `If-None-Match: *` creates the context only if it does not exist. `If-Match` guards a
-        replacement against lost updates. Both answer `412` when they fail, and nothing changes
-        (SPS-CTX-040). The validator is the strong ETag that `GET` returns for the context.
+        Use `If-None-Match: *` to create the context only if it is absent. To guard a replacement
+        against lost updates, send the ETag from a registry `GET` in `If-Match` and use the same
+        `Accept` header on both requests. A failed precondition gives `412` (SPS-CTX-040).
 
         Successful responses are registry RDF (SPS-CTX-037). The server negotiates the response
         before it changes anything, so an unsatisfiable `Accept` gives `406` without a change. Every
@@ -204,10 +204,9 @@ components:
       schema:
         type: string
       description: >-
-        A list of entity tags replaces the context only if one of them is the strong ETag of its
-        current registry representation, as `GET` returns it (SPS-CTX-035). Otherwise `412`
-        (SPS-CTX-040). `*` compares no tag. It replaces the context only if the context exists,
-        and gives `412` for an absent one (RFC 9110 §13.1.1).
+        A tag list matches if any tag strongly matches the ETag of the selected registry
+        representation (SPS-CTX-035). `*` matches if the context exists (RFC 9110 §13.1.1).
+        A failed precondition gives `412` (SPS-CTX-040).
 
     IfNoneMatch:
       name: If-None-Match
@@ -248,10 +247,9 @@ components:
 
     AuthenticationRequired:
       description: >-
-        Authentication is required. Missing and rejected bearer tokens produce 401 (SPS-CORE-015).
-        Context lifecycle writes have no public-read exception. A creation, replacement or deletion
-        that needs the person's approval also produces 401, with insufficient_user_authentication
-        (SPS-AUTH-069).
+        A missing or rejected bearer token gives `401` (SPS-CORE-015). When an authorized change
+        needs a person's approval, the server sends `401` with `insufficient_user_authentication`
+        only to a client using a token that person authorized (SPS-AUTH-069).
       headers:
         WWW-Authenticate:
           required: true
@@ -268,7 +266,7 @@ components:
               summary: The supplied bearer token was rejected.
               value: 'Bearer error="invalid_token", resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"'
             approvalRequired:
-              summary: The change needs the person's approval (SPS-AUTH-069).
+              summary: The person who authorized the token must approve this change (SPS-AUTH-069).
               value: 'Bearer error="insufficient_user_authentication", resource_metadata="https://example.org/alice/.well-known/oauth-protected-resource"'
         Cache-Control:
           $ref: '#/components/headers/RegistryCacheControl'
@@ -300,6 +298,8 @@ components:
         or replacement.
         Status, headers and content do not distinguish whether the target exists (`SPS-CORE-018`).
         A creation-only naming rejection does not take precedence over this denial.
+        An authorized service client also receives `403` when the change requires a person's
+        approval (`SPS-AUTH-069`).
       headers:
         Cache-Control:
           $ref: '#/components/headers/RegistryCacheControl'
@@ -309,6 +309,8 @@ components:
         A valid token whose grants do not cover this operation. This route requires the pod owner, or
         `manage` that reaches the target.
         Status, headers and content do not distinguish whether the target exists (`SPS-CORE-018`).
+        An authorized service client also receives `403` when deletion requires a person's
+        approval (`SPS-AUTH-069`).
     NoSuchContext:
       description: No such context, for the pod owner or a caller whose `manage` reaches the path.
 
@@ -476,7 +478,8 @@ components:
       description: >-
         The PUT body. A creation sets these members, and a replacement replaces all three. An
         omitted label or description is cleared, and an omitted public flag means private
-        (SPS-CTX-016, SPS-CTX-027).
+        (SPS-CTX-016, SPS-CTX-027). The text fields accept JSON strings. A replacement can lose
+        a language tag present in the registry description.
       properties:
         label: { type: string }
         description: { type: string }

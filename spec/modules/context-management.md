@@ -86,19 +86,21 @@ callers who send `PUT` for the same context without a precondition both succeed,
 request wins.
 
 <a id="SPS-CTX-040"></a>
-**`SPS-CTX-040`** — `PUT` MUST honour `If-Match` and `If-None-Match: *` under RFC 9110. An
-`If-Match` with a list of entity tags MUST answer `412` when none of them is a strong ETag of the
-context's current registry representations ([`SPS-CTX-035`](../core/contexts.md#SPS-CTX-035)). An
-`If-None-Match: *` on an existing context MUST answer `412`.
+**`SPS-CTX-040`** — On a context `PUT`, the server MUST evaluate `If-Match` and `If-None-Match: *`
+when supplied, as specified in [RFC 9110 §13](https://www.rfc-editor.org/rfc/rfc9110.html#section-13).
+Tag comparisons use the strong ETag of the selected registry representation
+([`SPS-CTX-035`](../core/contexts.md#SPS-CTX-035)). The server MUST return `412` if a precondition
+evaluates to false.
 
-`If-Match: *` compares no tag. RFC 9110 makes it true whenever the context exists, so a `PUT` with
-it only replaces. On an absent context it gives `412`. A client that only wants to make
-sure a context exists sends `If-None-Match: *`. It treats `412` as
-"the context exists", and nothing changes. A client that changes one member reads the context with
-`GET`, keeps its `ETag`, and sends the full replacement with `If-Match`. A `412` then tells it that
-someone else changed the context in between. Authorization comes before every precondition, so a
-caller without the authority receives `403` and learns nothing from a precondition
-([`SPS-CORE-018`](../core/index.md#SPS-CORE-018)).
+To create a context only if it is absent, send `If-None-Match: *`. A `412` means it already exists.
+To replace a context only if it exists, send `If-Match: *`. The pod checks authorization before
+preconditions ([`SPS-CORE-018`](../core/index.md#SPS-CORE-018)).
+
+To change `public` and keep an untagged label or description, read the registry description with
+`GET` and copy the string values into the `PUT` body with the new flag. Use
+`Accept: application/ld+json` on both requests and send the ETag from `GET` in `If-Match`.
+If a registry label or description is `"Aufgaben"@de`, the JSON input can carry only `"Aufgaben"`.
+A replacement can lose the language tag.
 
 <a id="SPS-CTX-037"></a>
 **`SPS-CTX-037`** — Successful `PUT` responses (`200` and `201`) MUST return the registry RDF
@@ -137,10 +139,10 @@ require the person's approval for a creation, a replacement or a deletion. It th
 [`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069) says. Making a context public or private is a
 replacement, so it needs the same authority as creating the context.
 
-A caller whose only grant is `family#manage` can make the private context `family` public. It can
-also delete `family` and its statements ([`SPS-CTX-017`](#SPS-CTX-017)). The caller cannot read
-those statements. Replacing and deleting a context are administration of the context, not writes
-into it, so they need no write grant.
+A caller whose only grant is `family#manage` can make `family` public or delete it along with its
+statements ([`SPS-CTX-017`](#SPS-CTX-017)). While `family` is private, reading its statements
+requires separate read authority. Once `family` is public, anyone can read them without credentials
+([`SPS-GRANT-031`](../core/grants.md#SPS-GRANT-031)).
 
 For example, an authenticated caller without `manage` reaching `family/trip` receives `403` for a
 well-formed `PUT`, whether `family/trip` exists or not.
@@ -159,8 +161,9 @@ unless a row says otherwise.
 | `PUT notes` with `{"public": false}`, or without a body | `200`. The registry has no `rdfs:label` any more. The statements and Bob's grant stay ([`SPS-CTX-016`](#SPS-CTX-016)). |
 | `PUT notes` with `If-None-Match: *` | `412`. Nothing changes ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | `PUT notes/archive` with `If-None-Match: *`, where `notes/archive` does not exist | `201`. The context is created ([`SPS-CTX-040`](#SPS-CTX-040)). |
-| `PUT notes` with `If-Match` and the ETag from a `GET` made before another caller changed `notes` | `412`. Nothing changes ([`SPS-CTX-040`](#SPS-CTX-040)). |
-| `PUT notes` with `If-Match` and its current ETag | `200`. The replacement is applied ([`SPS-CTX-040`](#SPS-CTX-040)). |
+| The label changes after a JSON-LD `GET`. `PUT notes` requests JSON-LD and sends the earlier ETag in `If-Match`. | `412`. Nothing changes ([`SPS-CTX-040`](#SPS-CTX-040)). |
+| `PUT notes` requesting JSON-LD with its current JSON-LD ETag in `If-Match` | `200`. The replacement is applied ([`SPS-CTX-040`](#SPS-CTX-040)). |
+| `PUT notes` requesting N-Quads with the current JSON-LD ETag in `If-Match` | `412`. The tag belongs to the JSON-LD representation ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | `PUT notes` with `If-Match: *`; then `PUT notes/archive` with `If-Match: *` | `200` for `notes`, which exists. `412` for `notes/archive`, which does not, and nothing is created ([`SPS-CTX-040`](#SPS-CTX-040)). |
 | Bob sends `PUT notes` or `PUT notes/archive`, with or without a precondition | `403`. The answer is the same whether the context exists ([`SPS-CTX-019`](#SPS-CTX-019), [`SPS-CORE-018`](../core/index.md#SPS-CORE-018)). |
 | The pod requires the person's approval; `PUT notes` with a token the person authorized | `401` with `insufficient_user_authentication`. The client starts an interactive authorization and sends the same `PUT` with the new token, which gives `200` ([`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069)). |

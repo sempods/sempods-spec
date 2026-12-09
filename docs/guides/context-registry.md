@@ -109,7 +109,8 @@ retain the current Context membership, grant implications and lifecycle contract
 | Manager creates absent C with ContextCreate JSON, or no body | `201` with RDF description and private defaults where public is omitted. JSON input remains accepted. |
 | Manager sends PUT for existing C with ContextCreate JSON | `200` with the replaced registry description. An omitted label or description is cleared, an omitted public flag makes C private, and C's statements and grants stay. |
 | Manager sends PUT for existing C with `If-None-Match: *` | `412`, and C stays as it was. |
-| Manager sends PUT for C with an `If-Match` tag from an earlier registry GET; C changed since | `412`, and C stays as it was. With C's current tag the replacement gives `200`. |
+| Manager sends PUT for C with `If-Match`. Both GET and PUT request JSON-LD. | The current JSON-LD tag gives `200`. A tag from before a registry label change gives `412` and C stays as it was. |
+| Manager sends PUT for C requesting N-Quads with the current JSON-LD tag in `If-Match` | `412` even if the registry data has stayed the same. |
 | Manager's PUT has an unsatisfiable Accept | `406`, and no Context is created or changed. Authentication and management checks still apply. |
 | Creation request with missing versus rejected bearer token | `401` with a Bearer challenge under [SPS-CORE-015](../../spec/core/index.md#SPS-CORE-015): omitting error information is recommended for a missing token; a rejected token carries `invalid_token`. Public-read access does not authorize creation. |
 | Authenticated non-manager tries PUT/DELETE of C or X, with or without a precondition | Current uniform `403`; this RDF migration adds no authority. |

@@ -1217,7 +1217,7 @@
       "id": "SPS-CTX-040",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "`PUT` MUST honour `If-Match` and `If-None-Match: *` under RFC 9110.",
+      "summary": "On a context `PUT`, the server MUST evaluate `If-Match` and `If-None-Match: *` when supplied, as specified in [RFC 9110 §13](https://www.rfc-editor.org/rfc/rfc9110.html#section-13).",
       "withdrawn": false
     },
     {
