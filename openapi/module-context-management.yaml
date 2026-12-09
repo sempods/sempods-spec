@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: sempods — context management module
   version: '0.1-dev'
-  summary: Creating and deleting the contexts a pod holds.
+  summary: Creating, changing and deleting the contexts a pod holds.
   description: |
     Binds only an implementation advertising
     `https://schema.sempods.org/module/context-management` at the conformance endpoint.
@@ -44,9 +44,25 @@ paths:
       - $ref: '#/components/parameters/ContextPath'
     put:
       operationId: putContext
-      summary: Create a context, idempotently.
-      description: "The body is optional. Where the `public` flag is absent \u2014 including on a request with no\nbody at all \u2014 the context is created **private**: the quiet path is the one without a body,\nand a context becomes readable without a grant because somebody said so, never because they\nsaid nothing.\n\nSuccessful responses are registry RDF (SPS-CTX-037). Negotiate the response before creation; an unsatisfiable Accept gives 406 without mutation. JSON input and create-only effects are unchanged. Every registry response, including errors, preserves the cache isolation and freshness of SPS-CTX-036.\n"
-      x-sps-requirements: [SPS-CORE-015, SPS-CORE-018, SPS-CTX-005, SPS-CTX-009, SPS-CTX-013, SPS-CTX-014, SPS-CTX-015, SPS-CTX-016, SPS-CTX-019, SPS-CTX-027, SPS-CTX-030, SPS-CTX-037, SPS-AUTH-064, SPS-AUTH-069]
+      summary: Create a context, or replace its label, description and public flag.
+      description: |
+        Creates the context, or replaces the `label`, `description` and `public` an earlier `PUT`
+        set, as RFC 9110 defines `PUT` (SPS-CTX-015, SPS-CTX-016). A replacement clears a member
+        the body omits. It never changes the context's statements or the grants anchored at it.
+
+        Where the `public` flag is absent, including on a request with no body, the context is
+        **private** after the request (SPS-CTX-027). A context becomes readable without a grant
+        because somebody said so, never because they said nothing.
+
+        `If-None-Match: *` creates the context only if it does not exist. `If-Match` guards a
+        replacement against lost updates. Both answer `412` when they fail, and nothing changes
+        (SPS-CTX-040). The validator is the strong ETag that `GET` returns for the context.
+
+        Successful responses are registry RDF (SPS-CTX-037). The server negotiates the response
+        before it changes anything, so an unsatisfiable `Accept` gives `406` without a change. Every
+        registry response, including errors, preserves the cache isolation and freshness of
+        SPS-CTX-036.
+      x-sps-requirements: [SPS-CORE-015, SPS-CORE-018, SPS-CTX-005, SPS-CTX-009, SPS-CTX-013, SPS-CTX-014, SPS-CTX-015, SPS-CTX-016, SPS-CTX-019, SPS-CTX-027, SPS-CTX-030, SPS-CTX-035, SPS-CTX-037, SPS-CTX-040, SPS-AUTH-064, SPS-AUTH-069]
       requestBody:
         required: false
         content:
@@ -55,7 +71,7 @@ paths:
               $ref: '#/components/schemas/ContextCreate'
       responses:
         '200':
-          description: The context already existed and was not altered.
+          description: Replaced. The context existed, and its label, description and public flag are now the request's.
           content:
             application/ld+json:
               schema:
@@ -120,8 +136,12 @@ paths:
           $ref: '#/components/responses/AuthenticationRequired'
         '406':
           $ref: '#/components/responses/RegistryNotAcceptable'
+        '412':
+          $ref: '#/components/responses/RegistryPreconditionFailed'
       parameters:
       - $ref: '#/components/parameters/RegistryAccept'
+      - $ref: '#/components/parameters/IfMatch'
+      - $ref: '#/components/parameters/IfNoneMatch'
     delete:
       operationId: deleteContext
       summary: Remove a context and the state that rested on it.
@@ -177,6 +197,26 @@ components:
         type: string
       description: JSON-LD by default; application/json requests receive application/ld+json. N-Quads is also supported; no acceptable representation gives 406.
 
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      schema:
+        type: string
+      description: >-
+        Replace the context only if one of these entity tags is the strong ETag of its current
+        registry representation, as `GET` returns it (SPS-CTX-035). Otherwise `412` (SPS-CTX-040).
+
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      schema:
+        type: string
+      description: >-
+        `*` creates the context only if it does not exist. An existing context gives `412`
+        (SPS-CTX-040).
+
     ContextPath:
       name: contextPath
       in: path
@@ -207,8 +247,8 @@ components:
     AuthenticationRequired:
       description: >-
         Authentication is required. Missing and rejected bearer tokens produce 401 (SPS-CORE-015).
-        Context lifecycle writes have no public-read exception. A creation or deletion that needs
-        the person's approval also produces 401, with insufficient_user_authentication
+        Context lifecycle writes have no public-read exception. A creation, replacement or deletion
+        that needs the person's approval also produces 401, with insufficient_user_authentication
         (SPS-AUTH-069).
       headers:
         WWW-Authenticate:
@@ -237,6 +277,15 @@ components:
         Cache-Control:
           $ref: '#/components/headers/RegistryCacheControl'
 
+    RegistryPreconditionFailed:
+      description: >-
+        An `If-Match` or `If-None-Match: *` precondition failed (SPS-CTX-040). The context is
+        unchanged. Authorization comes first, so only a caller allowed to change the context sees
+        this answer.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/RegistryCacheControl'
+
     RegistryBadRequest:
       description: The request could not be understood, or names a context path that is refused.
       headers:
@@ -245,7 +294,8 @@ components:
 
     RegistryForbidden:
       description: |
-        Authenticated, but lacking the owner or context-management authority required for creation.
+        Authenticated, but lacking the owner or context-management authority required for creation
+        or replacement.
         Status, headers and content do not distinguish whether the target exists (`SPS-CORE-018`).
         A creation-only naming rejection does not take precedence over this denial.
       headers:
@@ -421,6 +471,10 @@ components:
 
     ContextCreate:
       type: object
+      description: >-
+        The PUT body. A creation sets these members, and a replacement replaces all three. An
+        omitted label or description is cleared, and an omitted public flag means private
+        (SPS-CTX-016, SPS-CTX-027).
       properties:
         label: { type: string }
         description: { type: string }

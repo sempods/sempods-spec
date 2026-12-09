@@ -107,10 +107,12 @@ retain the current Context membership, grant implications and lifecycle contract
 | GET absent X returns `404`; X is then created and becomes visible | A cached absence cannot hide the newly visible Context. Storage/revalidation preserves current authorization and freshness; `no-store` is one sufficient strategy. |
 | Write ordinary RDF about C, including sps:public or a catalogue rights predicate | Ordinary data changes; registry RDF, registry tags and authority are unchanged. Following seeAlso still performs an independently authorized data read. |
 | Manager creates absent C with ContextCreate JSON, or no body | `201` with RDF description and private defaults where public is omitted. JSON input remains accepted. |
-| Same creation request for existing C, including a different label | `200` with its unchanged registry description. No metadata update is implied. |
-| Manager's creation request has an unsatisfiable Accept | `406`, no new Context. Authentication and management checks still apply. |
+| Manager sends PUT for existing C with ContextCreate JSON | `200` with the replaced registry description. An omitted label or description is cleared, an omitted public flag makes C private, and C's statements and grants stay. |
+| Manager sends PUT for existing C with `If-None-Match: *` | `412`, and C stays as it was. |
+| Manager sends PUT for C with an `If-Match` tag from an earlier registry GET; C changed since | `412`, and C stays as it was. With C's current tag the replacement gives `200`. |
+| Manager's PUT has an unsatisfiable Accept | `406`, and no Context is created or changed. Authentication and management checks still apply. |
 | Creation request with missing versus rejected bearer token | `401` with a Bearer challenge under [SPS-CORE-015](../../spec/core/index.md#SPS-CORE-015): omitting error information is recommended for a missing token; a rejected token carries `invalid_token`. Public-read access does not authorize creation. |
-| Authenticated non-manager tries PUT/DELETE of C or X | Current uniform `403`; this RDF migration adds no authority. |
+| Authenticated non-manager tries PUT/DELETE of C or X, with or without a precondition | Current uniform `403`; this RDF migration adds no authority. |
 | Manager deletes its only visible C, with or without other hidden Contexts | `204` in both cases. C, its statements, grants and media assignments are removed; other Contexts remain. |
 | Owner deletes the pod's last C | `204`; the registry is empty. An authorized catalogue GET returns `200` with no Context entries. |
 | Owner creates C in an empty pod providing context-management | `201`; this also works after deleting the last Context. |
@@ -118,7 +120,8 @@ retain the current Context membership, grant implications and lifecycle contract
 
 Normative sources: [`SPS-CTX-031`](../../spec/core/contexts.md#SPS-CTX-031)–
 [`SPS-CTX-036`](../../spec/core/contexts.md#SPS-CTX-036),
-[`SPS-CTX-037`](../../spec/modules/context-management.md#SPS-CTX-037), and the existing
+[`SPS-CTX-037`](../../spec/modules/context-management.md#SPS-CTX-037),
+[`SPS-CTX-040`](../../spec/modules/context-management.md#SPS-CTX-040), and the existing
 [grant](../../spec/core/grants.md), [lifecycle](../../spec/modules/context-management.md) and
 [media cleanup](../../spec/modules/media.md#SPS-MEDIA-021) contracts.
 Server/client verification of the RDF registry belongs to

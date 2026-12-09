@@ -129,7 +129,7 @@ Administration means:
 - listing the grants anchored within reach, and who holds them;
 - adding and withdrawing those grants ([`SPS-GRANT-034`](#SPS-GRANT-034),
   [`SPS-GRANT-036`](#SPS-GRANT-036));
-- creating and deleting contexts within reach, where the pod offers the
+- creating, changing and deleting contexts within reach, where the pod offers the
   [context-management module](../modules/context-management.md).
 
 <a id="SPS-GRANT-034"></a>
