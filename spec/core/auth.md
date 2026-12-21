@@ -10,7 +10,8 @@ Profiles: OAuth 2.1 and RFC 6749, RFC 7636 (PKCE), RFC 7591 (Dynamic Client Regi
 RFC 8252 §7.3 (native app redirect URIs), RFC 10017 (BCP 212, browser-based applications),
 RFC 9728 (Protected Resource Metadata), RFC 8414 (Authorization Server Metadata), RFC 9470 (Step Up
 Authentication Challenge), OIDC Core 1.0 §3.1.2.1 (`prompt`). Error codes are
-[`index.md`](index.md) §5.
+[`index.md`](index.md) §5. [SPS-AUTH-073](#SPS-AUTH-073) defines the response when a
+request for feature scopes succeeds with none granted.
 
 ## 1. Flows
 
@@ -365,6 +366,35 @@ person and not over the subject the code names.
 Refusing only a code whose application now holds nothing is too weak for the second case — after
 the reconnect it holds something again. What the code has to carry is which answer produced it.
 
+### Feature scopes in the token response
+
+An app asks for `public-read`. Alice grants it access to her private notes only. The app can
+read those notes. The token response tells it that it received no feature scopes.
+
+<a id="SPS-AUTH-073"></a>
+**`SPS-AUTH-073`** — On a successful code exchange or refresh, the authorization server
+MUST return `"scope": ""` if the client requested at least one feature scope and received
+none. The server MUST omit `scope` if the client requested and received no feature scopes.
+
+For code exchange, the authorization request determines which features the client requested.
+On refresh, the client can [narrow the request](#SPS-AUTH-031) with `scope`. If that parameter
+is absent, the request covers the feature scopes of the presented refresh credential under
+[RFC 6749 §6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6).
+[`offline_access`](#SPS-AUTH-059) only concerns the connection lifetime.
+
+[RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1) requires the server
+to report a changed scope. [Section 3.3](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3)
+defines a list with at least one entry. The empty string is a sempods exception for the
+response member alone. Request syntax and the [access token's claims](#SPS-AUTH-029) stay
+the same.
+
+| Request | Access granted | Example response member |
+|---|---|---|
+| `public-read` | `public-read` before publication | `"scope": "public-read"` ([SPS-AUTH-042](#SPS-AUTH-042)) |
+| `public-read` | Only `notes#read` | `"scope": ""` ([SPS-AUTH-073](#SPS-AUTH-073)) |
+| Refresh without `scope` on a credential with `public-read` | Only `notes#read` remains | `"scope": ""` ([SPS-AUTH-073](#SPS-AUTH-073)) |
+| No `scope`, or only `offline_access` | Only `notes#read` | Omit `scope` ([SPS-AUTH-073](#SPS-AUTH-073)) |
+
 ### Refresh tokens
 
 <a id="SPS-AUTH-033"></a>
@@ -449,9 +479,14 @@ interactive authorization. The distinction is diagnostic, not actionable.
 ## 8. `public-read`
 
 <a id="SPS-AUTH-042"></a>
-**`SPS-AUTH-042`** — `scope=public-read` MUST be accepted at the authorization endpoint, with or
-without an established identity. Without one, the issued token's subject MUST be a synthetic,
-opaque, per-request anonymous identifier.
+**`SPS-AUTH-042`** — The authorization server MUST accept `scope=public-read` with or without
+an established identity. Without one, the server MUST use a synthetic, opaque, per-request
+anonymous identifier as the issued token's subject. The server MUST honor a person's approval
+of `public-read` even when the pod has no public contexts.
+
+Alice can approve public reading alone before she publishes her first context. Asking for
+`public-read` gives the app no permission by itself. The [prompt rules](#7-prompt) govern
+reuse of earlier approval. The pod checks [what is public on each read](grants.md#SPS-GRANT-020).
 
 <a id="SPS-AUTH-043"></a>
 **`SPS-AUTH-043`** — Where an identity assertion is present but invalid or expired, the
@@ -462,8 +497,8 @@ The precedence is: invalid assertion beats invalid scope beats absent assertion.
 credential is a hard signal, and quietly treating its bearer as an anonymous visitor is how a
 tampered token becomes a successful request.
 
-[`SPS-GRANT-014`](grants.md#SPS-GRANT-014) says when such a request receives `consent_required`
-instead of a token.
+[`SPS-GRANT-014`](grants.md#SPS-GRANT-014) covers a delegation with no remaining permission.
+[`SPS-AUTH-073`](#SPS-AUTH-073) covers a successful exchange after Alice approves only private access.
 
 ## 9. Identity
 

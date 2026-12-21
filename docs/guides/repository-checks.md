@@ -18,7 +18,7 @@ Read it at the same Git revision as those sources.
 | Requirement identifiers | Chapter/area placement, identifier changes against the base, OpenAPI requirement citations and the generated index are consistent. It enforces the observable part of [governance's identifier window](../../GOVERNANCE.md#deleting-and-renumbering-before-01); read notices as well as failures. It cannot detect an external adopter or prove semantic equivalence. |
 | ACP runner self-test | Deliberately failing and boundary cases check that the runner still detects errors. Run it before the scenarios. |
 | Worked scenarios | The supplied fixture expectations agree with the runner's ACP evaluations and model composition. A green run checks those cases; it neither prescribes ACP nor demonstrates a running implementation. [Examples](../../examples/README.md) owns the fixture format and assumptions. |
-| Context registry representations | Actual OpenAPI examples and guide JSON-LD validate against their schemas and preserve registry RDF through N-Quads round trips; malformed legacy shapes are rejected. Unicode IRIs and language-tagged text are accepted; invalid IRIs are rejected. The Context module's references resolve without core, and shared components agree. Protected-operation challenge examples distinguish missing from rejected credentials and retain discovery hints, including the MCP realm. Registry reads document rejected-token challenges; successful and error responses reference the same cache guarantee. Creation dates admit XSD forms beyond RFC 3339; the checker does not validate the full XSD lexical space. No HTTP, authorization, caching or lifecycle implementation is tested. |
+| Context registry representations | Actual OpenAPI examples and guide JSON-LD validate against their schemas and preserve registry RDF through N-Quads round trips; malformed legacy shapes are rejected. Unicode IRIs and language-tagged text are accepted; invalid IRIs are rejected. The Context module's references resolve without core, and shared components agree. The token response examples distinguish an omitted `scope`, an empty string and `public-read`. Protected-operation challenge examples distinguish missing from rejected credentials and retain discovery hints, including the MCP realm. Registry reads document rejected-token challenges; successful and error responses reference the same cache guarantee. Creation dates admit XSD forms beyond RFC 3339; the checker does not validate the full XSD lexical space. No HTTP, authorization, caching or lifecycle implementation is tested. |
 | Find responses | The [paired fixtures](../../examples/find/responses.yaml) cover hit identity with and without types and labels, observation placement, ranks and limits over selected data. PyLD converts JSON-LD 1.1 to N-Quads. The checker compares whole RDF datasets and checks the OpenAPI shapes, including the invalid anonymous graph. |
 | Site navigation regression tests | Source-relative links survive relocation and select the build commit; dirty previews and snapshot metadata are distinguished. |
 | Full site build | Inputs, the demo-pod destination and staged links survive strict rendering. The destination check prevents the try-it page from sending requests, including authenticated ones, to another host. It does not exercise the live OAuth or request flow. |
@@ -47,7 +47,16 @@ retry behavior, real grants, browser consent, production TLS deployment or Kotli
 
 The six positive flows cover a root pod, Alice and Bob on one origin, each with anonymous access
 followed by authorization and with proactive authorization. They reach an authenticated tool call
-and token refresh. The fixture uses a shared signing key so that its issuer/audience rejection
+and token refresh. For [SPS-AUTH-073](../../spec/core/auth.md#SPS-AUTH-073), the probe checks
+the values saved by the SDK after both responses. Each flow uses one authorization request.
+
+| Fixture | Code exchange | Refresh without an explicit scope |
+|---|---|---|
+| Root requests no feature | Omitted | Omitted |
+| Alice approves only private access | `"scope": ""` | Omitted because the credential carries no feature |
+| Bob approves public reading and later withdraws it | `"scope": "public-read"` | `"scope": ""` |
+
+The fixture uses a shared signing key so that its issuer/audience rejection
 cases cannot pass solely because pods happen to use different keys. These server checks validate
 the fixture model; they do not prove an implementation enforces those boundaries.
 

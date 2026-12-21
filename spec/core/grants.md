@@ -7,7 +7,8 @@ the grants on every request.
 **Status: this text decides, and can still change.** See [`../../GOVERNANCE.md`](../../GOVERNANCE.md).
 
 This chapter uses [RFC 6749 §3.3](https://www.rfc-editor.org/rfc/rfc6749#section-3.3) for scopes
-and [OpenID Connect Core 1.0 §3.1.2.6](https://openid.net/specs/openid-connect-core-1_0.html#AuthError)
+with the [token response exception](auth.md#SPS-AUTH-073). It uses
+[OpenID Connect Core 1.0 §3.1.2.6](https://openid.net/specs/openid-connect-core-1_0.html#AuthError)
 for `consent_required`. Error codes are in [`index.md`](index.md) §5. Contexts are described in
 [`contexts.md`](contexts.md).
 
@@ -204,19 +205,15 @@ before a person may delegate to it.
 **`SPS-GRANT-035`** — The pod MUST NOT require the person who delegates to be the pod owner.
 
 <a id="SPS-GRANT-014"></a>
-**`SPS-GRANT-014`** — The authorization server MUST answer `consent_required` when both of these
-hold:
+**`SPS-GRANT-014`** — When evaluating a delegation, the authorization server MUST answer
+`consent_required` if the [intersection](#SPS-GRANT-013) gives no permission to read, write
+or administer and the application receives no `public-read` scope.
 
-- the intersection of [`SPS-GRANT-013`](#SPS-GRANT-013) gives no permission to read, write or
-  administer;
-- no public context is available.
-
-In that case it MUST NOT answer `access_denied`.
-
-`consent_required` tells the client to try again with a different request. `access_denied` tells it
-to stop. On an empty pod that offers context management, a delegation of
-`{pod}/_system/contexts#manage` lets the application create the first context. So it does not meet
-the first condition.
+Apply this test at consent and when reusing an earlier decision. A public context alone
+gives a token no access. An approved `public-read` scope suffices even on an empty pod. So does
+`{pod}/_system/contexts#manage`, which lets the application create the first context on a
+pod with context management. If the person refuses the whole request, the server returns
+[`access_denied`](auth.md#SPS-AUTH-025).
 
 ## 6. Narrowing and widening
 
@@ -264,9 +261,9 @@ public contexts.
 it, the pod MUST add its currently public contexts to what the caller may read under its current
 grants.
 
-The access token carries `public-read` like any other granted feature scope
-([`SPS-AUTH-028`](auth.md#SPS-AUTH-028), [`SPS-AUTH-029`](auth.md#SPS-AUTH-029)). Public data is
-public because of [`SPS-GRANT-031`](#SPS-GRANT-031), not because of this scope.
+Alice can [approve `public-read`](auth.md#SPS-AUTH-042) while `blog` is private. With only
+that scope, the same valid token gains read access when she publishes `blog` and loses it
+when she makes `blog` private again. A separate `notes#read` grant keeps working throughout.
 
 ## 8. Enforcement
 

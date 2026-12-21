@@ -258,7 +258,7 @@
       "id": "SPS-AUTH-042",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "`scope=public-read` MUST be accepted at the authorization endpoint, with or without an established identity.",
+      "summary": "The authorization server MUST accept `scope=public-read` with or without an established identity.",
       "withdrawn": false
     },
     {
@@ -448,6 +448,13 @@
       "part": "core",
       "chapter": "spec/core/auth.md",
       "summary": "Where a person delegates `manage`, the consent MUST say that the application can give others access to data within its reach.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-073",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "On a successful code exchange or refresh, the authorization server MUST return `\"scope\": \"\"` if the client requested at least one feature scope and received none.",
       "withdrawn": false
     },
     {
@@ -1539,7 +1546,7 @@
       "id": "SPS-GRANT-014",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "The authorization server MUST answer `consent_required` when both of these hold:",
+      "summary": "When evaluating a delegation, the authorization server MUST answer `consent_required` if the [intersection](#SPS-GRANT-013) gives no permission to read, write or administer and the application receives no `public-read` scope.",
       "withdrawn": false
     },
     {

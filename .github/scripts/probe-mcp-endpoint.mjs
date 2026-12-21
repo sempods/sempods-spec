@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bounded HTTPS fixture for SPS-MCP-009 and SPS-MCP-033–038, not a pod implementation.
+// Bounded HTTPS fixture for SPS-MCP-009, SPS-MCP-033–038 and SPS-AUTH-073.
 // The SDK owns discovery, registration, PKCE, token exchange and transport. No fetch,
 // resource validation or discovery override is installed. See repository-checks.md.
 import assert from 'node:assert/strict';
@@ -55,7 +55,8 @@ const server = createServer({ key: readFileSync(process.env.MCP_TLS_KEY), cert: 
       const M = endpoint(pod);
       if (req.method === 'GET' && url.pathname === resourcePath(pod)) {
         const resource = poison === 'sibling-resource' ? endpoint('/bob') : poison === 'parent-resource' ? P : poison === 'origin-resource' ? origin : M;
-        return json(res, 200, { resource, authorization_servers: [P], bearer_methods_supported: ['header'] });
+        return json(res, 200, { resource, authorization_servers: [P], bearer_methods_supported: ['header'],
+          scopes_supported: pod ? ['public-read'] : undefined });
       }
       if (req.method === 'GET' && url.pathname === issuerPath(pod)) {
         return json(res, 200, { issuer: poison === 'wrong-issuer' ? origin + '/bob' : P,
@@ -83,7 +84,8 @@ const server = createServer({ key: readFileSync(process.env.MCP_TLS_KEY), cert: 
           assert(q.get('code_challenge'));
           const code = randomUUID();
           // Consent is a fixture decision, not an exercised browser or human consent screen.
-          codes.set(code, { pod, resource: M, client: q.get('client_id'), redirect: q.get('redirect_uri'), challenge: q.get('code_challenge') });
+          codes.set(code, { pod, resource: M, client: q.get('client_id'), redirect: q.get('redirect_uri'),
+            challenge: q.get('code_challenge'), scope: q.get('scope') ?? undefined });
           target.searchParams.set('code', code);
         }
         res.writeHead(302, { Location: target.href });
@@ -99,8 +101,16 @@ const server = createServer({ key: readFileSync(process.env.MCP_TLS_KEY), cert: 
         if (isCode && (grant.redirect !== q.get('redirect_uri') || grant.challenge !== hash(q.get('code_verifier') || ''))) return json(res, 400, { error: 'invalid_grant' });
         (isCode ? codes : refresh).delete(q.get(isCode ? 'code' : 'refresh_token'));
         const refresh_token = randomUUID();
-        refresh.set(refresh_token, grant);
-        return json(res, 200, { access_token: sign({ iss: P, aud: M, sub: 'fixture-person', client_id: grant.client, exp: Math.floor(Date.now()/1000)+300 }), token_type: 'Bearer', expires_in: 300, refresh_token });
+        // Alice approves only private access. Bob withdraws public reading before refresh.
+        // At the root the SDK requested no features. All three keep a private grant.
+        const approved = isCode && pod === '/bob' ? 'public-read' : '';
+        const scope = grant.scope ? approved : undefined;
+        refresh.set(refresh_token, { ...grant, scope });
+        return json(res, 200, {
+          access_token: sign({ iss: P, aud: M, sub: 'fixture-person', client_id: grant.client,
+            scope: approved, exp: Math.floor(Date.now()/1000)+300 }),
+          token_type: 'Bearer', expires_in: 300, refresh_token, scope,
+        });
       }
       if (req.method === 'POST' && url.pathname === pod + '/_system/mcp') {
         const message = JSON.parse(body);
@@ -178,15 +188,26 @@ try {
     }
     assert.equal((await client.callTool({ name: 'authorize', arguments: {} })).content[0].text, `authorized:${origin}${pod}`);
     const token = claims(provider.savedTokens.access_token);
+    assert.equal(provider.authorizationUrl.searchParams.get('scope'), pod ? 'public-read' : null);
+    const initialScope = provider.savedTokens.scope;
+    assert.equal(initialScope, { '/bob': 'public-read', '/alice': '' }[pod]);
+    assert.equal(token.scope, initialScope ?? '');
     assert.equal(token.iss, origin + pod);
     assert.equal(token.aud, M);
     assert.equal(await auth(provider, { serverUrl: M }), 'AUTHORIZED'); // SDK refresh
+    const refreshedScope = provider.savedTokens.scope;
+    assert.equal(refreshedScope, pod === '/bob' ? '' : undefined);
+    assert.equal(claims(provider.savedTokens.access_token).scope, '');
     const trace = requests.slice(traceStart);
+    assert.equal(trace.filter(x => x === `GET ${pod}/_system/auth/authorize`).length, 1);
+    assert.equal(trace.filter(x => x === `POST ${pod}/_system/auth/token`).length, 2);
     assert(trace.includes(`GET ${resourcePath(pod)}`));
     assert(trace.includes(`GET ${issuerPath(pod)}`));
     assert(!trace.some(x => /openid-configuration|\/mcp\/.well-known/.test(x)));
     sessions.set(pod, provider);
-    results.push({ case: `${pod || 'root'} ${proactive ? 'proactive' : 'anonymous-then-challenge'}`, result: 'PASS', evidence: 'TLS, discovery, DCR, PKCE, fixture consent, token, authenticated call, refresh', requests: [...new Set(trace)] });
+    results.push({ case: `${pod || 'root'} ${proactive ? 'proactive' : 'anonymous-then-challenge'}`, result: 'PASS',
+      initialScope, refreshedScope, evidence: 'TLS, discovery, DCR, PKCE, fixture consent, token scopes, authenticated call, refresh',
+      requests: [...new Set(trace)] });
     await client.close();
   }
   for (const scenario of ['sibling-resource', 'parent-resource', 'origin-resource', 'wrong-issuer']) {
