@@ -45,9 +45,10 @@ The conditional state response and equivalent-identity claim are separately adop
 
 ## Consent decisions for 0.1
 
-These two core decisions address [#176](https://github.com/sempods/sempods-spec/issues/176).
-They apply to any app that uses Authorization Code. The [vision](../vision.md#what-belongs-in-the-contract)
-leaves the consent screen and the storage of the person's choices to each pod.
+[PR #182](https://github.com/sempods/sempods-spec/pull/182) covers these two core decisions
+from [#176](https://github.com/sempods/sempods-spec/issues/176). The remaining profiles stay
+under review. The [vision](../vision.md#what-belongs-in-the-contract) leaves the consent
+screen and the storage of the person's choices to each pod.
 
 | Case | Decision and standard | Core contract |
 |---|---|---|
