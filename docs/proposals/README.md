@@ -32,9 +32,9 @@ useful; a maintained guide describes the adopted revision and links to its contr
 
 ## Proposed designs
 
-- [Grant requests](grant-requests.md) explores independent actions, area selection, namespace
-  access and optional rich authorization requests. The [design discussion](https://github.com/sempods/sempods-kotlin/issues/610)
-  has no adoption PR.
+- [Grant requests](grant-requests.md) proposes five permissions and one optional RFC 9396 type.
+  An app can ask for its default context, named areas or the whole pod. See the
+  [design discussion](https://github.com/sempods/sempods-kotlin/issues/610).
 - [Pod and service discovery](pod-discovery.md) — proposed path-independent entry discovery,
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).
