@@ -1,19 +1,20 @@
-# Ask for access to an app's default area, named areas or the whole pod
+# Ask for access to named areas or the whole pod
 
 **Proposed design. Non-normative.** [sempods-kotlin#610](https://github.com/sempods/sempods-kotlin/issues/610)
-owns the design discussion. See also the [review of this proposal](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6460158049).
+owns the design discussion. See the [initial review](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6460158049)
+and the [review of the proposed scope](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6461382360).
 There is no adoption PR. The current [grants](../../spec/core/grants.md) and
 [authorization](../../spec/core/auth.md) chapters still apply.
 
-Alice gives Tasks permission to read and edit her personal tasks. Later, Tasks asks to manage
-access so Alice can share the list. Alice also manages a family calendar. Permission to share
-that calendar would leave the task list private and give Tasks control of the wrong data.
+Alice wants to share the list she edits in Tasks. She also manages a family calendar.
+The consent dialog calls each context an **area**. Tasks already knows which area holds
+the list. It uses the full IRI of `apps/tasks` from the [catalogue](../../spec/core/contexts.md#SPS-CTX-034)
+as its `identifier` and asks for `manage**`. Alice sees a request to administer the task area
+and everything below it. The calendar stays out of the decision.
 
-The dialog calls a context an **area**. Tasks can ask for
-[its default context](#the-apps-default-context) each time. A console can
-[name the namespace](#the-whole-pod) to ask for every area, including future ones.
-Both use one optional [RFC 9396](https://www.rfc-editor.org/rfc/rfc9396.html) request format.
-Apps can still connect without it.
+An owner console can [name the namespace](#the-whole-pod) to ask for every area, including
+future ones. Both clients use the same optional [RFC 9396](https://www.rfc-editor.org/rfc/rfc9396.html)
+request format. An app that does not know its target can still use ordinary consent.
 
 ## Five permissions
 
@@ -62,14 +63,14 @@ A console that needs to read and administer every area asks for both permissions
 A namespace manager can also administer grants anchored at the namespace itself.
 This proposal defers pod-wide writing until there is a concrete use case.
 
-## One optional request format
+## Request access to named areas
 
-Look for `https://schema.sempods.org/authorization/context-access` in
-`authorization_details_types_supported` in the pod's
-[authorization server metadata](../../spec/core/auth.md#SPS-AUTH-066).
-[RFC 9396 section 10](https://www.rfc-editor.org/rfc/rfc9396.html#section-10) supplies discovery.
-If the type is absent, a client that needs this assurance stops. An app that can work
-with ordinary consent can offer that flow separately.
+A pod can advertise the RFC 9396 type as soon as it supports named requests. The client looks for
+`https://schema.sempods.org/authorization/context-access` in `authorization_details_types_supported`
+in the pod's [authorization server metadata](../../spec/core/auth.md#SPS-AUTH-066).
+See [RFC 9396 section 10](https://www.rfc-editor.org/rfc/rfc9396.html#section-10).
+If the type is absent, an app that can work with ordinary consent can offer that flow.
+A client that needs proof of a specific grant stops.
 
 Send `authorization_details` as a JSON array encoded once as a form parameter at the
 [authorization endpoint](../../spec/core/auth.md#SPS-AUTH-021). Each object has one target.
@@ -77,17 +78,21 @@ Its [actions](https://www.rfc-editor.org/rfc/rfc9396.html#section-2.2) apply onl
 
 | Request | What the person can decide |
 |---|---|
-| No `authorization_details` | Review, add or remove grants in the ordinary editor. Choose the app's default area there too. |
-| One object without `identifier` | Approve actions on the app's default area. Choose or create that area if needed. |
-| One or more objects with `identifier` | Approve, narrow or decline each request. Offer only the requested reach. Create no areas. |
+| No `authorization_details` | Review, add or remove grants in the ordinary editor. |
+| One or more objects with `identifier` | Approve, narrow or decline each request in one dialog. Only the requested areas are available. The dialog creates no areas. |
 
-Use the advertised `type` and a nonempty array of distinct permissions in `actions`.
-An `identifier` is the full [canonical IRI](../../spec/core/contexts.md#SPS-CTX-002) of a context
-in this pod or the exact namespace IRI. Use one object per distinct identifier.
-The only request fields are `type`, `actions` and the optional `identifier`.
-Reject an empty array, mixed named and unnamed objects, repeated or foreign targets,
-unknown types, invalid actions and unknown or repeated fields with
+Each object has three required fields.
+
+- `type` is the advertised type.
+- `identifier` is the full [canonical IRI](../../spec/core/contexts.md#SPS-CTX-002) of a context
+  in this pod or the exact namespace IRI. Use one object per distinct target.
+- `actions` is a nonempty array of distinct permissions valid for that target.
+
+If any object lacks `identifier`, the pod rejects the entire request with
 [`invalid_authorization_details`](https://www.rfc-editor.org/rfc/rfc9396.html#section-5).
+The same error covers an empty array, a repeated target or a target on another pod.
+It also covers unknown types, invalid actions and missing, unknown or repeated fields.
+The error alone cannot tell a client which part failed.
 
 Keep `scope` for features such as `public-read` and for the lifetime request `offline_access`.
 A grant never appears there. An
@@ -141,20 +146,26 @@ An app can ask to read Family and edit Notes in one dialog.
 ]
 ```
 
-Apply the [intersection](../../spec/core/grants.md#SPS-GRANT-013) of request, approval and
-the person's effective rights to each action [over its reach](../../spec/core/grants.md#SPS-GRANT-028).
-Alice can approve reading Family and decline Notes. No action crosses between objects.
-The app checks the returned grants before enabling each feature.
+Alice can approve reading Family and decline Notes. The pod evaluates the
+[intersection](../../spec/core/grants.md#SPS-GRANT-013) of request, approval and the person's
+effective rights for each action [over its reach](../../spec/core/grants.md#SPS-GRANT-028).
+Even approving both objects adds no write access to Family.
 Treat missing and inaccessible named contexts alike. Offer neither and disclose no reason.
-If the app has no surviving or newly approved grant and no public context is available, return
-[`consent_required`](../../spec/core/grants.md#SPS-GRANT-014).
-Public visibility alone cannot satisfy a request for a durable read grant.
 
-Show existing access separately. A request with details only adds approved grants.
-Declining the request leaves existing access intact. Bind the choice to the
+### Consent and cancellation
+
+Show existing access separately. Bind the decision to the
 [session and single-use form](../../spec/core/auth.md#SPS-AUTH-026). Recheck the person's
-[authority at submission](../../spec/core/grants.md#SPS-GRANT-018). Apply the additions
-and any choice of default together at approval. Losing the redirect does not undo that decision.
+[authority at submission](../../spec/core/grants.md#SPS-GRANT-018).
+
+| Decision | Result |
+|---|---|
+| The person cancels or refuses the whole request | Return [`access_denied`](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2.1). Issue no code and leave existing access unchanged. |
+| The person approves part or all of the request and the app receives access | Keep existing grants and add only the approved grants within the person's reach. Return a code. The token response shows the resulting grants. |
+| The person approves but the result meets the [empty delegation conditions](../../spec/core/grants.md#SPS-GRANT-014) | Return `consent_required` without a code. |
+
+Public visibility alone cannot satisfy a request for a durable read grant.
+Additions take effect at approval. Losing the redirect does not undo that decision.
 [Refuse a code](../../spec/core/auth.md#SPS-AUTH-062) if a later decision superseded it.
 
 Protect names in transit and keep them out of logs, referrers and callback URLs.
@@ -166,10 +177,32 @@ of the browser URL. See [RFC 9396 sections 12 and 13](https://www.rfc-editor.org
 For connections that requested this type, return **all current grants** of the verified client
 and person on this pod at code exchange and every refresh. Group them by anchor in
 `authorization_details`. Keep recursive grants intact. A namespace `read**` is one object even
-with 5,000 areas. Recompute [`default_context`](#how-the-app-recognizes-its-default) each time,
-including after named requests. Ordinary connections omit `authorization_details` even if another
-device used this type. Keep that distinction through
-[refresh token rotation](../../spec/core/auth.md#SPS-AUTH-033).
+with 5,000 areas. Ordinary connections omit `authorization_details` even if another device
+used this type. Keep that distinction through [refresh token rotation](../../spec/core/auth.md#SPS-AUTH-033).
+
+Suppose Bob's console could already read Notes. He approves administration of Family in
+response to the [namespace request](#the-whole-pod) and chooses a short connection.
+The console receives both grants. It can administer Family and cannot administer Notes.
+
+```json
+{
+  "access_token": "illustrative-token",
+  "token_type": "Bearer",
+  "expires_in": 600,
+  "authorization_details": [
+    {
+      "type": "https://schema.sempods.org/authorization/context-access",
+      "identifier": "https://pods.example/alice/_system/contexts/family",
+      "actions": ["manage**"]
+    },
+    {
+      "type": "https://schema.sempods.org/authorization/context-access",
+      "identifier": "https://pods.example/alice/_system/contexts/notes",
+      "actions": ["read"]
+    }
+  ]
+}
+```
 
 The pod applies [the pair's current grants](../../spec/core/grants.md#SPS-GRANT-002) on every
 request. The answer describes them at issue time. An older valid token on another device can
@@ -193,112 +226,24 @@ It cannot obtain a token limited to reading Family. Refresh can still
 [narrow feature scopes](../../spec/core/auth.md#SPS-AUTH-031) and stays bound to
 [approved scopes and resource servers](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2).
 
-## The app's default context
-
-Tasks can send the same request at every sign-in.
-
-```json
-[
-  {
-    "type": "https://schema.sempods.org/authorization/context-access",
-    "actions": ["read", "write"]
-  }
-]
-```
-
-An omitted `identifier` means the default context for this verified client and person on this
-pod. All actions refer to that one context. If there is no confirmed choice, Alice selects
-an existing area or creates a private one where supported. The namespace is never a default.
-On a pod with [one registered context](../../spec/core/contexts.md#SPS-CTX-039) the choice of
-target is automatic. Alice still decides whether to give Tasks access.
-
-Remember the confirmed default across sign-ins and devices, including when a second context
-appears. A named request leaves the default alone. Alice can add other areas in the ordinary
-editor. Show which area will receive writes without a target.
-
-### How the app recognizes its default
-
-Suppose Tasks already administers Family. Alice chooses `apps/tasks` for her tasks and approves
-reading and writing. The token response now includes both areas.
-
-```json
-{
-  "access_token": "illustrative-token",
-  "token_type": "Bearer",
-  "expires_in": 600,
-  "authorization_details": [
-    {
-      "type": "https://schema.sempods.org/authorization/context-access",
-      "identifier": "https://pods.example/alice/_system/contexts/family",
-      "actions": ["manage**"]
-    },
-    {
-      "type": "https://schema.sempods.org/authorization/context-access",
-      "identifier": "https://pods.example/alice/_system/contexts/apps/tasks",
-      "actions": ["read", "write"],
-      "default_context": "https://pods.example/alice/_system/contexts/apps/tasks"
-    }
-  ]
-}
-```
-
-`default_context` is a response-only field of this type. It gives the canonical IRI of the
-confirmed default. This is
-[enrichment under RFC 9396 section 7.1](https://www.rfc-editor.org/rfc/rfc9396.html#section-7.1).
-The field conveys no permission. To check a requested action, find a grant anywhere in the
-response that covers that action at this IRI. Tasks can edit `apps/tasks`.
-Its grant on Family gives it no authority to share `apps/tasks`.
-
-Include the field once, on the closest grant anchor with an action that reaches the default.
-Use the default itself if it has a direct grant. For example, another app has `family/tasks`
-as its default and only `family#read**`. Its token response contains this single detail.
-
-```json
-{
-  "type": "https://schema.sempods.org/authorization/context-access",
-  "identifier": "https://pods.example/alice/_system/contexts/family",
-  "actions": ["read**"],
-  "default_context": "https://pods.example/alice/_system/contexts/family/tasks"
-}
-```
-
-The grant stays anchored at `family`. Even if the same object also listed `write`,
-that action alone would cover only `family`.
-
-Omit `default_context` if the choice is missing, the context disappeared or no current grant
-reaches it. The client discards any previous value. It never guesses from array order.
-If Alice deletes `apps/tasks` and only Family remains, writes without a target fail until
-she confirms a new choice. This case needs an exception to the sole-context rule.
-Losing access never moves the app's grants to another area.
-
 ### When to ask again
 
-- For an unnamed request by a returning `did:web:` client, reuse the confirmed default
-  while a grant still reaches it. Skip the dialog if no other choice is needed, even when
-  Alice approved fewer actions than requested.
-  To ask for more, Tasks sends `"actions": ["manage**"]` without `identifier` and adds
-  `prompt=consent`. Alice sees `apps/tasks`.
-- For named targets, ask again if the person can approve requested access that the app
-  still lacks. If Bob has already delegated all of Family, asking him for the namespace
-  again would give him no further choice.
-- [`prompt=consent`](../../spec/core/auth.md#SPS-AUTH-039) always asks again.
-  [`dyn:` clients](../../spec/core/auth.md#SPS-AUTH-010) keep their interactive dialog.
-  With [`prompt=none`](../../spec/core/auth.md#SPS-AUTH-040), return `login_required`
-  if login is needed or `consent_required` if a decision is needed. A silent sign-in
-  never adds authority.
+At the next sign-in, an app can request just the part of its original request that it
+received and still needs. For example, Bob's console asks for `manage**` on Family's IRI.
+It asks for the namespace again only when Bob chooses to request broader access.
 
-### Where edits go
+For a returning `did:web:` client, the pod can skip the dialog when the person has no
+further decision to make. Ask again if the person can approve requested access that the
+app still lacks. Even if the console repeats its namespace request, Bob has already
+delegated everything he can administer.
 
-A [write without `?context=`](../../spec/core/lod-crud.md#SPS-CRUD-007) goes to the default.
-Without a valid target or write permission there, an otherwise valid authenticated write
-gets [`403`](../../spec/core/index.md#SPS-CORE-018).
-An [unfiltered read](../../spec/core/lod-crud.md#SPS-CRUD-014) combines all readable areas.
+Keep the existing [prompt rules](../../spec/core/auth.md#SPS-AUTH-039).
 
-If Alice also lets Tasks read Family, Tasks can see a task from Family. Saving it with a
-`PUT` that omits `?context=` can create a second version in `apps/tasks`. The original stays
-in Family. This can happen even when Family is read-only. An app that edits across areas
-reads with [`include_contexts=true`](../../spec/core/lod-crud.md#SPS-CRUD-022) and supplies
-the source IRI in `?context=` on the edit.
+- `prompt=consent` always asks again. A [`dyn:` client](../../spec/core/auth.md#SPS-AUTH-010)
+  keeps its dialog on every interactive request.
+- [`prompt=none`](../../spec/core/auth.md#SPS-AUTH-040) shows no dialog. If login is needed,
+  return `login_required`. If a decision is needed, return `consent_required`. A silent
+  sign-in never adds authority.
 
 ## Compatibility and adoption
 
@@ -321,24 +266,42 @@ whole catalogue for a write-only or management-only entry. Management alone is a
 Keep [client credentials](../../spec/core/auth.md#SPS-AUTH-032) outside this consent flow.
 Existing MCP clients can keep requesting feature scopes.
 
-Following the [vision](../vision.md#what-belongs-in-the-contract), the permission meanings
-and write destination need agreement across pods. The request type is optional.
-Implementations can introduce the permissions first, then named requests, then the stable
-default. Advertise this type only once both named and unnamed requests work.
-Discovery of a single type cannot distinguish those stages.
+Following the [vision](../vision.md#what-belongs-in-the-contract), pods need to agree on
+the meaning of each permission. Adopt the permissions first. Named requests can follow as
+an optional capability. Each step is useful on its own.
 
 | Area for [normative adoption](../../GOVERNANCE.md#how-a-change-is-made) | What to review |
 |---|---|
 | [Grants](../../spec/core/grants.md#SPS-GRANT-005) | Permissions, namespace, intersection and partial results in SPS-GRANT-005 through 009, 013, 014, 028 and 034. |
-| [Contexts](../../spec/core/contexts.md#SPS-CTX-024) and [visibility](../../spec/core/index.md#SPS-CORE-017) | Catalogue visibility for writers, default disclosure and stability in SPS-CORE-017 and SPS-CTX-024, 033, 034 and 039. Revisit the sole-context rule if the confirmed default disappears. |
-| [Authorization](../../spec/core/auth.md#SPS-AUTH-021) | Discovery, RFC 9396, consent, prompts, exchange and refresh. Review SPS-AUTH-010, 021, 024, 026, 029, 031, 039, 040, 062, 066 and 072. |
-| [CRUD](../../spec/core/lod-crud.md#SPS-CRUD-007) and [modules](../../spec/README.md) | Check write destinations and read isolation. Keep deletion under SPS-CTX-019 as administration and update [invariant 3](../../AGENTS.md#non-negotiable-invariants) to name `manage**`. Test the same permissions on queries, media and MCP. |
+| [Contexts](../../spec/core/contexts.md#SPS-CTX-024) and [visibility](../../spec/core/index.md#SPS-CORE-017) | Review visibility for writers under SPS-CORE-017 and the catalogue and description rules in SPS-CTX-024, 033 and 034. |
+| [Authorization](../../spec/core/auth.md#SPS-AUTH-021) | Discovery, RFC 9396, consent, prompts, exchange and refresh. Review SPS-AUTH-010, 021, 024, 025, 026, 029, 031, 039, 040, 062, 066 and 072. |
+| [CRUD](../../spec/core/lod-crud.md#SPS-CRUD-033) and [modules](../../spec/README.md) | Check write responses and read isolation. Keep deletion under SPS-CTX-019 as administration and update [invariant 3](../../AGENTS.md#non-negotiable-invariants) to name `manage**`. Test the same permissions on queries, media and MCP. |
 | [Contract views](../../openapi/README.md) | Update affected schemas, vocabulary, examples, requirement index and downstream citations with the chapters. |
 
-### Questions for adoption
+Before adoption, decide which write outcomes a caller can learn without read access.
+The [protocol profile discussion](https://github.com/sempods/sempods-spec/issues/176) continues separately.
 
-- When the person has declined a named grant, how can the app avoid asking at every sign-in?
-- Which write outcomes can a caller learn without read access?
+## Later work on the default context
 
-The related [data access](https://github.com/sempods/sempods-spec/issues/68) and
-[protocol profile](https://github.com/sempods/sempods-spec/issues/176) discussions continue separately.
+A [simple app](https://github.com/sempods/sempods-spec/issues/68) could eventually omit
+`identifier` to ask for access to its default context. The pod could remember the person's
+choice for that app at consent and reuse it across sign-ins. How clients would discover
+this extension remains open. The token response and the catalogue are both candidates
+for telling the app which context is its default.
+
+The following cases illustrate the open questions about choosing and changing the default.
+
+- With [one area](../../spec/core/contexts.md#SPS-CTX-039), the dialog could preselect it
+  and still let Alice create a private one where supported. Adding a second area should
+  preserve the choice she already confirmed.
+- Alice might want to add Family to Tasks and keep `apps/tasks` as its default. She might
+  also want to change the default without withdrawing either grant.
+- If Alice deletes the chosen area, writes should never silently move to another area,
+  even if only one remains.
+
+The current [write rule](../../spec/core/lod-crud.md#SPS-CRUD-007) stays in force.
+An [unfiltered read](../../spec/core/lod-crud.md#SPS-CRUD-014) can include a task from Family.
+Saving it without `?context=` can create a second version in `apps/tasks`, even when Family
+is read-only. An app editing across areas can read with
+[`include_contexts=true`](../../spec/core/lod-crud.md#SPS-CRUD-022) and name the source
+IRI in `?context=` on the edit.
