@@ -1,8 +1,9 @@
 # Ask for access to named areas or the whole pod
 
 **Proposed design. Non-normative.** [sempods-kotlin#610](https://github.com/sempods/sempods-kotlin/issues/610)
-owns the design discussion. See the [initial review](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6460158049)
-and the [review of the proposed scope](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6461382360).
+owns the design discussion. See the [initial review](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6460158049),
+the [review of the proposed scope](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6461382360)
+and the [review of grants across devices](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6476552289).
 There is no adoption PR. The current [grants](../../spec/core/grants.md) and
 [authorization](../../spec/core/auth.md) chapters still apply.
 
@@ -55,7 +56,8 @@ See [SPS-AUTH-072](../../spec/core/auth.md#SPS-AUTH-072).
 Administration always includes descendants. A manager of `family` can therefore see and withdraw
 a grant such as `family#read**` in full. Keep the
 [limits on managing grants](../../spec/core/grants.md#SPS-GRANT-034).
-Only the person can [widen an app's delegation](../../spec/core/grants.md#SPS-GRANT-036).
+In the consent flow, only the person can
+[widen an app's delegation](../../spec/core/grants.md#SPS-GRANT-036).
 The pod rejects the old action name `manage` in new requests.
 
 The namespace `{pod}/_system/contexts` accepts only `read**` and `manage**`.
@@ -63,61 +65,36 @@ A console that needs to read and administer every area asks for both permissions
 A namespace manager can also administer grants anchored at the namespace itself.
 This proposal defers pod-wide writing until there is a concrete use case.
 
-## What each connection can do
+## Grants on all devices
 
-Alice uses the same console on two devices. On her laptop she allows it to read Notes.
-On her phone she also wants to administer the whole pod. She chooses a short connection
-for the phone. The laptop keeps its original access.
+The pod checks the [current grants of the app and person](../../spec/core/grants.md#SPS-GRANT-002)
+on every request. Show this in both consent dialogs. For example, “This gives the app access
+on all your devices until you withdraw it.” The lifetime choice applies to the connection.
+The [grants](../../spec/core/grants.md#SPS-GRANT-038) can outlast it.
 
-| Alice's decision or action | Laptop | Phone |
-|---|---|---|
-| Connect the laptop to read Notes | Read Notes | No connection |
-| Connect the phone to read Notes and administer the pod | Read Notes | Read Notes and administer the pod |
-| Refresh the laptop's token | Read Notes | Read Notes and administer the pod |
-| Let the phone connection expire | Read Notes | No connection |
+Alice lets a console read Notes on a borrowed computer. Later she approves administration
+of Family on her phone. The console on the phone can now read Notes and administer Family.
+The borrowed computer's old tokens can do neither.
 
-The pod keeps the [app's grants](../../spec/core/grants.md#SPS-GRANT-002) for a verified
-client and person on this pod. This proposal adds a limit to each connection. A connection
-covers the tokens issued for one authorization, including its refresh tokens and their
-successors. The same device can have two connections.
+If either dialog grants [additional administration](../../spec/core/grants.md#SPS-GRANT-028),
+the pod ends all earlier connections for that app and person on this pod at approval.
+It immediately rejects their access tokens, even before expiry, and revokes their
+[refresh token families](../../spec/core/auth.md#SPS-AUTH-033). Tell the person before
+approval that the app will need to sign in again elsewhere.
 
-In both ordinary consent and named requests, distinguish **What this app can already do**
-from **What to allow on this connection**. Alice can let the console read Notes on a
-borrowed computer even while another connection can administer the pod. Leaving administration
-out of this selection changes nothing on her other connections. Withdrawing it from the
-app is a separate decision that affects all of them.
+This includes granting `manage**` for the first time and extending it from Family to
+the whole pod. Confirming Family again or approving a child it already covers leaves
+other connections open. So does adding read or write access.
 
-### How the limit works
+This is an exception to [keeping connections on other devices](https://github.com/sempods/sempods-spec/issues/142).
+The [OpenID Grant Management draft](https://openid.net/specs/oauth-v2-grant-management-ID1.html)
+also calls for invalidating existing refresh tokens on `merge` for confidential clients.
+Immediate refusal of access tokens is a sempods choice.
 
-The person sets the limit when approving the connection. Each action covers at most the
-[reach](../../spec/core/grants.md#SPS-GRANT-028) the person can delegate. The limit includes
-an existing grant only if the person confirms it for this connection. A new approval
-can add grants to the app. It cannot widen an earlier connection.
-
-On every request the pod intersects the app's current grants with the connection's limit
-by action and reach. These **effective grants** govern access to data, the catalogue and
-administration.
-
-For example, an app with `family#read**` can have a connection limited to `family/trip#read`.
-Selecting Trip uses the existing grant. It creates no separate grant on Trip.
-A connection approved for `family#read**` can also read a new child of Family while that
-grant remains in force. [Public reading](../../spec/core/grants.md#SPS-GRANT-020) stays
-separate and follows the feature scope on the token.
-
-A [withdrawal](../../spec/core/grants.md#SPS-GRANT-003) takes effect on the next request.
-Reduce each affected limit by the authority lost, even if the connection is idle.
-Suppose Alice withdraws administration while her phone is still connected. She later
-approves it on a new laptop connection. Her phone can still read Notes. It cannot
-administer the pod again without fresh approval. The same rule covers a partial loss
-of authority. When a [context is deleted](../../spec/core/grants.md#SPS-GRANT-017),
-remove grants and entries in connection limits anchored there. A surviving parent
-with recursive access still covers future children.
-
-Expiry ends that connection. The app's [grants](../../spec/core/grants.md#SPS-GRANT-038)
-remain until withdrawn or their anchor is deleted. The pod binds each token to the
-connection, pod, client and person. If it cannot verify that binding and the limit,
-it grants no access through the app's delegation. The pod chooses how to enforce
-this and keeps [grants out of access tokens](../../spec/core/grants.md#SPS-GRANT-001).
+The console can [sign in again](#when-to-ask-again) on Alice's laptop without another
+approval. Ending an app connection leaves the pod session intact. On the borrowed
+computer, an active pod session can still allow silent sign-in. Once that session
+ends, Alice has to log in again.
 
 ## Request access to named areas
 
@@ -134,8 +111,8 @@ Its [actions](https://www.rfc-editor.org/rfc/rfc9396.html#section-2.2) apply onl
 
 | Request | What the person can decide |
 |---|---|
-| No `authorization_details` | Choose access for this connection. The ordinary editor also offers separate actions to withdraw grants from the app or disconnect it. |
-| One or more objects with `identifier` | Approve, narrow or decline each request in one dialog. Limit the selection to the requested actions and their reach. The dialog creates no areas. |
+| No `authorization_details` | Review, add or remove the app's grants in the ordinary editor, or disconnect the app. |
+| One or more objects with `identifier` | Review existing grants separately. Approve, narrow or decline the requested additions in one dialog. The dialog offers no unrelated areas and creates none. |
 
 Each object has three required fields.
 
@@ -210,21 +187,19 @@ Treat missing and inaccessible named contexts alike. Offer neither and disclose 
 
 ### Consent and cancellation
 
-Bind the request and the selection for this connection to the
-[session and single-use form](../../spec/core/auth.md#SPS-AUTH-026). Recheck the person's
-[authority at submission](../../spec/core/grants.md#SPS-GRANT-018). When testing for an
-empty delegation, count only the grants this connection would receive.
+Bind the request and the person's decision to the [session and single-use form](../../spec/core/auth.md#SPS-AUTH-026).
+Recheck the person's [authority at submission](../../spec/core/grants.md#SPS-GRANT-018).
 
 | Decision | Result |
 |---|---|
 | The person cancels or refuses the whole request | Return [`access_denied`](https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2.1). Issue no code and leave existing access unchanged. |
-| The person approves part or all of the request and the connection receives access | Preserve existing app grants. Add only the new access the person approves and can delegate. Return a code bound to the approved selection. |
+| The person approves part or all of the request and the app receives access | Preserve existing app grants. Add only the access the person approves and can delegate. Return a code. |
 | The person approves but the result meets the [empty delegation conditions](../../spec/core/grants.md#SPS-GRANT-014) | Return `consent_required` without a code. |
 
 Public visibility alone cannot satisfy a request for a durable read grant.
-New grants take effect at approval. Losing the redirect leaves those grants in place.
-Earlier connections keep their limits. [Refuse a code](../../spec/core/auth.md#SPS-AUTH-062)
-if a later decision superseded it.
+New grants take effect at approval. If the redirect is lost, the grants remain and any
+[connections that ended](#grants-on-all-devices) stay closed.
+[Refuse a code](../../spec/core/auth.md#SPS-AUTH-062) if a later decision superseded it.
 
 Protect names in transit and keep them out of logs, referrers and callback URLs.
 [Pushed authorization requests](https://www.rfc-editor.org/rfc/rfc9126.html) can keep them out
@@ -232,15 +207,15 @@ of the browser URL. See [RFC 9396 sections 12 and 13](https://www.rfc-editor.org
 
 ### What the token response tells the app
 
-For a connection that requested this type, return its **effective grants** in
-`authorization_details` at code exchange and on every refresh. Group grants by anchor.
-Keep recursive grants intact. A namespace `read**` is one object even with 5,000 areas.
-Ordinary connections omit the field even when another connection uses this type.
-Both flows enforce the same [connection limit](#how-the-limit-works).
+For a connection that requested this type, return the grants it can use now in
+`authorization_details` at code exchange and on every refresh. These are **all current
+grants of the app for this person on this pod**. Group grants by anchor. A namespace
+`read**` is one object even with 5,000 areas. Ordinary connections omit the field,
+including after [refresh token rotation](../../spec/core/auth.md#SPS-AUTH-033).
 
-Bob's console can already read Notes on his laptop. On his phone it sends the
-[namespace request](#the-whole-pod) without a `scope` parameter. Bob approves
-administration of Family. Only that grant applies to the phone connection.
+Bob's console can already read Notes. It sends the [namespace request](#the-whole-pod)
+without a `scope` parameter. Bob approves administration of Family. The console keeps
+its access to Notes. It can administer Family alone.
 
 ```json
 {
@@ -252,45 +227,48 @@ administration of Family. Only that grant applies to the phone connection.
       "type": "https://schema.sempods.org/authorization/context-access",
       "identifier": "https://pods.example/alice/_system/contexts/family",
       "actions": ["manage**"]
+    },
+    {
+      "type": "https://schema.sempods.org/authorization/context-access",
+      "identifier": "https://pods.example/alice/_system/contexts/notes",
+      "actions": ["read"]
     }
   ]
 }
 ```
 
-To read Notes on the phone as well, the console can include a second object for
-`notes#read` in its authorization request. Bob can approve both. The laptop still
-cannot administer Family.
-
 [RFC 9396 section 7](https://www.rfc-editor.org/rfc/rfc9396.html#section-7) ties the
-answer to the issued access token. The authorization server makes the effective grants
-available to the [resource server](https://www.rfc-editor.org/rfc/rfc9396.html#section-9)
-for enforcement. The answer describes access at issue time. A withdrawal can make it stale.
+answer to the issued access token. The authorization server makes the grants available
+to the [resource server](https://www.rfc-editor.org/rfc/rfc9396.html#section-9).
+Keep [grants out of the access token](../../spec/core/grants.md#SPS-GRANT-001).
+
+The response describes access at issue time. If Bob later approves writing Notes
+on another device, a valid token can use that grant on the next request.
+A [withdrawal](../../spec/core/grants.md#SPS-GRANT-003) takes effect just as quickly.
+A refresh can therefore report more or fewer grants than the first response.
+[Additional administration](#grants-on-all-devices) ends the earlier connections.
+
+These changes concern grants. [RFC 6749 section 6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)
+restricts the scopes a client can request on refresh. Refresh may
+[narrow feature scopes](../../spec/core/auth.md#SPS-AUTH-031) and stays bound to
+[approved scopes and resource servers](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2).
 
 A client normally omits details at the token endpoint. If it supplies them on exchange
-or refresh, the connection must use this type. Accept only targets equivalent in action
-and reach to this connection's effective grants. Refuse a wider or narrower set with
+or refresh, the original request must have used this type. Accept only targets equivalent
+in action and reach to the app's current grants. Refuse a wider or narrower set with
 [`invalid_authorization_details`](https://www.rfc-editor.org/rfc/rfc9396.html#section-6).
-The client can ask for a smaller set when requesting authorization.
-
-[Refresh token rotation](../../spec/core/auth.md#SPS-AUTH-033) preserves the connection,
-its remaining limit and its lifetime. Refresh may [narrow feature scopes](../../spec/core/auth.md#SPS-AUTH-031).
-It stays bound to [approved scopes and resource servers](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2).
 
 ### When to ask again
 
 Bob's console can ask just for Family the next time. It asks for the namespace again
 only when Bob chooses to request broader access.
 
-Ask for approval for a new connection or for more access. For a returning `did:web:`
-client, the pod can skip the dialog if it can verify which active connection the client
-is continuing and no decision remains. Matching the client and person alone is insufficient.
-Keep the remaining lifetime and limit. A named request needs a new decision if the
-connection would give access outside the request or the person could approve more
-of the request than the connection covers.
+A returning `did:web:` client can skip the dialog when the app's grants cover the request,
+even on a new device. Ask again for a named request if the person can approve access
+the app still lacks. A request for less leaves existing grants in place.
 
-For example, Bob repeats the namespace request on his phone. If Family is all he can
-delegate and that connection already covers it, he has no further decision to make.
-His laptop connection still needs approval to administer Family.
+For example, Bob repeats the namespace request on his laptop. If Family is all he can
+delegate and the app already administers Family, he has no further decision to make.
 
 Keep the [prompt rules](../../spec/core/auth.md#SPS-AUTH-039).
 
@@ -298,7 +276,16 @@ Keep the [prompt rules](../../spec/core/auth.md#SPS-AUTH-039).
   keeps its dialog on every interactive request.
 - [`prompt=none`](../../spec/core/auth.md#SPS-AUTH-040) shows no dialog. If login is needed,
   return `login_required`. If approval is needed, return `consent_required`. A silent
-  sign-in never adds authority.
+  sign-in never adds a grant.
+
+## When the pod decides
+
+A pod can let its policy decide which apps act with the person's current rights instead
+of asking for individual consent. For example, Bob's organization installs a search app.
+When Bob joins Team B, the app can search Team B's area immediately. A pod that uses
+this model does not advertise the named request type. Apps use the
+[catalogue](../../spec/core/contexts.md#SPS-CTX-034) to learn their access. This would require an exception to
+[SPS-GRANT-019](../../spec/core/grants.md#SPS-GRANT-019).
 
 ## Compatibility and adoption
 
@@ -319,18 +306,18 @@ Check all seven nonempty combinations of catalogue flags. The
 [TypeScript decoder](https://github.com/sempods/sempods-typescript/issues/514) rejects the
 whole catalogue for a write-only or management-only entry. Management alone is already valid.
 Keep [client credentials](../../spec/core/auth.md#SPS-AUTH-032) outside this consent flow.
-Existing MCP clients can keep requesting feature scopes. Apply the same limit to a
-[tool call and its HTTP equivalent](../../spec/modules/mcp.md#SPS-MCP-018).
+Existing MCP clients can keep requesting feature scopes. A
+[tool call](../../spec/modules/mcp.md#SPS-MCP-018) uses the same grants as its HTTP equivalent.
 
 Following the [vision](../vision.md#what-belongs-in-the-contract), pods need to agree on
-the meaning of each permission and the access a connection gives. Adopt the permissions
-first. Apply connection limits to ordinary consent before offering named requests as an
-optional capability. Older connections may need fresh approval if their limits are unknown.
+the meaning of each permission. Adopt the permissions first. Named requests can follow
+as an optional capability.
 
 | Area for [normative adoption](../../GOVERNANCE.md#how-a-change-is-made) | What to review |
 |---|---|
-| [Grants](../../spec/core/grants.md#SPS-GRANT-005) | Permissions, namespace, intersection and partial results in SPS-GRANT-005 through 009, 013, 014, 028 and 034. |
-| [Connections](../../spec/core/grants.md#SPS-GRANT-002) | Limit the use of app grants on each connection. Review SPS-GRANT-002, 003, 015, 017, 018 and 038, SPS-AUTH-033, 062 and 063, and SPS-MCP-018. |
+| [Grants](../../spec/core/grants.md#SPS-GRANT-005) | Review permissions, the namespace and intersection in SPS-GRANT-005 through 009, 013, 028 and 034. Keep SPS-GRANT-002 and 014 unchanged. |
+| [Administration](#grants-on-all-devices) | Review [SPS-AUTH-033](../../spec/core/auth.md#SPS-AUTH-033), 061, 062 and 063 for ending earlier connections when administration expands. Cover outstanding access tokens as well as refresh tokens. |
+| [Pod policy](#when-the-pod-decides) | Review [SPS-GRANT-019](../../spec/core/grants.md#SPS-GRANT-019) for apps acting with the person's current rights. Check the consent rules in SPS-GRANT-013 and 036. |
 | [Contexts](../../spec/core/contexts.md#SPS-CTX-024) and [visibility](../../spec/core/index.md#SPS-CORE-017) | Review visibility for writers under SPS-CORE-017 and the catalogue and description rules in SPS-CTX-024, 033 and 034. |
 | [Authorization](../../spec/core/auth.md#SPS-AUTH-021) | Discovery, RFC 9396, consent, prompts, exchange and refresh. Review SPS-AUTH-010, 021, 024, 025, 026, 029, 031, 039, 040, 066 and 072. |
 | [CRUD](../../spec/core/lod-crud.md#SPS-CRUD-033) and [modules](../../spec/README.md) | Check write responses and read isolation. Keep deletion under SPS-CTX-019 as administration and update [invariant 3](../../AGENTS.md#non-negotiable-invariants) to name `manage**`. Test the same permissions on queries, media and MCP. |
