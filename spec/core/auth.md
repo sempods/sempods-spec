@@ -479,10 +479,13 @@ interactive authorization. The distinction is diagnostic, not actionable.
 ## 8. `public-read`
 
 <a id="SPS-AUTH-042"></a>
-**`SPS-AUTH-042`** — The authorization server MUST accept `scope=public-read` with or without
-an established identity, and whether or not the pod has public contexts. Without an identity,
-the server MUST use a synthetic, opaque, per-request anonymous identifier as the issued token's
-subject.
+**`SPS-AUTH-042`** — The authorization server MUST accept `scope=public-read` whether or not the
+pod has public contexts.
+
+An app without a signed-in person needs no token to read public contexts
+([`SPS-GRANT-031`](grants.md#SPS-GRANT-031)). Its request with
+`scope=public-read&prompt=none` fails, for example with `login_required`
+([`SPS-AUTH-040`](#SPS-AUTH-040)).
 
 Alice can approve public reading alone before she publishes her first context. Asking for
 `public-read` gives the app no permission by itself. The [prompt rules](#7-prompt) govern
@@ -490,12 +493,10 @@ reuse of earlier approval. The pod checks [what is public on each read](grants.m
 
 <a id="SPS-AUTH-043"></a>
 **`SPS-AUTH-043`** — Where an identity assertion is present but invalid or expired, the
-implementation MUST fail with `access_denied`. It MUST NOT silently downgrade the request to
-anonymous.
+implementation MUST fail with `access_denied`.
 
 The precedence is: invalid assertion beats invalid scope beats absent assertion. A manipulated
-credential is a hard signal, and quietly treating its bearer as an anonymous visitor is how a
-tampered token becomes a successful request.
+credential is a hard signal.
 
 [`SPS-GRANT-014`](grants.md#SPS-GRANT-014) covers a delegation with no remaining permission.
 [`SPS-AUTH-073`](#SPS-AUTH-073) covers a successful exchange after Alice approves only private access.

@@ -45,7 +45,7 @@ The conditional state response and equivalent-identity claim are separately adop
 
 ## Consent decisions for 0.1
 
-[PR #182](https://github.com/sempods/sempods-spec/pull/182) covers these two core decisions
+[PR #182](https://github.com/sempods/sempods-spec/pull/182) covers these core decisions
 from [#176](https://github.com/sempods/sempods-spec/issues/176). The remaining profiles stay
 under review. The [vision](../vision.md#what-belongs-in-the-contract) leaves the consent
 screen and the storage of the person's choices to each pod.
@@ -54,6 +54,7 @@ screen and the storage of the person's choices to each pod.
 |---|---|---|
 | An app asks for public reading before the first publication | Adopt the [public access proposal](access-control.md#public-access-and-public-read) for an approved scope. [RFC 6749 §3.3](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3) leaves its meaning to the server. A person can connect an app without sharing private content. A later publication needs no new consent. | [AUTH-042](../../spec/core/auth.md#SPS-AUTH-042) and [GRANT-014](../../spec/core/grants.md#SPS-GRANT-014) |
 | An app receives private access but none of the requested features | Adopt a response-only exception. [RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1) requires a changed scope in the response. Section 3.3 has no representation for the empty set. | [AUTH-073](../../spec/core/auth.md#SPS-AUTH-073) |
+| An app wants to read public data without a signed-in person | Drop the anonymous token. It reads exactly what a request without a token reads. It costs a redirect, and it contradicted the rule that `prompt=none` needs a remembered person. | [GRANT-031](../../spec/core/grants.md#SPS-GRANT-031) and [AUTH-040](../../spec/core/auth.md#SPS-AUTH-040) |
 
 Omitting `scope` after partial approval can lead an app to assume it received `public-read`.
 Failing the exchange can force a second consent for access the person already approved.

@@ -258,7 +258,7 @@
       "id": "SPS-AUTH-042",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "The authorization server MUST accept `scope=public-read` with or without an established identity, and whether or not the pod has public contexts.",
+      "summary": "The authorization server MUST accept `scope=public-read` whether or not the pod has public contexts.",
       "withdrawn": false
     },
     {
