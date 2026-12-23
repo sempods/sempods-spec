@@ -104,8 +104,9 @@ const server = createServer({ key: readFileSync(process.env.MCP_TLS_KEY), cert: 
         // Alice approves only private access. Bob withdraws public reading before refresh.
         // At the root the SDK requested no features. All three keep a private grant.
         const approved = isCode && pod === '/bob' ? 'public-read' : '';
+        // The refresh credential keeps the requested scope, so every refresh gives the same answer.
         const scope = grant.scope ? approved : undefined;
-        refresh.set(refresh_token, { ...grant, scope });
+        refresh.set(refresh_token, grant);
         return json(res, 200, {
           access_token: sign({ iss: P, aud: M, sub: 'fixture-person', client_id: grant.client,
             scope: approved, exp: Math.floor(Date.now()/1000)+300 }),
@@ -194,19 +195,22 @@ try {
     assert.equal(token.scope, initialScope ?? '');
     assert.equal(token.iss, origin + pod);
     assert.equal(token.aud, M);
-    assert.equal(await auth(provider, { serverUrl: M }), 'AUTHORIZED'); // SDK refresh
-    const refreshedScope = provider.savedTokens.scope;
-    assert.equal(refreshedScope, pod === '/bob' ? '' : undefined);
-    assert.equal(claims(provider.savedTokens.access_token).scope, '');
+    const refreshedScopes = [];
+    for (let i = 0; i < 2; i++) {
+      assert.equal(await auth(provider, { serverUrl: M }), 'AUTHORIZED'); // SDK refresh
+      refreshedScopes.push(provider.savedTokens.scope);
+      assert.equal(claims(provider.savedTokens.access_token).scope, '');
+    }
+    assert.deepEqual(refreshedScopes, pod ? ['', ''] : [undefined, undefined]);
     const trace = requests.slice(traceStart);
     assert.equal(trace.filter(x => x === `GET ${pod}/_system/auth/authorize`).length, 1);
-    assert.equal(trace.filter(x => x === `POST ${pod}/_system/auth/token`).length, 2);
+    assert.equal(trace.filter(x => x === `POST ${pod}/_system/auth/token`).length, 3);
     assert(trace.includes(`GET ${resourcePath(pod)}`));
     assert(trace.includes(`GET ${issuerPath(pod)}`));
     assert(!trace.some(x => /openid-configuration|\/mcp\/.well-known/.test(x)));
     sessions.set(pod, provider);
     results.push({ case: `${pod || 'root'} ${proactive ? 'proactive' : 'anonymous-then-challenge'}`, result: 'PASS',
-      initialScope, refreshedScope, evidence: 'TLS, discovery, DCR, PKCE, fixture consent, token scopes, authenticated call, refresh',
+      initialScope, refreshedScopes, evidence: 'TLS, discovery, DCR, PKCE, fixture consent, token scopes, authenticated call, refresh',
       requests: [...new Set(trace)] });
     await client.close();
   }

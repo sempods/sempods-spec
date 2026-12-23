@@ -237,7 +237,7 @@ bring them back.
 <a id="SPS-GRANT-018"></a>
 **`SPS-GRANT-018`** — If a person loses authority while a consent is in progress, the pod MUST apply
 the loss to the delegation that consent creates. The authorization server MUST answer
-`consent_required` if the result then meets both conditions of [`SPS-GRANT-014`](#SPS-GRANT-014).
+`consent_required` if [`SPS-GRANT-014`](#SPS-GRANT-014) then applies to the result.
 
 <a id="SPS-GRANT-019"></a>
 **`SPS-GRANT-019`** — The pod MUST NOT enlarge an existing delegation when the person gains

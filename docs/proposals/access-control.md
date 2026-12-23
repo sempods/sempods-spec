@@ -314,7 +314,7 @@ codes do not depend on undisclosed resources.
 |---|---|
 | R is public; GET without a credential | `200`. R private/absent instead gives the same `404`; find/query have their ordinary authorized-empty results. |
 | R is public; valid token has no private R authority, with versus without `public-read` | GET `200` with the scope, `404` without it. The public branch does not add write authority. |
-| Alice approves only `public-read` before the first publication | The code exchange succeeds. Private data stays inaccessible under [AUTH-042](../../spec/core/auth.md#SPS-AUTH-042) and [GRANT-020](../../spec/core/grants.md#SPS-GRANT-020). |
+| `public-read` alone is authorized before the first publication, by Alice or without an identity | The code exchange succeeds. Private data stays inaccessible under [AUTH-042](../../spec/core/auth.md#SPS-AUTH-042) and [GRANT-020](../../spec/core/grants.md#SPS-GRANT-020). |
 | An approved delegation loses all context permissions and has no `public-read` scope | Return `consent_required` even if an unrelated context is public ([GRANT-014](../../spec/core/grants.md#SPS-GRANT-014)). |
 | A public-only token exists; R becomes public and then private | GET changes from `404` to `200` to `404` without reissuing the token. |
 | Private R authority is withdrawn but R is public and the token remains valid with `public-read` | GET remains `200` through the public branch; the removed private write gives `403`. |

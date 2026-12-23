@@ -784,7 +784,7 @@ paths:
                   summary: The app asked for public-read and received only a private grant.
                   value: { access_token: example-token, token_type: Bearer, scope: '' }
                 lastFeatureLostOnRefresh:
-                  summary: The refresh credential carried public-read. A private grant remains.
+                  summary: The person withdrew public-read. A private grant remains.
                   value: { access_token: example-token, token_type: Bearer, scope: '' }
                 lifetimeOnly:
                   summary: The app asked only for offline_access and received a private grant.
@@ -1576,11 +1576,10 @@ components:
         scope:
           type: string
           description: >-
-            Granted feature scopes. On successful code exchange or refresh, report a
-            changed scope (RFC 6749 §5.1). If the client requested features and received
-            none, return the empty string (SPS-AUTH-073). If it requested and received
-            none, omit this member. A refresh without scope uses the feature scopes of
-            the presented refresh credential. Context grants and offline_access do not count.
+            Granted feature scopes, reported when they differ from the request (RFC 6749 §5.1).
+            The empty string means that the access token carries none, although the client
+            asked for one or the person approved one (SPS-AUTH-073). Context grants and
+            offline_access never appear here.
 
     OAuthError:
       type: object

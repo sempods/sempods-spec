@@ -48,12 +48,13 @@ retry behavior, real grants, browser consent, production TLS deployment or Kotli
 The six positive flows cover a root pod, Alice and Bob on one origin, each with anonymous access
 followed by authorization and with proactive authorization. They reach an authenticated tool call
 and token refresh. For [SPS-AUTH-073](../../spec/core/auth.md#SPS-AUTH-073), the probe checks
-the values saved by the SDK after both responses. Each flow uses one authorization request.
+the values saved by the SDK after the code exchange and two refreshes. Each flow uses one
+authorization request.
 
-| Fixture | Code exchange | Refresh without an explicit scope |
+| Fixture | Code exchange | Both refreshes |
 |---|---|---|
 | Root requests no feature | Omitted | Omitted |
-| Alice approves only private access | `"scope": ""` | Omitted because the credential carries no feature |
+| Alice approves only private access | `"scope": ""` | `"scope": ""` |
 | Bob approves public reading and later withdraws it | `"scope": "public-read"` | `"scope": ""` |
 
 The fixture uses a shared signing key so that its issuer/audience rejection

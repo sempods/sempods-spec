@@ -373,27 +373,24 @@ read those notes. The token response tells it that it received no feature scopes
 
 <a id="SPS-AUTH-073"></a>
 **`SPS-AUTH-073`** — On a successful code exchange or refresh, the authorization server
-MUST return `"scope": ""` if the client requested at least one feature scope and received
-none. The server MUST omit `scope` if the client requested and received no feature scopes.
+MUST return `"scope": ""` if the access token carries no feature scope, although the
+authorization request asked for one or the person approved one.
 
-For code exchange, the authorization request determines which features the client requested.
-On refresh, the client can [narrow the request](#SPS-AUTH-031) with `scope`. If that parameter
-is absent, the request covers the feature scopes of the presented refresh credential under
-[RFC 6749 §6](https://www.rfc-editor.org/rfc/rfc6749.html#section-6).
-[`offline_access`](#SPS-AUTH-059) only concerns the connection lifetime.
+Every refresh repeats this answer while the token carries no feature scope.
+[`offline_access`](#SPS-AUTH-059) concerns the connection lifetime and is not a feature scope.
 
 [RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1) requires the server
 to report a changed scope. [Section 3.3](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3)
-defines a list with at least one entry. The empty string is a sempods exception for the
+defines a list with at least one entry. The empty string is a sempods exception for this
 response member alone. Request syntax and the [access token's claims](#SPS-AUTH-029) stay
 the same.
 
 | Request | Access granted | Example response member |
 |---|---|---|
 | `public-read` | `public-read` before publication | `"scope": "public-read"` ([SPS-AUTH-042](#SPS-AUTH-042)) |
-| `public-read` | Only `notes#read` | `"scope": ""` ([SPS-AUTH-073](#SPS-AUTH-073)) |
-| Refresh without `scope` on a credential with `public-read` | Only `notes#read` remains | `"scope": ""` ([SPS-AUTH-073](#SPS-AUTH-073)) |
-| No `scope`, or only `offline_access` | Only `notes#read` | Omit `scope` ([SPS-AUTH-073](#SPS-AUTH-073)) |
+| `public-read` | Only `notes#read` | `"scope": ""` at code exchange and on every refresh ([SPS-AUTH-073](#SPS-AUTH-073)) |
+| `public-read` | `public-read` and `notes#read`; Alice later withdraws `public-read` | `"scope": ""` on every refresh after that ([SPS-AUTH-073](#SPS-AUTH-073)) |
+| No `scope`, or only `offline_access` | Only `notes#read` | No `scope` member ([RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1)) |
 
 ### Refresh tokens
 
@@ -458,16 +455,19 @@ the header. Accepting whichever is present gives a caller two key spaces to choo
 
 <a id="SPS-AUTH-039"></a>
 **`SPS-AUTH-039`** — An implementation MUST interpret `prompt` per OIDC Core 1.0 §3.1.2.1. Where
-the parameter is absent it MAY auto-grant on the strength of grants that already stand; where it
-carries `consent` it MUST NOT.
+the parameter is absent it MAY auto-grant on the strength of an earlier approval that still gives
+the client access; where it carries `consent` it MUST NOT.
 
 Auto-granting is what §3.1.2.1 leaves open, and the one way a pod could answer `prompt=consent`
 without showing anything.
 
 <a id="SPS-AUTH-040"></a>
 **`SPS-AUTH-040`** — `prompt=none` MUST succeed only where all three hold: the pod itself remembers
-the person, the client is not a `dyn:` client, and grants for that client survive. Otherwise the
-implementation MUST answer `login_required` or `consent_required`.
+the person, the client is not a `dyn:` client, and an earlier approval still gives that client
+access. Otherwise the implementation MUST answer `login_required` or `consent_required`.
+
+An approved `public-read` is such access, also without any grant
+([`SPS-GRANT-014`](grants.md#SPS-GRANT-014)).
 
 <a id="SPS-AUTH-041"></a>
 **`SPS-AUTH-041`** — `prompt=login` MUST NOT be satisfied by an existing session. The person asked
@@ -480,9 +480,9 @@ interactive authorization. The distinction is diagnostic, not actionable.
 
 <a id="SPS-AUTH-042"></a>
 **`SPS-AUTH-042`** — The authorization server MUST accept `scope=public-read` with or without
-an established identity. Without one, the server MUST use a synthetic, opaque, per-request
-anonymous identifier as the issued token's subject. The server MUST honor a person's approval
-of `public-read` even when the pod has no public contexts.
+an established identity, and whether or not the pod has public contexts. Without an identity,
+the server MUST use a synthetic, opaque, per-request anonymous identifier as the issued token's
+subject.
 
 Alice can approve public reading alone before she publishes her first context. Asking for
 `public-read` gives the app no permission by itself. The [prompt rules](#7-prompt) govern
