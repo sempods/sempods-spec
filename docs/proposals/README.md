@@ -32,6 +32,9 @@ useful; a maintained guide describes the adopted revision and links to its contr
 
 ## Proposed designs
 
+- [Grant requests](grant-requests.md) proposes five permissions and an optional RFC 9396 type
+  for named areas and the whole pod. See the
+  [design discussion](https://github.com/sempods/sempods-kotlin/issues/610).
 - [Pod and service discovery](pod-discovery.md) — proposed path-independent entry discovery,
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).
