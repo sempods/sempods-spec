@@ -202,6 +202,16 @@ The chapters that follow use these status codes with these meanings and do not r
 | `404` | The resource or context does not exist, or the caller cannot see that it does; a write without the required authority on its target context follows [`SPS-CORE-018`](#SPS-CORE-018) |
 | `409` | The request was well formed and authorized, and cannot be completed against the pod's current state — because that state changed underneath the request, because completing it would break an invariant this specification requires, or because the outcome would otherwise depend on state the caller may not see. A target that does not exist is `404` and never this |
 | `500` | Server error |
+| `503` | Server error because the pod is currently unavailable, as [RFC 9110 §15.6.4](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4) describes. This includes a pod that has to be repaired first. An implementation MAY answer `500` instead |
+
+A pod that knows when it will be available again can say so with `Retry-After`, as
+[RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3) defines. For example,
+a client reads a note while the pod is unavailable:
+
+| The pod | Answer | What the client learns |
+|---|---|---|
+| Expects to be available again in a moment | `503` with `Retry-After: 10` | Trying again after 10 seconds is worthwhile |
+| Has to be repaired first | `503` without `Retry-After` | The pod is unavailable and names no time |
 
 <a id="SPS-CORE-015"></a>
 **`SPS-CORE-015`** — **On an operation that requires authentication**, an implementation MUST return

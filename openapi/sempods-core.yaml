@@ -21,6 +21,10 @@ info:
     **This description is not sufficient to implement a pod.** What a caller may see is decided by
     grants resolved server-side per request, by the context sandbox on every read and write, and by
     the SPARQL sandbox on every query. None of that is expressible here.
+
+    **Any operation can answer a server error.** This also holds for the operations in the module
+    descriptions. `SPS-CORE-014` defines `500` and `503`. A `503` can carry `Retry-After`. The
+    operations do not repeat these two responses.
   license:
     name: CC BY 4.0
     identifier: CC-BY-4.0
