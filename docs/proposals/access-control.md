@@ -19,8 +19,9 @@ context ([#178](https://github.com/sempods/sempods-spec/pull/178)). Planned but 
 guarantees will speak of the statements a caller may read. The
 implicit scope D, computed views and the non-destructive lifecycle proposed here are not pursued.
 #69 is done, #70, #71, #73 and #74 are closed, and #72 stays the validation matrix. This text is
-to be reduced to a decision record under #68. The authorization changes still open here, a `public-read` token without public data,
-consent and credential races, and refresh tokens for services, moved to [#176](https://github.com/sempods/sempods-spec/issues/176).
+to be reduced to a decision record under #68. [#176](https://github.com/sempods/sempods-spec/issues/176)
+tracks the [consent decisions](protocol-profiles.md#consent-decisions-for-01), consent and
+credential races, and refresh tokens for services.
 
 ## Purpose
 
@@ -265,43 +266,21 @@ This illustrates an implementation path, not an algorithm required by core.
 
 ### Public access and `public-read`
 
-Recommend retaining `public-read` as an additive feature scope for valid non-service API tokens.
-It permits reading the currently public projection of the requested data scope. Without a token,
-that public projection is also readable. With a valid token lacking `public-read`, only the
-caller's independently authorized projection is exposed. A rejected credential always fails;
-it is never retried as anonymous. Public read permission grants no writes or administrative rights.
+The [consent decisions](protocol-profiles.md#consent-decisions-for-01) cover a person's approval
+before publication and the token response after partial approval. The pod can evaluate the
+[delegation](../../spec/core/grants.md#SPS-GRANT-014) without counting public contexts. This
+works for an empty pod and when the last public context becomes private between visits.
 
-Public policy is evaluated for each request. For ordinary reads it contributes only data in D;
-explicit named/Context selection still bounds the operation. A public Context outside D does not
-silently enlarge the default graph. Direct reads, query results and find use the same resulting
-scope and the proposal's non-disclosure/cache guarantees.
+The [read rules](../../spec/core/grants.md#7-public-read) still apply to every request.
+The person can publish a context or make it private again while a token remains valid.
+The [prompt rules](../../spec/core/auth.md#7-prompt) still govern reuse of a previous decision.
+An [invalid identity assertion](../../spec/core/auth.md#SPS-AUTH-043) still ends authorization.
 
-Keep authorization requests for `scope=public-read` with or without a person. Without a person,
-use the existing per-request opaque anonymous subject and bind the code/token to the requesting
-client; this subject grants no private identity or delegation. Validate client, redirect and PKCE
-normally. An invalid presented identity assertion gives `access_denied`, not anonymous success.
-An interactive public-only approval can confirm that feature without identifying a person; it
-creates no private delegation. The existing prompt rules still apply, including `prompt=none`
-refusal without the required remembered identity/consent. For an otherwise valid request, issue
-the public-read access token even when no data is currently public. Replace the
-public-existence branch of GRANT-014 accordingly (#161 deleted AUTH-044): the feature can be authorized independently of today's data, without querying or exposing a Context registry.
-An ordinary private-delegation request with no surviving authority and no approved public-read
-scope still receives `consent_required`; explicit refusal remains `access_denied`.
-
-Removing private authority does not remove `public-read` from a token that remains valid. Removing
-a public policy removes its read contribution immediately; any separate private authority still
-applies. Token expiry, explicit credential revocation and a connection disconnect are credential
-failures and give `401`, including on public read routes. An anonymous public-only credential has
-no private authority to restore. Refresh availability remains the existing separate choice: this
-recommendation neither requires nor prohibits issuing refresh tokens to that class.
-
-Retaining the scope preserves the difference between existing authenticated clients with and
-without it. At adoption, translate existing Context delegations only where an equivalent bounded
-authority can be established. A grant on independent A cannot become permission on D. If an old
-credential's subject/client, scope, consent boundary or revocation lineage cannot be preserved,
-reject it and require fresh authorization; never treat it as anonymous or broad D access. This is
-a fail-closed credential transition, not a general protocol-version negotiation mechanism (#21).
-The current no-public-Context issuance refusal remains binding until normative adoption.
+The earlier proposal also considered anonymous confirmation and migration to the data
+scope D. The [consent decisions](protocol-profiles.md#consent-decisions-for-01) drop the
+anonymous token and leave the refresh rules in place.
+The [change of direction in #68](https://github.com/sempods/sempods-spec/issues/68)
+superseded the proposed migration to D.
 
 ### Authorization request cases
 
@@ -336,11 +315,13 @@ codes do not depend on undisclosed resources.
 |---|---|
 | R is public; GET without a credential | `200`. R private/absent instead gives the same `404`; find/query have their ordinary authorized-empty results. |
 | R is public; valid token has no private R authority, with versus without `public-read` | GET `200` with the scope, `404` without it. The public branch does not add write authority. |
-| No public data or registered Contexts; valid anonymous `scope=public-read` authorization and code exchange | Public-read code/token flow succeeds; token endpoint `200`. Resource reads are `404`, find/query use the empty projection. No registry-existence prerequisite or mandatory refresh token. |
+| Alice approves only `public-read` before the first publication | The code exchange succeeds. Private data stays inaccessible under [AUTH-042](../../spec/core/auth.md#SPS-AUTH-042) and [GRANT-020](../../spec/core/grants.md#SPS-GRANT-020). |
+| An approved delegation loses all context permissions and has no `public-read` scope | Return `consent_required` even if an unrelated context is public ([GRANT-014](../../spec/core/grants.md#SPS-GRANT-014)). |
 | A public-only token exists; R becomes public and then private | GET changes from `404` to `200` to `404` without reissuing the token. |
 | Private R authority is withdrawn but R is public and the token remains valid with `public-read` | GET remains `200` through the public branch; the removed private write gives `403`. |
 | R is public; expired, wrong-pod or explicitly revoked Bearer token | `401` with a Bearer challenge; no anonymous fallback. The same R remains readable by a separate credential-free request. |
-| Anonymous public-read authorization carries an invalid identity assertion | `access_denied`; no anonymous code/token is issued. |
+| `scope=public-read&prompt=none` without a signed-in person | An error such as `login_required` ([AUTH-040](../../spec/core/auth.md#SPS-AUTH-040)). The app reads public data without a token. |
+| A `public-read` authorization carries an invalid identity assertion | `access_denied` ([AUTH-043](../../spec/core/auth.md#SPS-AUTH-043)); no code or token is issued. |
 | An existing A-bound credential cannot be mapped to an equivalent authorization after adoption | Reject the credential (`401` on data access; `400 invalid_grant` for its invalidated refresh credential). Fresh consent is needed; it never acquires D authority by migration. |
 
 For races, control the relative completion points rather than sleeping for token timestamps.
@@ -381,7 +362,7 @@ proposal adopts no normative changes. #65's removal of guaranteed refresh-token 
 | AUTH-024, GRANT-013/014/028/030 | Express ordinary consent and service data authority without Context prerequisites. `manage` is core administration; only creating and deleting contexts needs the optional module. Whether a service holds `manage` is the pod's choice (#156). No administration follows from D data access. |
 | AUTH-009/022/023 | S256 PKCE for both user-facing client shapes. Preserve client/redirect validation and AUTH-025's current response contract; use the [selected profile and explicit redirect exceptions](protocol-profiles.md#selected-standards-and-candidate-dispositions). |
 | AUTH-026, GRANT-002/015/018/019, AUTH-052/061/062/063 | Retain client isolation, trusted-alias coverage, delegation ceilings and fresh-consent barriers; replace prescribed storage/lookups/write ordering with the tested outcomes above. Narrowing never silently restores removed authority. |
-| GRANT-020/031/032, AUTH-042/043 | Retain additive public-read and credential-free reads; generalize to public assertions in the requested scope and permit public-only issuance on an empty pod. Keep invalid-credential rejection. |
+| GRANT-020/031/032, AUTH-042/043 | See [public access](#public-access-and-public-read) for approval before publication. Credential-free reads and invalid-credential rejection remain unchanged. |
 | MCP-011/012/013/030 | Coordinate ordinary data-access authorization acknowledgement and forced reauthorization. Replace issuance-time evidence with challenge-bound fresh consent (#49); do not require Context grants or a writable-Context list to acknowledge core authority. The exact MCP result shape remains a module-view decision. Since #162 the acknowledgement needs a bearer that can read or write; `manage` alone receives the challenge. |
 
 The current [OAuth discovery profile](../../spec/core/auth.md#10-discovery) supplies core pod-local

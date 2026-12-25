@@ -220,6 +220,22 @@ class RegistryRepresentations(unittest.TestCase):
                         payload[predicate] = [literal]
                         self.assertFalse(validator.is_valid(payload))
 
+    def test_token_responses_distinguish_omitted_empty_and_granted_scopes(self):
+        token = self.core['paths']['/_system/auth/token']['post']
+        body = token['responses']['200']['content']['application/json']
+        self.assertEqual(body['schema']['$ref'], '#/components/schemas/TokenResponse')
+        validator = self.validator('TokenResponse')
+        examples = body['examples']
+        for case, scope in (('beforePublication', 'public-read'), ('privateOnly', ''),
+                            ('lastFeatureLostOnRefresh', ''), ('lifetimeOnly', None)):
+            with self.subTest(case=case):
+                response = examples[case]['value']
+                validator.validate(response)
+                if scope is None:
+                    self.assertNotIn('scope', response)
+                else:
+                    self.assertEqual(response['scope'], scope)
+
     def assert_bearer_discovery(self, value, error='invalid_token', metadata=None, realm=None):
         scheme, parameters = value.split(' ', 1)
         self.assertEqual(scheme, 'Bearer')

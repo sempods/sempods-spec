@@ -215,8 +215,7 @@ authentication there — it is a request by a caller who never claimed to be any
 
 What does **not** depend on the operation: a token that was *presented* and rejected is always
 `401`, on every route, including one an anonymous caller could have used without any token at all.
-An implementation MUST NOT fall back to anonymous when a presented credential fails
-([`SPS-AUTH-043`](auth.md#SPS-AUTH-043)).
+An implementation MUST NOT fall back to anonymous when a presented credential fails.
 
 <a id="SPS-CORE-016"></a>
 **`SPS-CORE-016`** — Where an operation is one an unauthenticated caller may perform, the absence of

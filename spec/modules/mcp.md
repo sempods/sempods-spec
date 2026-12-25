@@ -149,9 +149,8 @@ changes no decision, so the older answer still stands behind that code. The swee
 already under way order themselves by [`SPS-AUTH-063`](../core/auth.md#SPS-AUTH-063): both write
 first, so a family seeded during the sweep does not outlive it.
 
-A service token names no person ([`SPS-AUTH-017`](../core/auth.md#SPS-AUTH-017)) and an anonymous
-`public-read` subject is synthetic and per-request, so for neither is there a person whose
-credentials the sweep could reach. Both get the challenge.
+A service token names no person ([`SPS-AUTH-017`](../core/auth.md#SPS-AUTH-017)), so there is no
+person whose credentials the sweep could reach. It gets the challenge.
 
 <a id="SPS-MCP-013"></a>
 **`SPS-MCP-013`** — An implementation MUST distinguish the client's automatic replay after the OAuth

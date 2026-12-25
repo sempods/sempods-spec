@@ -244,7 +244,7 @@
       "id": "SPS-AUTH-040",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "`prompt=none` MUST succeed only where all three hold: the pod itself remembers the person, the client is not a `dyn:` client, and grants for that client survive.",
+      "summary": "`prompt=none` MUST succeed only where all three hold: the pod itself remembers the person, the client is not a `dyn:` client, and an earlier approval still gives that client access.",
       "withdrawn": false
     },
     {
@@ -258,7 +258,7 @@
       "id": "SPS-AUTH-042",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "`scope=public-read` MUST be accepted at the authorization endpoint, with or without an established identity.",
+      "summary": "The authorization server MUST accept `scope=public-read` whether or not the pod has public contexts.",
       "withdrawn": false
     },
     {
@@ -448,6 +448,13 @@
       "part": "core",
       "chapter": "spec/core/auth.md",
       "summary": "Where a person delegates `manage`, the consent MUST say that the application can give others access to data within its reach.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-AUTH-073",
+      "part": "core",
+      "chapter": "spec/core/auth.md",
+      "summary": "On a successful code exchange or refresh, the authorization server MUST return `\"scope\": \"\"` if the access token carries no feature scope, although the authorization request asked for one or the person approved one.",
       "withdrawn": false
     },
     {
@@ -1539,7 +1546,7 @@
       "id": "SPS-GRANT-014",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "The authorization server MUST answer `consent_required` when both of these hold:",
+      "summary": "When evaluating a delegation, the authorization server MUST answer `consent_required` if the [intersection](#SPS-GRANT-013) gives no permission to read, write or administer and the application receives no `public-read` scope.",
       "withdrawn": false
     },
     {

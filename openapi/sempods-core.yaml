@@ -696,8 +696,10 @@ paths:
       operationId: authorize
       summary: OAuth 2.1 authorization request.
       description: |
-        The standard delegation flow takes no `scope` naming contexts — the authorizing person
-        selects them at consent. `scope=public-read` is the exception.
+        The person selects context grants at consent. They can approve `public-read` alone
+        before any context is public. The pod checks visibility on each read.
+        If a delegation gives no context permission and no `public-read` scope, the server
+        returns `consent_required`. Refusing the whole request gives `access_denied`.
         For a missing or invalid `client_id`, or a missing, invalid or mismatching `redirect_uri`,
         RFC 6749 §4.1.2.1 prohibits automatically redirecting to the invalid client URI.
         How the server informs the resource owner is implementation-defined, including a
@@ -727,7 +729,7 @@ paths:
             RFC 8707, using the normal OAuth authorization error delivery rules.
 
         - { name: prompt, in: query, required: false, schema: { type: string } }
-      x-sps-requirements: [SPS-AUTH-001, SPS-AUTH-018, SPS-AUTH-056, SPS-AUTH-057, SPS-AUTH-021, SPS-AUTH-022, SPS-AUTH-023, SPS-AUTH-024, SPS-AUTH-025, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-041, SPS-AUTH-042, SPS-AUTH-043, SPS-AUTH-061, SPS-MCP-036, SPS-MCP-037]
+      x-sps-requirements: [SPS-AUTH-001, SPS-AUTH-018, SPS-AUTH-056, SPS-AUTH-057, SPS-AUTH-021, SPS-AUTH-022, SPS-AUTH-023, SPS-AUTH-024, SPS-AUTH-025, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-041, SPS-AUTH-042, SPS-AUTH-043, SPS-AUTH-061, SPS-GRANT-014, SPS-GRANT-020, SPS-MCP-036, SPS-MCP-037]
       responses:
         '302':
           description: |
@@ -762,7 +764,7 @@ paths:
       operationId: token
       summary: Exchange a code, refresh a token, or obtain a service token.
       security: [{}, { basicAuth: [] }]
-      x-sps-requirements: [SPS-AUTH-002, SPS-AUTH-027, SPS-AUTH-028, SPS-AUTH-029, SPS-AUTH-031, SPS-AUTH-032, SPS-AUTH-033, SPS-AUTH-037, SPS-AUTH-038, SPS-AUTH-059, SPS-AUTH-061, SPS-AUTH-062, SPS-AUTH-063, SPS-MCP-036, SPS-MCP-037, SPS-MCP-038]
+      x-sps-requirements: [SPS-AUTH-002, SPS-AUTH-027, SPS-AUTH-028, SPS-AUTH-029, SPS-AUTH-031, SPS-AUTH-032, SPS-AUTH-033, SPS-AUTH-037, SPS-AUTH-038, SPS-AUTH-059, SPS-AUTH-061, SPS-AUTH-062, SPS-AUTH-063, SPS-AUTH-073, SPS-MCP-036, SPS-MCP-037, SPS-MCP-038]
       requestBody:
         required: true
         content:
@@ -774,6 +776,19 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TokenResponse' }
+              examples:
+                beforePublication:
+                  summary: The person approves public-read before any context is public.
+                  value: { access_token: example-token, token_type: Bearer, scope: public-read }
+                privateOnly:
+                  summary: The app asked for public-read and received only a private grant.
+                  value: { access_token: example-token, token_type: Bearer, scope: '' }
+                lastFeatureLostOnRefresh:
+                  summary: The person withdrew public-read. A private grant remains.
+                  value: { access_token: example-token, token_type: Bearer, scope: '' }
+                lifetimeOnly:
+                  summary: The app asked only for offline_access and received a private grant.
+                  value: { access_token: example-token, token_type: Bearer, refresh_token: example-refresh }
         '400':
           description: An OAuth error — including `invalid_scope` for a `scope` on `client_credentials`, and `invalid_target` for a rejected MCP resource binding.
           content:
@@ -1558,7 +1573,13 @@ components:
           description: >-
             Whether one is issued, and for how long it lives, is the implementation's.
             RFC 6749 §4.4.3 keeps it out of a `client_credentials` response.
-        scope: { type: string }
+        scope:
+          type: string
+          description: >-
+            Granted feature scopes, reported when they differ from the request (RFC 6749 §5.1).
+            The empty string means that the access token carries none, although the client
+            asked for one or the person approved one (SPS-AUTH-073). Context grants and
+            offline_access never appear here.
 
     OAuthError:
       type: object

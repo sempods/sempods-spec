@@ -1,9 +1,9 @@
 # Protocol profiles for the data-access contract
 
-Status: **Proposed; non-normative.**
+Status: **Partly adopted. The remaining profiles are proposals. This record is non-normative.**
 Owning issue: [#176](https://github.com/sempods/sempods-spec/issues/176), split from [#68](https://github.com/sempods/sempods-spec/issues/68) on 2026-12-01. It re-tests each profile against the vision;
 the earlier adoption path through #70, #71 and #74 is closed.
-No change proposed here is adopted by merging this document.
+The [consent decisions](#consent-decisions-for-01) apply independently of the other profiles.
 
 ## Boundary
 
@@ -43,6 +43,26 @@ The conditional state response and equivalent-identity claim are separately adop
 [PR #105](https://github.com/sempods/sempods-spec/pull/105) and
 [PR #107](https://github.com/sempods/sempods-spec/pull/107). Preserve their current requirements.
 
+## Consent decisions for 0.1
+
+[PR #182](https://github.com/sempods/sempods-spec/pull/182) covers these core decisions
+from [#176](https://github.com/sempods/sempods-spec/issues/176). The remaining profiles stay
+under review. The [vision](../vision.md#what-belongs-in-the-contract) leaves the consent
+screen and the storage of the person's choices to each pod.
+
+| Case | Decision and standard | Core contract |
+|---|---|---|
+| An app asks for public reading before the first publication | Adopt the [public access proposal](access-control.md#public-access-and-public-read) for an approved scope. [RFC 6749 §3.3](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3) leaves its meaning to the server. A person can connect an app without sharing private content. A later publication needs no new consent. | [AUTH-042](../../spec/core/auth.md#SPS-AUTH-042) and [GRANT-014](../../spec/core/grants.md#SPS-GRANT-014) |
+| An app receives private access but none of the requested features | Adopt a response-only exception. [RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1) requires a changed scope in the response. Section 3.3 has no representation for the empty set. | [AUTH-073](../../spec/core/auth.md#SPS-AUTH-073) |
+| An app wants to read public data without a signed-in person | Drop the anonymous token. It reads exactly what a request without a token reads. It costs a redirect, and it contradicted the rule that `prompt=none` needs a remembered person. | [GRANT-031](../../spec/core/grants.md#SPS-GRANT-031) and [AUTH-040](../../spec/core/auth.md#SPS-AUTH-040) |
+
+Omitting `scope` after partial approval can lead an app to assume it received `public-read`.
+Failing the exchange can force a second consent for access the person already approved.
+Returning `"scope": ""` lets the app use its private grant after a single consent.
+An OAuth parser that expects a nonempty list may reject the response or treat the field as
+absent. The [SDK experiment](../guides/repository-checks.md#mcp-endpoint-discovery-experiment)
+checks that distinction on code exchange and refresh for one client version.
+
 ## Selected standards and candidate dispositions
 
 These are recommended inputs to normative preparation. “Retain” preserves the selected capability;
@@ -61,7 +81,7 @@ These are recommended inputs to normative preparation. “Retain” preserves th
 | MCP Streamable HTTP | Select only the Streamable HTTP section of that revision's Transports page: security, sending/listening, connections, conditional resumability/sessions and protocol-version headers. A server may use JSON responses with GET returning 405, without sessions or SSE. Stdio, custom transports and backwards compatibility add no required capability. Reconcile transport failures with the core error model as below. | CORE-014–016, MCP-001/002/004–007/009; POST/GET/DELETE, conditional session/version headers, bodies and response views under #71. |
 | MCP authorization exclusion | Reject the candidate's blanket exclusion: #111 already selects discovery, resource and token portions of MCP 2025-11-25 authorization. Preserve that bounded selection; neither its whole OAuth draft nor Client ID Metadata Documents is imported. | MCP-033–038 and current profile; no rollback of #111. |
 | RDF named-graph model | Retain RDF 1.1 Concepts, Recommendation 2014-02-25, §§3–4. RDF supplies graphs/datasets, not storage partitions, grants, the contents of D or exclusive statement membership. Those choices are owned by the [data-access proposal](data-access.md). | Context/grant profile introductions; CTX-001 and related impact map. |
-| OAuth scope definition | Retain RFC 6749 §3.3 for feature-scope syntax/semantics; it does not define the server's data-grant representation. | Grants profile and GRANT-001–003. |
+| OAuth scope definition | Retain RFC 6749 §3.3 for requests. The [consent decisions](#consent-decisions-for-01) cover the empty response value. | Grants profile, GRANT-001–003 and AUTH-073. |
 | CRUD and media representations/validators | Select RFC 7396 §2 for PATCH processing; RFC 4648 §5 with CRUD-005's no-padding choice; JSON-LD 1.1 (2020-07-16) §§8–9 for the data model and grammar, with the [RDF conversion profile below](#json-ld-and-rdf-conversion) for the selected resource/value/named-graph shapes. CRUD-012/023–025/035–038 retain their input and shape restrictions; no general JSON-LD processor, framing or context fetching is selected. Use RFC 9110 §§8.8/13 and [§9.3.4](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.4) instead of RFC 7232. Linked Data principles remain informative; CRUD-058 already selects RFC 8288 §3/RFC 5023 §16.4 for optional edit links. | Core/CRUD/media profiles, CRUD-005/012/023–041/052–054/057–058, CanonicalResource/SlotValue/SlotValues/NamedGraphArray and conditional-response views. MEDIA-005 retains the separation of binary upload from RDF writes. Correct CRUD-030's §10.2.3 citation to §9.3.4; retain its broader sempods ban on write ETags rather than attributing that whole ban to PUT. |
 | SPARQL revision and transport exclusions | Select Query and Protocol Recommendations 2013-03-21: Query semantics subject to the sandbox; Protocol §1, [§2.1.3 (direct POST)](https://www.w3.org/TR/2013/REC-sparql11-protocol-20130321/#query-via-post-direct), §§2.1.4–2.1.7 (datasets/responses), §2.3 and §4. Form POST is §2.1.2, outside this selection. Full-protocol §5 conformance is not claimed. GET/form POST are not required; Update and SERVICE remain expressly forbidden. | SPARQL profile; SPARQL-001–014 for input/datasets, SPARQL-015–018 for result media types, 406, empty input and well-formed empty results, and SPARQL-019/020 for bounded execution/shared validation. Audit those SPS constraints against the inherited response rules; preserve them and optional dataset-parameter support pending the coordinated selector changes. |
 | Response quoting, schema validation and CI | Keep with #77. These are independent fidelity/tooling candidates, not justification to add protocol restrictions. The two semantic findings have the dispositions below; the remaining validators and operation repairs still need their own current-main audit. | OpenAPI descriptions and repository tooling; no new core capability. |
