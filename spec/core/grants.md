@@ -82,8 +82,7 @@ application that only submits data needs `write` alone. Writing includes replaci
 
 <a id="SPS-GRANT-006"></a>
 **`SPS-GRANT-006`** — The pod MUST reject any permission other than `read`, `read**`, `write`,
-`write**` and `manage**`. The pod MUST treat `**` as part of the permission and MUST NOT interpret
-wildcards.
+`write**` and `manage**`.
 
 | Grant | Valid? |
 |---|---|
@@ -134,7 +133,8 @@ its permission.
 
 An application with only `inbox#write` can add a report to `inbox`. It gets no statements back from
 `inbox`, through a read, a query or the answer to its own write.
-[`SPS-CRUD-062`](lod-crud.md#SPS-CRUD-062) says what the answer to a write still tells it.
+[Writing without reading](lod-crud.md#writing-without-reading) shows what the answer to a write
+still tells it.
 
 Administration means:
 
@@ -288,12 +288,9 @@ limit its own requests. It MUST NOT trust a client's claim about which contexts 
 touch.
 
 <a id="SPS-GRANT-024"></a>
-**`SPS-GRANT-024`** — On a read, the pod MUST return statements only from contexts the caller may
-read.
+**`SPS-GRANT-024`** — The pod MUST NOT return statements from a context the caller may not read.
 
-<a id="SPS-GRANT-039"></a>
-**`SPS-GRANT-039`** — In the response to a write, the pod MUST NOT return statements from a context
-the caller may not read. This covers the body, the headers and any error message.
+This holds for every response, so also for the answer to a write and for an error message.
 
 <a id="SPS-GRANT-025"></a>
 **`SPS-GRANT-025`** — On a write, the pod MUST change statements only in the target context.

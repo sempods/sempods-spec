@@ -45,9 +45,9 @@ contract views together.
 6. Prefer explicit specification plus conformance tests over clever query rewriting.
 
 Sandboxing is enforced server-side; client-supplied `FROM` / `FROM NAMED` is never trusted. Errors
-are deterministic HTTP status codes. A requirement that leaks context topology is a defect; within a
-caller's `manage**` reach, the registry shows a context and its description, never its statements. The
-catalogue names a context to a caller that may write it, without its description.
+are deterministic HTTP status codes. A requirement that leaks context topology is a defect. To a
+caller that may write a context or administer it, the registry shows the context and its
+description, never its statements.
 
 A **grant** says what someone may do with a context. The pod keeps grants on its server. There are
 five permissions: `read`, `read**`, `write`, `write**` and `manage**`. None includes another action:

@@ -92,16 +92,16 @@ follow the current Context membership, grant and lifecycle contract.
 | Setup/request | Required result or invariant |
 |---|---|
 | A caller holding only `read` on private C | `GET C` returns the registry description, which names no caller permissions. The catalogue links C with `sps:readableContext`. |
-| A caller holding only `write` on private C | `GET C` returns the same `404` as for X. The catalogue links C with `sps:writableContext` alone. |
+| A caller holding only `write` on private C | The same description. The catalogue links C with `sps:writableContext` alone. |
 | A caller holding `read` and `write` on private C | The description. The catalogue links C with `sps:readableContext` and `sps:writableContext`. |
 | A caller holding only `manage**` on private C | The same description. The catalogue links C with `sps:manageableContext`. |
 | Anonymous caller; C public | Catalogue includes C as readable; description is visible. Supplied invalid credentials give `401` with a Bearer challenge, even when data is public; RFC 6750 recommends `error="invalid_token"` for an invalid or expired token. |
-| Caller may neither read nor administer C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
+| Caller may not read, write or administer C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
 | GET C/L without Accept, with JSON-LD, or with application/json | `200` canonical JSON-LD; the JSON alias does not select a legacy DTO. |
 | GET C/L with N-Quads | Same registry RDF in the default graph. |
 | Authorized GET with an unsatisfiable Accept | `406`. |
 | Authorized unchanged GET with matching If-None-Match | `304` without a body; current authorization still applies. |
-| Read revoked after a description/tag was fetched | Conditional GET is `404`, not `304`. A cache cannot serve the previously visible response without current authorization. |
+| `read`, the caller's only permission on C, revoked after a description/tag was fetched | Conditional GET is `404`, not `304`. A cache cannot serve the previously visible response without current authorization. |
 | Write revoked, read retained; conditional catalogue GET | Changed rights representation and tag, not `304` for its old tag. |
 | A registry error is received before credentials, rights or Accept change; retry after the change | A stored `401`, `404` or `406` cannot be reused across authorization contexts or without current authorization and representation freshness. Apply the same isolation to creation errors. |
 | GET absent X returns `404`; X is then created and becomes visible | A cached absence cannot hide the newly visible Context. Storage/revalidation preserves current authorization and freshness; `no-store` is one sufficient strategy. |

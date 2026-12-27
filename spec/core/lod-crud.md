@@ -121,34 +121,19 @@ see statements about the same resource from other contexts it may read.
 
 ### Writing without reading
 
-An application that submits reports holds only `inbox#write`. It learns whether its write succeeded.
-It gets no statements back ([`SPS-GRANT-039`](grants.md#SPS-GRANT-039)).
-
-<a id="SPS-CRUD-062"></a>
-**`SPS-CRUD-062`** — Where a caller may write the target context and may not read it, an
-implementation MUST answer the write with the same status, `Location`, outcome and entity tag as it
-would give a caller that may write the target context and read that context alone.
-
-A caller without write authority gets the `403` of [`SPS-CORE-018`](index.md#SPS-CORE-018).
-
-So the answer depends on the target context and on no other context the caller cannot read. Missing
-read authority is never a reason for `409`. The answer can tell the caller whether something is
-stored in the target context:
+An application that submits reports holds only `inbox#write`. Its writes get the ordinary answers.
+It gets no statements back ([`SPS-GRANT-024`](grants.md#SPS-GRANT-024)).
 
 | Request from an application with only `inbox#write` | Answer |
 |---|---|
-| `PUT` of a report that is new in `inbox` | `201` with `Location` ([`SPS-CRUD-033`](#SPS-CRUD-033)) |
-| `PUT` of a report that `inbox` already holds | `200` or `204` |
+| `PUT` of a report that is new in `inbox`, also if a context it cannot read holds the report | `201` with `Location` ([`SPS-CRUD-033`](#SPS-CRUD-033)) |
 | `PUT` with `If-None-Match: *` of a report that `inbox` already holds | `412` ([`SPS-CRUD-034`](#SPS-CRUD-034)) |
-| `PUT` of a report that is new in `inbox` and stored in a context the application cannot read | `201`, as if the other context did not exist |
-| `DELETE` of a report that `inbox` holds, then the same `DELETE` again | `204`, then `404` ([`SPS-CRUD-039`](#SPS-CRUD-039)) |
 | Slot `POST` of a value that `inbox` already holds | `200`, `already_present` and the slot's tag ([`SPS-CRUD-044`](#SPS-CRUD-044), [`SPS-CRUD-052`](#SPS-CRUD-052)) |
 | `GET` of the report, with or without `?context=` | `404` ([`SPS-CRUD-017`](#SPS-CRUD-017)) |
 | A SPARQL or Find request over `inbox` | success with an empty result |
 
-An application can therefore test whether a value it guesses is stored. If a tag is a plain hash of
-the values, the application can also test guesses against it without asking the pod. A pod can
-prevent that by deriving its tags with a secret key.
+So the application can test whether a value it guesses is stored in `inbox`. The slot's tag can help
+it do so.
 
 <a id="SPS-CRUD-011"></a>
 **`SPS-CRUD-011`** — The resource IRI and the target context are **independent dimensions**. An
@@ -278,11 +263,12 @@ carrying statements about other subjects MUST be `400`.
 
 <a id="SPS-CRUD-033"></a>
 **`SPS-CRUD-033`** — Creation MUST answer `201` with a `Location` header. Replacement MUST answer
-`200` or `204`.
+`200` or `204`. A `PUT` creates the resource when the target context holds no outgoing statements
+of it, and replaces it otherwise.
 
 <a id="SPS-CRUD-034"></a>
 **`SPS-CRUD-034`** — `If-Match` MUST be honoured, and a mismatch MUST be `412`. `If-None-Match: *`
-MUST be honoured for create-or-fail, and an existing representation MUST be `412`.
+MUST be honoured for create-or-fail: a `PUT` that would replace the resource MUST be `412`.
 
 ### PATCH
 

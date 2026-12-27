@@ -1025,13 +1025,6 @@
       "withdrawn": false
     },
     {
-      "id": "SPS-CRUD-062",
-      "part": "core",
-      "chapter": "spec/core/lod-crud.md",
-      "summary": "Where a caller may write the target context and may not read it, an implementation MUST answer the write with the same status, `Location`, outcome and entity tag as it would give a caller that may write the target context and read that context alone.",
-      "withdrawn": false
-    },
-    {
       "id": "SPS-CTX-001",
       "part": "core",
       "chapter": "spec/core/contexts.md",
@@ -1182,7 +1175,7 @@
       "id": "SPS-CTX-033",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "A catalogue MUST identify L as `sd:GraphCollection` and link every registered Context this caller may read, write or administer with `sd:namedGraph`.",
+      "summary": "A catalogue MUST identify L as `sd:GraphCollection` and link every registered Context visible to this caller with `sd:namedGraph`.",
       "withdrawn": false
     },
     {
@@ -1602,7 +1595,7 @@
       "id": "SPS-GRANT-024",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "On a read, the pod MUST return statements only from contexts the caller may read.",
+      "summary": "The pod MUST NOT return statements from a context the caller may not read.",
       "withdrawn": false
     },
     {
@@ -1687,13 +1680,6 @@
       "part": "core",
       "chapter": "spec/core/grants.md",
       "summary": "The pod MUST keep a grant until it is withdrawn or its context is deleted.",
-      "withdrawn": false
-    },
-    {
-      "id": "SPS-GRANT-039",
-      "part": "core",
-      "chapter": "spec/core/grants.md",
-      "summary": "In the response to a write, the pod MUST NOT return statements from a context the caller may not read.",
       "withdrawn": false
     },
     {

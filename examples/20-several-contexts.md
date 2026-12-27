@@ -137,7 +137,8 @@ knows its IRI.
 ```
 
 A write can still reveal whether something is stored. For example, `If-None-Match: *` fails if the
-gift he names is already there ([`SPS-CRUD-062`](../spec/core/lod-crud.md#SPS-CRUD-062)).
+gift he names is already there
+([Writing without reading](../spec/core/lod-crud.md#writing-without-reading)).
 
 ## What the client sees
 

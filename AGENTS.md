@@ -98,10 +98,9 @@ the affected requirements, these invariants and the corresponding contract views
 - Errors are deterministic HTTP status codes.
 - **A requirement that leaks context topology is a defect in the specification.** The pattern to
   keep: a caller who asks for a context they cannot read gets the same answer as one asking about a
-  context that holds nothing. Two qualifications: within a caller's `manage**` reach, the registry
-  shows that a context exists and what its description says, never its statements. The catalogue
-  names a context to a caller that may write it, without its description
-  ([`SPS-CORE-017`](spec/core/index.md#SPS-CORE-017)).
+  context that holds nothing. One qualification: to a caller that may write a context or
+  administer it, the registry shows that the context exists and what its description says, never its
+  statements ([`SPS-CORE-017`](spec/core/index.md#SPS-CORE-017)).
 
 ## Core and modules
 

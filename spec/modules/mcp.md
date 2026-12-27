@@ -134,7 +134,7 @@ recover access stops working across implementations, which is the one thing it c
 | `family#manage**` only, in the replay after the round trip | acknowledgement, no writable context | nothing from it | tool error |
 | `family#read**` | acknowledgement, no writable context | reads it, also when it was created after the grant | tool error |
 | `notes#write`, `family#manage**` | acknowledgement naming `notes` | nothing from it | tool error |
-| `family#write**` | acknowledgement naming `family` and every registered context below it | nothing from it | writes; the result carries no statements from `family/trip` ([`SPS-GRANT-039`](../core/grants.md#SPS-GRANT-039)) |
+| `family#write**` | acknowledgement naming `family` and every registered context below it | nothing from it | writes; the result carries no statements from `family/trip` ([`SPS-GRANT-024`](../core/grants.md#SPS-GRANT-024)) |
 
 <a id="SPS-MCP-012"></a>
 **`SPS-MCP-012`** — Where `reauthorize` is true, the implementation MUST issue the challenge even

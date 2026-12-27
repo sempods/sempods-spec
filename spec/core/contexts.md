@@ -104,12 +104,11 @@ and writable, and `family` and every registered context below it as manageable.
 
 <a id="SPS-CTX-024"></a>
 **`SPS-CTX-024`** — `GET {pod}/_system/contexts/{path}` MUST return the registry description of a
-context the caller can see. A caller can see a context it may read, and one its `manage**` reaches.
-For any other caller, including one that may only write the context, the pod MUST answer as it does
-for an absent context.
+context the caller can see. A caller can see a context it may read or write, and one its `manage**`
+reaches.
 
-An application with only `inbox#write` finds the IRI of `inbox` in the catalogue. The label and the
-description of `inbox` stay hidden from it.
+An application with only `inbox#write` learns from the description whether `inbox` is public. The
+statements in `inbox` stay hidden from it.
 
 Take context IRIs from the catalogue or another pod response, and pass the full IRI in `?context=`.
 This keeps client code independent of how a pod names its contexts. Read permissions from the
@@ -143,11 +142,11 @@ when the registry description is visible. Known timestamps are reported, not inv
 
 <a id="SPS-CTX-033"></a>
 **`SPS-CTX-033`** — A catalogue MUST identify L as `sd:GraphCollection` and link every registered
-Context this caller may read, write or administer with `sd:namedGraph`. Its caller permissions MUST
-be direct `sps:readableContext`, `sps:writableContext` and `sps:manageableContext` IRI relationships
-from L to those Contexts. The sets MUST be complete, with no absent Contexts or hypothetical
-descendants; empty sets have no RDF triples. The catalogue MUST NOT embed the individual Context
-descriptions. An empty catalogue MUST still return `200` with L's identity and collection type.
+Context visible to this caller with `sd:namedGraph`. Its caller permissions MUST be direct
+`sps:readableContext`, `sps:writableContext` and `sps:manageableContext` IRI relationships from L
+to those Contexts. The sets MUST be complete, with no absent Contexts or hypothetical descendants;
+empty sets have no RDF triples. The catalogue MUST NOT embed the individual Context descriptions.
+An empty catalogue MUST still return `200` with L's identity and collection type.
 
 <a id="SPS-CTX-034"></a>
 **`SPS-CTX-034`** — The catalogue MUST report the current effective permissions of the requesting

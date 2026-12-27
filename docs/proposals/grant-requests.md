@@ -30,12 +30,15 @@ keeps the reasons.
 [Web Access Control](https://solidproject.org/TR/wac#access-modes) also separates `acl:Read`
 and `acl:Write`. It has a distinct `acl:Append` mode for adding data, which sempods leaves out.
 
-**A write still answers as usual.** A writer without read access gets the ordinary status, outcome
-and entity tag, and no statements
-([`SPS-GRANT-039`](../../spec/core/grants.md#SPS-GRANT-039),
-[`SPS-CRUD-062`](../../spec/core/lod-crud.md#SPS-CRUD-062)). The app needs to know whether its write
-succeeded, and create-if-absent has to keep working. The price is that the app can test whether a
-value it guesses is stored. Hiding that would need separate answers for writers without read access.
+**A write still answers as usual.** A writer without read access gets the
+[ordinary answers](../../spec/core/lod-crud.md#writing-without-reading) and no statements. The app
+needs to know whether its write succeeded, and create-if-absent has to keep working. The price is
+that the app can test whether a value it guesses is stored. Hiding that would need separate answers
+for writers without read access.
+
+**A writer sees the context's description.** The
+[registry](../../spec/core/contexts.md#SPS-CTX-024) treats readers, writers and managers alike. A
+writer can see the name of its target and whether that target is public.
 
 **No pod-wide writing.** The namespace accepts `read**` and `manage**`. Pod-wide writing waits for a
 concrete use case.

@@ -86,8 +86,8 @@ delegation:
     receives: []
 
 # Answers to an application that holds only inbox#write. `R` is a resource, `V` a value of one of its
-# slots. `stored` says which contexts hold them before the request. No answer contains statements
-# (SPS-GRANT-039, SPS-CRUD-062).
+# slots. `stored` says which contexts hold them before the request. No answer contains
+# statements from a context (SPS-GRANT-024).
 write_only:
   - {request: 'PUT R', operation: putResource, stored: [], status: [201], location: true}
   - {request: 'PUT R', operation: putResource, stored: [inbox], status: [200, 204]}
@@ -104,4 +104,4 @@ write_only:
   - {request: 'DELETE the edge V', operation: removeEdge, stored: [notes], status: [200], outcome: already_absent, etag: true}
   - {request: 'GET R', operation: getResource, stored: [inbox], status: [404]}
   - {request: 'GET the slot of V', operation: getSlot, stored: [inbox], status: [404]}
-  - {request: 'GET the description of inbox', operation: getContext, stored: [inbox], status: [404]}
+  - {request: 'GET the description of inbox', operation: getContext, stored: [inbox], status: [200]}
