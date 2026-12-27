@@ -1,0 +1,241 @@
+# Informative cases for named access and consent (spec/core/auth.md §§4–7), on the pod
+# https://example.org/alice. Grants are written as in cases.yaml: `family` stands for
+# https://example.org/alice/_system/contexts/family, and `/` for the namespace itself.
+# .github/scripts/check-grants.py checks them. It tests no running pod.
+
+registered: [family, family/kids, family-archive, notes]
+
+# Values of `authorization_details` in an authorization request (SPS-AUTH-075).
+accepted:
+  - name: One context
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [read]}
+  - name: The whole pod
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts, actions: ['manage**']}
+  - name: Two objects for the same context ask for both
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [read]}
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [write]}
+  - name: A context that does not exist is no error
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/diary, actions: [read]}
+  - name: A name outside ASCII
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/grüße, actions: [read]}
+
+# Each of these gives `invalid_authorization_details` (RFC 9396 §5).
+refused:
+  - name: Unknown type
+    details:
+      - {type: https://example.com/other, identifier: https://example.org/alice/_system/contexts/notes, actions: [read]}
+  - name: No identifier
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, actions: [read]}
+  - name: No actions
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes}
+  - name: Empty actions
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: []}
+  - name: Actions as a string
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: read}
+  - name: An action that is no permission
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/family, actions: [manage]}
+  - name: Writing on the namespace
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts, actions: ['write**']}
+  - name: A field the type does not have
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [read], locations: [https://example.org/alice]}
+  - name: A context of another pod
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/bob/_system/contexts/notes, actions: [read]}
+  - name: The pod itself
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice, actions: ['manage**']}
+  - name: One valid object does not save the request
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [read]}
+      - {type: https://schema.sempods.org/authorization/context-access, actions: [read]}
+
+# One consent each. `person` is what the person holds, and `owner` holds everything. `holds` is what
+# the application has before. `names` makes it a named consent, `offers` is what that consent shows.
+# `selects` is what the person confirms, or `refuse`. `after` is what the application has then, and
+# the token response reports it (SPS-AUTH-083). `ends_earlier` says whether earlier connections end
+# (SPS-AUTH-082).
+consents:
+  - name: The whole pod while it is empty
+    registered: []
+    person: owner
+    holds: []
+    names: ['/#manage**']
+    offers: ['/#manage**']
+    selects: ['/#manage**']
+    answer: code
+    after: ['/#manage**']
+    ends_earlier: true
+  - name: The person administers only a part of the pod
+    person: ['family#manage**']
+    holds: ['notes#read']
+    names: ['/#manage**']
+    offers: ['family#manage**']
+    selects: ['family#manage**']
+    answer: code
+    after: ['family#manage**', 'notes#read']
+    ends_earlier: true
+  - name: Two contexts, one declined
+    person: owner
+    holds: ['notes#read']
+    names: ['family#read', 'notes#read', 'notes#write']
+    offers: ['family#read', 'notes#read', 'notes#write']
+    selects: ['notes#read', 'notes#write']
+    answer: code
+    after: ['notes#read', 'notes#write']
+    ends_earlier: false
+  - name: The person narrows the reach
+    person: owner
+    holds: []
+    names: ['family#read**']
+    offers: ['family#read**']
+    selects: ['family#read']
+    answer: code
+    after: ['family#read']
+    ends_earlier: false
+  - name: Declining keeps a grant the application already holds
+    person: owner
+    holds: ['notes#read']
+    names: ['notes#read', 'family#read']
+    offers: ['notes#read', 'family#read']
+    selects: ['family#read']
+    answer: code
+    after: ['family#read', 'notes#read']
+    ends_earlier: false
+  - name: The person cancels
+    person: owner
+    holds: ['notes#read']
+    names: ['family#read']
+    offers: ['family#read']
+    selects: refuse
+    answer: access_denied
+    after: ['notes#read']
+    ends_earlier: false
+  - name: A context that does not exist
+    person: owner
+    holds: ['notes#read']
+    names: ['diary#read']
+    offers: []
+    selects: []
+    answer: consent_required
+    after: ['notes#read']
+    ends_earlier: false
+  - name: A context the person cannot delegate gives the same answer
+    registered: [diary, notes]
+    person: ['notes#read']
+    holds: ['notes#read']
+    names: ['diary#read']
+    offers: []
+    selects: []
+    answer: consent_required
+    after: ['notes#read']
+    ends_earlier: false
+  - name: Administration of an area it already administers
+    person: owner
+    holds: ['family#manage**']
+    names: ['family#manage**']
+    offers: ['family#manage**']
+    selects: ['family#manage**']
+    answer: code
+    after: ['family#manage**']
+    ends_earlier: false
+  - name: A child it already administers
+    person: owner
+    holds: ['family#manage**']
+    names: ['family/kids#manage**']
+    offers: ['family/kids#manage**']
+    selects: ['family/kids#manage**']
+    answer: code
+    after: ['family#manage**', 'family/kids#manage**']
+    ends_earlier: false
+  - name: A sibling with the same prefix
+    person: owner
+    holds: ['family#manage**']
+    names: ['family-archive#manage**']
+    offers: ['family-archive#manage**']
+    selects: ['family-archive#manage**']
+    answer: code
+    after: ['family#manage**', 'family-archive#manage**']
+    ends_earlier: true
+  - name: The whole pod after every context it has
+    registered: [family]
+    person: owner
+    holds: ['family#manage**']
+    names: ['/#manage**']
+    offers: ['/#manage**']
+    selects: ['/#manage**']
+    answer: code
+    after: ['/#manage**', 'family#manage**']
+    ends_earlier: true
+  - name: An ordinary consent replaces what the application holds
+    person: owner
+    holds: ['notes#read', 'notes#write']
+    selects: ['family#read']
+    answer: code
+    after: ['family#read']
+    ends_earlier: false
+  - name: An ordinary consent adds administration
+    person: owner
+    holds: ['notes#read']
+    selects: ['notes#read', 'family#manage**']
+    answer: code
+    after: ['family#manage**', 'notes#read']
+    ends_earlier: true
+  - name: An ordinary consent moves administration to another area
+    person: owner
+    holds: ['family#manage**']
+    selects: ['notes#manage**']
+    answer: code
+    after: ['notes#manage**']
+    ends_earlier: true
+  - name: An ordinary consent takes administration away
+    person: owner
+    holds: ['/#manage**']
+    selects: ['family#manage**']
+    answer: code
+    after: ['family#manage**']
+    ends_earlier: false
+  - name: An empty ordinary selection removes everything
+    person: owner
+    holds: ['notes#read']
+    selects: []
+    answer: consent_required
+    after: []
+    ends_earlier: false
+  - name: Cancelling an ordinary consent removes nothing
+    person: owner
+    holds: ['notes#read']
+    selects: refuse
+    answer: access_denied
+    after: ['notes#read']
+    ends_earlier: false
+
+# A named request from an application the pod already knows. The pod remembers the person
+# (SPS-AUTH-010, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-085). None of these answers changes a grant.
+# `diary` is not registered. The checker asks again with every named context registered and with none,
+# and expects the same answer.
+returning:
+  - {name: Covered, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: none, answer: code}
+  - {name: Covered without a prompt, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: absent, answer: code}
+  - {name: Less than it holds, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family/kids#manage**'], prompt: none, answer: code}
+  - {name: Nothing more to ask, client: 'did:web', person: ['family#manage**'], holds: ['family#manage**'], names: ['/#manage**'], prompt: none, answer: code}
+  - {name: More is possible, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['/#manage**'], prompt: none, answer: consent_required}
+  - {name: More is possible with a dialog, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['/#manage**'], prompt: absent, answer: dialog}
+  - {name: A context that does not exist beside a covered one, client: 'did:web', person: owner, holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: consent_required}
+  - {name: The same with a dialog, client: 'did:web', person: owner, holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: absent, answer: dialog}
+  - {name: A context the person cannot delegate beside a covered one, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: code}
+  - {name: Unrelated grants are not enough, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['family#read'], prompt: none, answer: consent_required}
+  - {name: Asked to show the dialog, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: consent, answer: dialog}
+  - {name: A dynamic client, client: dyn, person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: absent, answer: dialog}
+  - {name: A silent dynamic client, client: dyn, person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: none, answer: consent_required}

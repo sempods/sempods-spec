@@ -6,6 +6,11 @@ The [grant cases](grants/cases.yaml) list grants with the access they give, what
 grants a pod rejects and the answers to an application that can write and not read. An
 implementation can use them as test inputs.
 
+The [request cases](grants/requests.yaml) belong to
+[named access](../spec/core/auth.md#asking-for-named-access). They list valid and refused
+`authorization_details`, the outcome of ordinary and named consents, and what happens when an
+application signs in again.
+
 ## Access control
 
 These informative fixtures illustrate an ACP-based authorization model. They combine references to

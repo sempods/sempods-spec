@@ -33,9 +33,10 @@ useful; a maintained guide describes the adopted revision and links to its contr
 ## Proposed designs
 
 - [Grant requests](grant-requests.md) — partly adopted. The five independent permissions are in the
-  grants chapter through [#184](https://github.com/sempods/sempods-spec/issues/184). An optional
-  RFC 9396 type for named areas and the whole pod stays proposed under
-  [#185](https://github.com/sempods/sempods-spec/issues/185).
+  grants chapter through [#184](https://github.com/sempods/sempods-spec/issues/184). The optional
+  RFC 9396 type for named areas and the whole pod is in the authorization chapter through
+  [#185](https://github.com/sempods/sempods-spec/issues/185). A policy that decides instead of the
+  person and requests without a target stay proposed.
 - [Pod and service discovery](pod-discovery.md) — proposed path-independent entry discovery,
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).

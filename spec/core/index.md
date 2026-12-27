@@ -290,6 +290,7 @@ contract that composes them.
 | RFC 9728 (Protected Resource Metadata) | `auth` |
 | RFC 8414 (Authorization Server Metadata) | `auth` |
 | RFC 9470 (Step Up Authentication Challenge) | `auth`, approving a change |
+| RFC 9396 (Rich Authorization Requests) | `auth`, optional [named access](auth.md#asking-for-named-access) |
 | SPARQL 1.1 Query | `sparql` |
 | JSON-LD 1.1 | `lod-crud` |
 | Linked Data Principles (Berners-Lee) | `lod-crud`, resource GET |
