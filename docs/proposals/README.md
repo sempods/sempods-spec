@@ -32,9 +32,10 @@ useful; a maintained guide describes the adopted revision and links to its contr
 
 ## Proposed designs
 
-- [Grant requests](grant-requests.md) proposes five permissions and an optional RFC 9396 type
-  for named areas and the whole pod. See the
-  [design discussion](https://github.com/sempods/sempods-kotlin/issues/610).
+- [Grant requests](grant-requests.md) — partly adopted. The five independent permissions are in the
+  grants chapter through [#184](https://github.com/sempods/sempods-spec/issues/184). An optional
+  RFC 9396 type for named areas and the whole pod stays proposed under
+  [#185](https://github.com/sempods/sempods-spec/issues/185).
 - [Pod and service discovery](pod-discovery.md) — proposed path-independent entry discovery,
   conformance and service bindings, with external endpoints and stable local reservations. Design and
   adoption planning belong to [#96](https://github.com/sempods/sempods-spec/issues/96).
@@ -49,9 +50,9 @@ useful; a maintained guide describes the adopted revision and links to its contr
   separate RDF registry adoption from the completed #90 recommendation; its normative chapters and
   maintained examples own those details.
 - [`manage` as administration](manage-administration.md) — adopted through
-  [#156](https://github.com/sempods/sempods-spec/issues/156). The grants chapter has five
-  permissions, including pod-wide `manage`, and auth.md has the approval signal (#161). The proposal
-  keeps the rationale and the owner-console cases.
+  [#156](https://github.com/sempods/sempods-spec/issues/156). #184 renamed the
+  permission to `manage**` and made writing independent of reading. The proposal keeps the
+  rationale and the owner-console cases.
 - [Authorization implementation support](authorization-implementation/README.md) — a possible ACP
   profile and native-state design retained solely for [#64](https://github.com/sempods/sempods-spec/issues/64)'s
   disposition under the temporary implementation-support exception.

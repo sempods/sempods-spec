@@ -98,7 +98,7 @@ sps:readableContext
   rdfs:label "readable Context"@en ;
   rdfs:domain sd:GraphCollection ;
   rdfs:range sd:NamedGraph ;
-  rdfs:comment "Links a registry catalogue to a Context for which the requesting client has effective read permission under the applicable Context contract. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
+  rdfs:comment "Links a registry catalogue to a Context for which the requesting client has effective read permission under the applicable Context contract. It says nothing about writing. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
 
 sps:writableContext
   a rdf:Property, owl:ObjectProperty ;
@@ -106,7 +106,7 @@ sps:writableContext
   rdfs:label "writable Context"@en ;
   rdfs:domain sd:GraphCollection ;
   rdfs:range sd:NamedGraph ;
-  rdfs:comment "Links a registry catalogue to a Context for which the requesting client has effective write permission under the applicable Context contract. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
+  rdfs:comment "Links a registry catalogue to a Context for which the requesting client has effective write permission under the applicable Context contract. It does not say that the client may read the Context. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
 
 sps:manageableContext
   a rdf:Property, owl:ObjectProperty ;
@@ -114,4 +114,4 @@ sps:manageableContext
   rdfs:label "manageable Context"@en ;
   rdfs:domain sd:GraphCollection ;
   rdfs:range sd:NamedGraph ;
-  rdfs:comment "Links a registry catalogue to a Context that the requesting client's effective manage permission reaches: the client administers this Context and those below it, which gives it no data access by itself. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .
+  rdfs:comment "Links a registry catalogue to a Context that the requesting client's effective manage** permission reaches: the client administers this Context and those below it, which gives it no data access by itself. This is a response-relative summary, not a stored policy or a transferable capability. Later operations require current authorization."@en .

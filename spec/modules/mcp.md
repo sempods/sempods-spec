@@ -106,8 +106,8 @@ bearer's grants let it read or write a context, or the call is the replay of
 [`SPS-MCP-013`](#SPS-MCP-013). With such a bearer and no re-authorization request, the call MUST be
 an idempotent acknowledgement.
 
-`manage` alone lets a bearer read or write nothing, and no MCP tool administers. So a bearer whose
-only grant is `family#manage` receives the challenge. The person may still approve only `manage`
+`manage**` alone lets a bearer read or write nothing, and no MCP tool administers. So a bearer whose
+only grant is `family#manage**` receives the challenge. The person may still approve only `manage**`
 in the round trip that follows. The replay is then acknowledged and names no writable context, so
 the client does not loop.
 
@@ -121,7 +121,7 @@ the client does not loop.
 caller may write. A challenge is not a result: it is the `401` of
 [`SPS-MCP-009`](#SPS-MCP-009), not a tool error.
 
-For a bearer with `notes#write` and `family#manage`, the acknowledgement names `notes`.
+For a bearer with `notes#write` and `family#manage**`, the acknowledgement names `notes`.
 
 The tool is synthetic — it projects no HTTP operation — so a client cannot infer its shape from
 anywhere else. Left undefined, each implementation invents a flag and the flow that exists to
@@ -130,10 +130,11 @@ recover access stops working across implementations, which is the one thing it c
 | Bearer | `authorize` | A read tool on private `family/trip` | A write tool on `family/trip` |
 |---|---|---|---|
 | none | `401` challenge | nothing from it; public contexts only | `401` challenge |
-| `family#manage` only | `401` challenge | nothing from it | tool error ([`SPS-MCP-018`](#SPS-MCP-018)) |
-| `family#manage` only, in the replay after the round trip | acknowledgement, no writable context | nothing from it | tool error |
+| `family#manage**` only | `401` challenge | nothing from it | tool error ([`SPS-MCP-018`](#SPS-MCP-018)) |
+| `family#manage**` only, in the replay after the round trip | acknowledgement, no writable context | nothing from it | tool error |
 | `family#read**` | acknowledgement, no writable context | reads it, also when it was created after the grant | tool error |
-| `notes#write`, `family#manage` | acknowledgement naming `notes` | nothing from it | tool error |
+| `notes#write`, `family#manage**` | acknowledgement naming `notes` | nothing from it | tool error |
+| `family#write**` | acknowledgement naming `family` and every registered context below it | nothing from it | writes; the result carries no statements from `family/trip` ([`SPS-GRANT-024`](../core/grants.md#SPS-GRANT-024)) |
 
 <a id="SPS-MCP-012"></a>
 **`SPS-MCP-012`** — Where `reauthorize` is true, the implementation MUST issue the challenge even
@@ -372,7 +373,7 @@ cannot drift.
 the contexts the catalogue reports as readable and writable for this caller
 ([`SPS-CTX-034`](../core/contexts.md#SPS-CTX-034)), and how to discover the pod's vocabulary.
 
-The instructions leave out `manage`, because no MCP tool uses it.
+The instructions leave out `manage**`, because no MCP tool uses it.
 
 <a id="SPS-MCP-028"></a>
 **`SPS-MCP-028`** — Where instructions are returned, they MUST be regenerated on every `initialize`,

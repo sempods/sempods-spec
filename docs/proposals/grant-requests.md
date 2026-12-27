@@ -1,11 +1,14 @@
 # Ask for access to named areas or the whole pod
 
-**Proposed design. Non-normative.** [sempods-kotlin#610](https://github.com/sempods/sempods-kotlin/issues/610)
+**Partly adopted. Non-normative.** [sempods-kotlin#610](https://github.com/sempods/sempods-kotlin/issues/610)
 owns the design discussion. See the [initial review](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6460158049),
 the [review of the proposed scope](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6461382360)
 and the [review of grants across devices](https://github.com/sempods/sempods-spec/pull/183#pullrequestreview-6476552289).
-There is no adoption PR. The current [grants](../../spec/core/grants.md) and
-[authorization](../../spec/core/auth.md) chapters still apply.
+[#184](https://github.com/sempods/sempods-spec/issues/184) adopts the
+[five permissions](#five-permissions) in the [grants](../../spec/core/grants.md) chapter. Everything
+else here is proposed. [#185](https://github.com/sempods/sempods-spec/issues/185) owns the named
+requests and the end of earlier connections. For them the current
+[authorization](../../spec/core/auth.md) chapter still applies.
 
 Alice wants to share the list she edits in Tasks. She also manages a family calendar.
 The consent dialog calls each context an **area**. Tasks already knows which area holds
@@ -19,51 +22,37 @@ request format. An app that does not know its target can still use ordinary cons
 
 ## Five permissions
 
-| Action | One context | The context and all its descendants |
-|---|---|---|
-| Read data | `read` | `read**` |
-| Write data | `write` | `write**` |
-| Administer access and contexts | — | `manage**` |
+The permissions `read`, `read**`, `write`, `write**` and `manage**` are specified in
+[grants.md §2](../../spec/core/grants.md#2-permissions). Each action stands on its own. This section
+keeps the reasons.
 
-Each action stands on its own. The suffix `**` belongs to the permission.
-It extends the action to current and future descendants along
-[path boundaries](../../spec/core/grants.md#SPS-GRANT-007).
-For example, `family#read**` covers `family/trip` and skips `family-archive`.
-Here `family` stands for `https://pods.example/alice/_system/contexts/family`.
+**Writing without reading.** An app can submit data without browsing it.
+[Web Access Control](https://solidproject.org/TR/wac#access-modes) also separates `acl:Read`
+and `acl:Write`. It has a distinct `acl:Append` mode for adding data, which sempods leaves out.
+
+**A write still answers as usual.** A writer without read access gets the
+[ordinary answers](../../spec/core/lod-crud.md#writing-without-reading) and no statements. The app
+needs to know whether its write succeeded, and create-if-absent has to keep working. The price is
+that the app can test whether a value it guesses is stored. Hiding that would need separate answers
+for writers without read access.
+
+**A writer sees the context's description.** The
+[registry](../../spec/core/contexts.md#SPS-CTX-024) treats readers, writers and managers alike. A
+writer can see the name of its target and whether that target is public.
+
+**No pod-wide writing.** The namespace accepts `read**` and `manage**`. Pod-wide writing waits for a
+concrete use case.
+
+**One name for administration.** Administration always includes descendants, so it carries `**` like
+the other recursive permissions.
 
 ### What the person approves
 
 The usual choices are “Read” and “Read and edit”. The second gives both `read` and `write`.
 Offer “Write only” when an app asks for it. Explain that writing can replace or delete data.
-[Web Access Control](https://solidproject.org/TR/wac#access-modes) also separates `acl:Read`
-and `acl:Write`. It has a distinct `acl:Append` mode for adding data.
-
-A writer with no read access gets no statements from that area through reads, queries or write
-responses. [Creation and precondition results](../../spec/core/lod-crud.md#SPS-CRUD-033)
-and [individual changes](../../spec/core/lod-crud.md#SPS-CRUD-044) can still reveal whether
-a resource or value existed. The [catalogue](../../spec/core/contexts.md#SPS-CTX-034) shows
-the writer the registered context IRI and its writable flag. This needs a narrow exception
-to [SPS-CORE-017](../../spec/core/index.md#SPS-CORE-017). The description remains visible
-only to readers and managers.
-
-A manager can give others access and withdraw grants. Where the
-[context management module](../../spec/modules/context-management.md#SPS-CTX-019) is available,
-a manager can also create, change and delete contexts. Administration alone gives no data access.
-Explain which areas the app can share and whether changes need confirmation.
+For administration, explain which areas the app can share and whether changes need confirmation.
 Grants the app gives others can outlast its connection.
 See [SPS-AUTH-072](../../spec/core/auth.md#SPS-AUTH-072).
-
-Administration always includes descendants. A manager of `family` can therefore see and withdraw
-a grant such as `family#read**` in full. Keep the
-[limits on managing grants](../../spec/core/grants.md#SPS-GRANT-034).
-In the consent flow, only the person can
-[widen an app's delegation](../../spec/core/grants.md#SPS-GRANT-036).
-The pod rejects the old action name `manage` in new requests.
-
-The namespace `{pod}/_system/contexts` accepts only `read**` and `manage**`.
-A console that needs to read and administer every area asks for both permissions.
-A namespace manager can also administer grants anchored at the namespace itself.
-This proposal defers pod-wide writing until there is a concrete use case.
 
 ## Grants on all devices
 
@@ -289,12 +278,12 @@ this model does not advertise the named request type. Apps use the
 
 ## Compatibility and adoption
 
-This proposal reopens two parts of the [decision under #156](manage-administration.md).
-Writing becomes independent of reading. Administration keeps its reach and takes the name
+The adopted permissions change two parts of the [decision under #156](manage-administration.md).
+Writing is independent of reading. Administration keeps its reach and takes the name
 `manage**`. Interpret stored grants by their source revision. Keep each anchor and preserve
 withdrawals. An old reader could silently give a write-only app permission to read.
 
-| Earlier permission | Proposed equivalent |
+| Earlier permission | Equivalent |
 |---|---|
 | `read` or `read**` | Unchanged |
 | `write` | `read` and `write` |
@@ -310,20 +299,16 @@ Existing MCP clients can keep requesting feature scopes. A
 [tool call](../../spec/modules/mcp.md#SPS-MCP-018) uses the same grants as its HTTP equivalent.
 
 Following the [vision](../vision.md#what-belongs-in-the-contract), pods need to agree on
-the meaning of each permission. Adopt the permissions first. Named requests can follow
+the meaning of each permission. So the permissions came first. Named requests can follow
 as an optional capability.
 
-| Area for [normative adoption](../../GOVERNANCE.md#how-a-change-is-made) | What to review |
+| Area for the remaining [normative adoption](../../GOVERNANCE.md#how-a-change-is-made) | What to review |
 |---|---|
-| [Grants](../../spec/core/grants.md#SPS-GRANT-005) | Review permissions, the namespace and intersection in SPS-GRANT-005 through 009, 013, 028 and 034. Keep SPS-GRANT-002 and 014 unchanged. |
 | [Administration](#grants-on-all-devices) | Review [SPS-AUTH-033](../../spec/core/auth.md#SPS-AUTH-033), 061, 062 and 063 for ending earlier connections when administration expands. Cover outstanding access tokens as well as refresh tokens. |
 | [Pod policy](#when-the-pod-decides) | Review [SPS-GRANT-019](../../spec/core/grants.md#SPS-GRANT-019) for apps acting with the person's current rights. Check the consent rules in SPS-GRANT-013 and 036. |
-| [Contexts](../../spec/core/contexts.md#SPS-CTX-024) and [visibility](../../spec/core/index.md#SPS-CORE-017) | Review visibility for writers under SPS-CORE-017 and the catalogue and description rules in SPS-CTX-024, 033 and 034. |
 | [Authorization](../../spec/core/auth.md#SPS-AUTH-021) | Discovery, RFC 9396, consent, prompts, exchange and refresh. Review SPS-AUTH-010, 021, 024, 025, 026, 029, 031, 039, 040, 066 and 072. |
-| [CRUD](../../spec/core/lod-crud.md#SPS-CRUD-033) and [modules](../../spec/README.md) | Check write responses and read isolation. Keep deletion under SPS-CTX-019 as administration and update [invariant 3](../../AGENTS.md#non-negotiable-invariants) to name `manage**`. Test the same permissions on queries, media and MCP. |
 | [Contract views](../../openapi/README.md) | Update affected schemas, vocabulary, examples, requirement index and downstream citations with the chapters. |
 
-Before adoption, decide which write outcomes a caller can learn without read access.
 The [protocol profile discussion](https://github.com/sempods/sempods-spec/issues/176) continues separately.
 
 ## Later work on the default context

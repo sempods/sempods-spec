@@ -2,6 +2,10 @@
 
 The [Find examples](find/responses.yaml) show the same search results in JSON-LD and N-Quads.
 
+The [grant cases](grants/cases.yaml) list grants with the access they give, what a delegation keeps,
+grants a pod rejects and the answers to an application that can write and not read. An
+implementation can use them as test inputs.
+
 ## Access control
 
 These informative fixtures illustrate an ACP-based authorization model. They combine references to
@@ -21,7 +25,7 @@ ACP is neither required nor established as implemented by these examples.
 | [50: delegation](50-delegation.md) | Proposed composition and mode ceiling, preserving counterexamples and unresolved target scope |
 | [55: service token](55-service-token.md) | Specified service identity represented in the proposed composition model |
 | [60: creator](60-creator.md) | Supplied versus absent ACP request facts and direct-agent alternatives |
-| [70: resharing](70-resharing.md) | Supplied end states illustrating the cost of reader resharing; sharing requires `manage` (SPS-GRANT-034), and no sharing API is specified |
+| [70: resharing](70-resharing.md) | Supplied end states illustrating the cost of reader resharing; sharing requires `manage**` (SPS-GRANT-034), and no sharing API is specified |
 
 A successful run checks supplied fixture expectations. It does not adopt a proposal, validate every
 sentence in a scenario, or establish HTTP behavior or conformance of a running pod. Future candidate

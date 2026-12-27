@@ -119,6 +119,22 @@ A read without `?context=` still returns everything the caller may read
 ([`SPS-CRUD-014`](#SPS-CRUD-014)). After a write to its default context, an app can therefore also
 see statements about the same resource from other contexts it may read.
 
+### Writing without reading
+
+An application that submits reports holds only `inbox#write`. Its writes get the ordinary answers.
+It gets no statements back ([`SPS-GRANT-024`](grants.md#SPS-GRANT-024)).
+
+| Request from an application with only `inbox#write` | Answer |
+|---|---|
+| `PUT` of a report that is new in `inbox`, also if a context it cannot read holds the report | `201` with `Location` ([`SPS-CRUD-033`](#SPS-CRUD-033)) |
+| `PUT` with `If-None-Match: *` of a report that `inbox` already holds | `412` ([`SPS-CRUD-034`](#SPS-CRUD-034)) |
+| Slot `POST` of a value that `inbox` already holds | `200`, `already_present` and the slot's tag ([`SPS-CRUD-044`](#SPS-CRUD-044), [`SPS-CRUD-052`](#SPS-CRUD-052)) |
+| `GET` of the report, with or without `?context=` | `404` ([`SPS-CRUD-017`](#SPS-CRUD-017)) |
+| A SPARQL or Find request over `inbox` | success with an empty result |
+
+So the application can test whether a value it guesses is stored in `inbox`. The slot's tag can help
+it do so.
+
 <a id="SPS-CRUD-011"></a>
 **`SPS-CRUD-011`** — The resource IRI and the target context are **independent dimensions**. An
 implementation MUST allow a write whose resource IRI lies outside the target context's path, and
@@ -247,11 +263,26 @@ carrying statements about other subjects MUST be `400`.
 
 <a id="SPS-CRUD-033"></a>
 **`SPS-CRUD-033`** — Creation MUST answer `201` with a `Location` header. Replacement MUST answer
-`200` or `204`.
+`200` or `204`. A `PUT` creates the resource when the target context holds no outgoing statements
+of it, and replaces it otherwise.
 
 <a id="SPS-CRUD-034"></a>
-**`SPS-CRUD-034`** — `If-Match` MUST be honoured, and a mismatch MUST be `412`. `If-None-Match: *`
-MUST be honoured for create-or-fail, and an existing representation MUST be `412`.
+**`SPS-CRUD-034`** — The pod MUST evaluate the preconditions of a write against the target context
+alone. If one does not hold, it MUST answer `412`.
+
+The preconditions are `If-Match` and `If-None-Match: *`. On a resource, `*` asks whether the target
+context holds outgoing statements of it.
+
+Suppose `notes` and `inbox` hold different versions of a report. An application may read only
+`notes` and writes to `inbox`. A `GET` without `?context=` gives it the tag of the version in
+`notes`. That tag says nothing about the version it would replace.
+
+| `PUT` of the report to `inbox` | Answer |
+|---|---|
+| `If-Match` with the current tag of a `GET` with `?context=` naming `inbox` | `200` or `204` |
+| `If-Match` with the tag of the version in `notes` | `412`, no change |
+| `If-None-Match: *` | `412`, no change |
+| `If-None-Match: *`, where only `notes` holds the report | `201` |
 
 ### PATCH
 
@@ -407,9 +438,8 @@ predicates.
 slot `(subject, predicate)` in the write context ([`SPS-CRUD-007`](#SPS-CRUD-007)). A tag is
 compared with that slot's entity tag ([`SPS-CRUD-050`](#SPS-CRUD-050),
 [`SPS-CRUD-052`](#SPS-CRUD-052)); `*` asks whether that slot holds a statement, as in
-[`SPS-CRUD-053`](#SPS-CRUD-053). Statements in other contexts MUST NOT affect the result. When the
-edge is absent, the answer MUST be `200` with `already_absent` if the preconditions hold, and `412`
-if they do not.
+[`SPS-CRUD-053`](#SPS-CRUD-053). When the edge is absent, the answer MUST be `200` with
+`already_absent` if the preconditions hold, and `412` if they do not.
 
 <a id="SPS-CRUD-060"></a>
 **`SPS-CRUD-060`** — Single-edge `DELETE` MUST evaluate its preconditions and remove the edge as
@@ -421,9 +451,8 @@ write. An authenticated caller without write authority on the write context MUST
 [`SPS-CORE-018`](index.md#SPS-CORE-018) whatever preconditions it sends: never `412`, and never the
 slot's tag.
 
-Write authority on a context implies read authority there
-([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)), and the tag covers that context alone. Neither the
-tag nor the outcome shows a caller anything it could not read.
+The tag covers the write context alone. What the tag and the outcome tell a caller that may not read
+that context is described under [Writing without reading](#writing-without-reading).
 
 | Edge `DELETE` in context X | Result |
 |---|---|
@@ -439,7 +468,8 @@ The case this serves is a caller that projects an external set into edges: group
 relational database, say, with one `POST` or edge `DELETE` per change. The caller reads the slot in
 the write context (`GET` with that `?context=`) **before** it reads the source, and sends that tag
 with the write it derives. If the slot is empty the read carries no tag, and the caller sends
-`If-None-Match: *` instead. A `412` means the slot changed in between; the caller reads both again.
+`If-None-Match: *` instead. This needs read authority on the write context: without it, the slot
+reads as empty. A `412` means the slot changed in between; the caller reads both again.
 Read in the other order, the tag could already include a write based on newer source data, and a
 stale write would pass.
 

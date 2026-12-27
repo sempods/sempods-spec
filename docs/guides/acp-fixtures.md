@@ -30,11 +30,10 @@ boundary here is how the fixtures use it:
   engine could otherwise ignore the unknown conjunct and grant more. With separate `allOf`
   matchers an extension-only matcher remains unsatisfied. Examples 40 and 45 deliberately expect
   empty grants from the plain engine; they do not execute principal-set membership resolution.
-- Modes are written explicitly. ACP supplies no sempods mode implication. The fixtures write
-  `Read` beside `Write` to illustrate
-  [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009). Their resource `Control` bundle is a
-  proposed mapping. Context `manage`, which maps to `Control` alone, and the descendant coverage of
-  the `**` forms are not tested.
+- Modes are written explicitly. A policy that allows `Write` alone gives no reading, as in
+  [`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009). Example 20 has such a case.
+  The resource `Control` bundle is a proposed mapping. Context `manage**`, which maps to `Control`
+  alone, and the descendant coverage of the `**` forms are not tested.
 - Ordinary fixtures use a positive, non-inheriting shape. This is a fixture profile, not a sempods
   ACP requirement. The evaluator handles ACP negative constructs in its algorithm; the guards
   constrain what ordinary scenarios may contain.
@@ -79,7 +78,7 @@ retains those open mechanisms, including shared-policy authority and revalidatio
 
 Example 70 compares supplied end states for reader resharing. It tests no grant-writing operation,
 provenance tracking or revocation sweep. The
-[`manage`-based sharing design](../proposals/access-control.md#who-may-share-and-why-there-is-no-chain)
+[`manage**`-based sharing design](../proposals/access-control.md#who-may-share-and-why-there-is-no-chain)
 is adopted as [`SPS-GRANT-034`](../../spec/core/grants.md#SPS-GRANT-034); no interpersonal sharing
 API is specified.
 

@@ -96,15 +96,19 @@ readable without a grant because somebody said so — never because nobody said 
 ## 3. Discovery
 
 A caller asks the catalogue `{pod}/_system/contexts` which contexts it can use, and what it may do
-with each. A caller with `notes#write` and `family#manage` sees `notes` as readable and writable,
-and `family` and every registered context below it as manageable.
+with each. A caller with `notes#read`, `notes#write` and `family#manage**` sees `notes` as readable
+and writable, and `family` and every registered context below it as manageable.
 
 <a id="SPS-CTX-021"></a>
 **`SPS-CTX-021`** — `GET {pod}/_system/contexts` MUST return the caller's catalogue.
 
 <a id="SPS-CTX-024"></a>
 **`SPS-CTX-024`** — `GET {pod}/_system/contexts/{path}` MUST return the registry description of a
-context the caller can see. A caller can see a context it may read, and one its `manage` reaches.
+context the caller can see. A caller can see a context it may read or write, and one its `manage**`
+reaches.
+
+An application with only `inbox#write` learns from the description whether `inbox` is public. The
+statements in `inbox` stay hidden from it.
 
 Take context IRIs from the catalogue or another pod response, and pass the full IRI in `?context=`.
 This keeps client code independent of how a pod names its contexts. Read permissions from the
@@ -149,14 +153,15 @@ An empty catalogue MUST still return `200` with L's identity and collection type
 client, after its delegation limits and with public read where it applies to the request.
 `sps:readableContext` MUST hold
 the contexts it may read, `sps:writableContext` those it may write, and `sps:manageableContext`
-those its `manage` reaches ([`grants.md`](grants.md) §3). The catalogue MUST NOT report a person's
+those its `manage**` reaches ([`grants.md`](grants.md) §3). The catalogue MUST NOT report a person's
 broader rights to an application acting for that person.
 
 | Caller holds | `notes` | `family` | `family/kids` |
 |---|---|---|---|
-| `notes#write` | readable, writable | — | — |
-| `family#manage` | — | manageable | manageable |
-| `family#manage`, `family#read` | — | readable, manageable | manageable |
+| `notes#read`, `notes#write` | readable, writable | — | — |
+| `notes#write` | writable | — | — |
+| `family#manage**` | — | manageable | manageable |
+| `family#manage**`, `family#read` | — | readable, manageable | manageable |
 | no credential; `notes` is public | readable | — | — |
 | a token with `public-read` and no grants; `notes` is public | readable | — | — |
 | a token without grants or `public-read`; `notes` is public | — | — | — |
