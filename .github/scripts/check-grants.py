@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Check the grant cases against the reach and intersection rules, and their answers against OpenAPI."""
+"""Check the grant cases against the reach and intersection rules, and their answers against OpenAPI.
+
+Also check that OpenAPI describes the preconditions of every write (SPS-CRUD-034)."""
 from pathlib import Path
 import unittest
 
@@ -69,7 +71,8 @@ def resolve(node):
     return node
 
 
-OPERATIONS = {op['operationId']: op for path in API['paths'].values()
+OPERATIONS = {op['operationId']: {**op, 'parameters': path.get('parameters', []) + op.get('parameters', [])}
+              for path in API['paths'].values()
               for op in path.values() if isinstance(op, dict) and 'operationId' in op}
 
 
@@ -110,6 +113,19 @@ class GrantCases(unittest.TestCase):
                     if 'outcome' in case:
                         schema = resolve(response['content']['application/json']['schema'])
                         self.assertIn(case['outcome'], schema['properties']['outcome']['enum'])
+
+    def test_every_write_describes_its_preconditions(self):
+        # SPS-CORE-018 marks the writes. So one that loses its SPS-CRUD-034 citation fails too.
+        writes = {name: op for name, op in OPERATIONS.items() if 'SPS-CORE-018' in op.get('x-sps-requirements', [])}
+        self.assertTrue(writes)
+        for name, operation in writes.items():
+            with self.subTest(name):
+                self.assertIn('SPS-CRUD-034', operation['x-sps-requirements'])
+                self.assertIn('412', operation['responses'])
+                headers = {p['name']: p for p in map(resolve, operation['parameters']) if p['in'] == 'header'}
+                for header in ('If-Match', 'If-None-Match'):
+                    self.assertIn(header, headers)
+                    self.assertFalse(headers[header].get('required', False), f'{header} is optional')
 
     def test_a_context_the_caller_cannot_read_changes_no_answer(self):
         answers = {}

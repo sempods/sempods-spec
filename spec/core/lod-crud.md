@@ -273,9 +273,9 @@ alone. If one does not hold, it MUST answer `412`.
 The preconditions are `If-Match` and `If-None-Match: *`. On a resource, `*` asks whether the target
 context holds outgoing statements of it.
 
-Suppose `notes` and `inbox` hold different versions of a report. An application that may read only
-`notes` gets the tag of that version from a `GET` without `?context=`. A client that changes what it
-has read therefore reads with the `?context=` it writes to.
+Suppose `notes` and `inbox` hold different versions of a report. An application may read only
+`notes` and writes to `inbox`. A `GET` without `?context=` gives it the tag of the version in
+`notes`. That tag says nothing about the version it would replace.
 
 | `PUT` of the report to `inbox` | Answer |
 |---|---|
