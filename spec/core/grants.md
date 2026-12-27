@@ -19,7 +19,7 @@ feature scopes such as `public-read`.
 
 | | Where it lives | Example |
 |---|---|---|
-| **Grant** | on the pod's server | `notes#read`, `family#write**`, `family#manage` |
+| **Grant** | on the pod's server | `notes#read`, `family#write**`, `family#manage**` |
 | **Feature scope** | in the access token's `scope` claim ([`SPS-AUTH-029`](auth.md#SPS-AUTH-029)) | `public-read` |
 
 A client can also request `offline_access`. It asks for a refresh token and gives no access to any
@@ -66,28 +66,34 @@ There are five permissions. For a grant anchored at the context `R`:
 |---|---|---|---|
 | `read` | `R` | — | — |
 | `read**` | `R` and below | — | — |
-| `write` | `R` | `R` | — |
-| `write**` | `R` and below | `R` and below | — |
-| `manage` | — | — | `R` and below |
+| `write` | — | `R` | — |
+| `write**` | — | `R` and below | — |
+| `manage**` | — | — | `R` and below |
+
+Each permission stands on its own. An application that reads and edits `notes` holds two grants,
+`notes#read` and `notes#write`. A consent screen can offer both as one choice, "Read and edit". An
+application that only submits data needs `write` alone. Writing includes replacing and deleting.
 
 <a id="SPS-GRANT-005"></a>
 **`SPS-GRANT-005`** — The pod MUST reject a grant unless its anchor is one of these:
 
 - a canonical context IRI inside the pod's base URL;
-- the pod's context namespace `{pod}/_system/contexts`, with the permission `manage`.
+- the pod's context namespace `{pod}/_system/contexts`, with the permission `read**` or `manage**`.
 
 <a id="SPS-GRANT-006"></a>
 **`SPS-GRANT-006`** — The pod MUST reject any permission other than `read`, `read**`, `write`,
-`write**` and `manage`. The pod MUST treat `**` as part of the permission and MUST NOT interpret
+`write**` and `manage**`. The pod MUST treat `**` as part of the permission and MUST NOT interpret
 wildcards.
 
 | Grant | Valid? |
 |---|---|
 | `family#write**` | yes |
-| `{pod}/_system/contexts#manage` | yes: it administers every context of the pod |
-| `{pod}/_system/contexts#read**` | no: it would read the whole pod |
-| `{pod}#manage`, `{pod}/_system#manage` | no: neither is a context or the context namespace |
-| `family#manage**`, `family#*` | no: neither is a permission |
+| `{pod}/_system/contexts#manage**` | yes: it administers every context of the pod |
+| `{pod}/_system/contexts#read**` | yes: it reads every context of the pod |
+| `{pod}/_system/contexts#write**` | no: the namespace takes only `read**` and `manage**` |
+| `{pod}/_system/contexts#read` | no: the namespace is no context, so there is nothing to read at the anchor alone |
+| `{pod}#manage**`, `{pod}/_system#manage**` | no: neither is a context or the context namespace |
+| `family#manage`, `family#*` | no: neither is a permission |
 
 ## 3. Reach
 
@@ -97,8 +103,8 @@ wildcards.
 <a id="SPS-GRANT-007"></a>
 **`SPS-GRANT-007`** — The pod MUST give each permission the reach in the §2 table. "`R` and below"
 means `R` and every context whose IRI starts with `R` followed by `/`. The pod MUST NOT treat a
-context whose IRI only shares a prefix with `R` as below `R`. `manage` on the context namespace
-MUST reach every context of the pod.
+context whose IRI only shares a prefix with `R` as below `R`. `read**` and `manage**` on the context
+namespace MUST reach every context of the pod.
 
 <a id="SPS-GRANT-033"></a>
 **`SPS-GRANT-033`** — The pod MUST apply reach to a context IRI whether or not that context is
@@ -111,19 +117,24 @@ contexts only.
 | Grant | Situation | Outcome |
 |---|---|---|
 | `family#write**` | `family/trip` is created a year after the grant | the holder writes to `family/trip` |
-| `family#manage` | `family/trip` does not exist yet | the holder may create it |
-| `family#manage` | the pod lists what the grant reaches | `family/trip` appears only once it exists |
+| `family#manage**` | `family/trip` does not exist yet | the holder may create it |
+| `family#manage**` | the pod lists what the grant reaches | `family/trip` appears only once it exists |
 
 The read path, the write path and context management all use this one rule.
 
 ## 4. What a permission allows
 
-A person with `family#manage` can see who holds grants on `family`. To change private data there,
-the same person also needs a grant such as `family#write**`.
+A person with `family#manage**` can see who holds grants on `family`. To read private data there, the
+same person also needs a grant such as `family#read**`. To change it, they need one such as
+`family#write**`.
 
 <a id="SPS-GRANT-009"></a>
 **`SPS-GRANT-009`** — Within a grant's reach, the pod MUST allow exactly what the §2 table gives
 its permission.
+
+An application with only `inbox#write` can add a report to `inbox`. It gets no statements back from
+`inbox`, through a read, a query or the answer to its own write.
+[`SPS-CRUD-062`](lod-crud.md#SPS-CRUD-062) says what the answer to a write still tells it.
 
 Administration means:
 
@@ -135,7 +146,7 @@ Administration means:
 
 <a id="SPS-GRANT-034"></a>
 **`SPS-GRANT-034`** — If the pod offers an interface to administer grants, it MUST let a caller
-list, add and withdraw only grants whose anchor lies within the caller's `manage` reach. `manage`
+list, add and withdraw only grants whose anchor lies within the caller's `manage**` reach. `manage**`
 on the context namespace also reaches grants anchored at the namespace.
 
 <a id="SPS-GRANT-036"></a>
@@ -145,12 +156,12 @@ withdraw a delegation whose anchor lies within its reach.
 
 | Holder of | Request | Outcome |
 |---|---|---|
-| `family#manage` | withdraw Bob's `family/kids#read**` | allowed |
-| `family/kids#manage` | withdraw a grant on `family` | refused: `family` is outside its reach |
-| `family#manage` | add `family/trip#write` for Carol | allowed |
-| `{pod}/_system/contexts#manage` | withdraw Dan's `{pod}/_system/contexts#manage` | allowed |
+| `family#manage**` | withdraw Bob's `family/kids#read**` | allowed |
+| `family/kids#manage**` | withdraw a grant on `family` | refused: `family` is outside its reach |
+| `family#manage**` | add `family/trip#write` for Carol | allowed |
+| `{pod}/_system/contexts#manage**` | withdraw Dan's `{pod}/_system/contexts#read**` | allowed |
 | `notes#read` | withdraw a grant on `notes` | refused: `read` administers nothing |
-| `family#manage` | add `family#write` to an application acting for Carol | refused: only Carol's consent widens it |
+| `family#manage**` | add `family#write` to an application acting for Carol | refused: only Carol's consent widens it |
 
 [Web Access Control](https://solid.github.io/web-access-control-spec/) has similar ideas. It uses
 `acl:Control` for administration and `acl:default` for inheritance. In WAC, a child's own ACL
@@ -190,12 +201,13 @@ In these examples, the person approves the whole request unless the row says oth
 
 | The person holds | The application asks for | The person approves | The application receives |
 |---|---|---|---|
-| `notes#write`, `notes#read**` | `notes#write**` | all | `notes#write`, `notes#read**` |
-| `notes#write**` | `notes#write**` | `notes#read` only | `notes#read` |
+| `notes#write`, `notes#read**` | `notes#read**`, `notes#write**` | all | `notes#read**`, `notes#write` |
+| `notes#read**`, `notes#write**` | `notes#read**`, `notes#write**` | `notes#read` only | `notes#read` |
+| `notes#write**` | `notes#read` | all | nothing: writing gives no reading |
 | `notes#write**` | `notes/work#write` | all | `notes/work#write` |
-| `family#manage` | `{pod}/_system/contexts#manage` | all | `family#manage` |
-| `family#manage` | `family/kids#manage` | all | `family/kids#manage` |
-| `family#manage` | `family-archive#manage` | all | nothing: a sibling with the same prefix |
+| `family#manage**` | `{pod}/_system/contexts#manage**` | all | `family#manage**` |
+| `family#manage**` | `family/kids#manage**` | all | `family/kids#manage**` |
+| `family#manage**` | `family-archive#manage**` | all | nothing: a sibling with the same prefix |
 
 <a id="SPS-GRANT-030"></a>
 **`SPS-GRANT-030`** — The pod MUST NOT require an application to be installed or pre-registered
@@ -211,15 +223,15 @@ or administer and the application receives no `public-read` scope.
 
 Apply this test at consent and when reusing an earlier decision. A public context alone
 gives a token no access. An approved `public-read` scope suffices even on an empty pod. So does
-`{pod}/_system/contexts#manage`, which lets the application create the first context on a
+`{pod}/_system/contexts#manage**`, which lets the application create the first context on a
 pod with context management. If the person refuses the whole request, the server returns
 [`access_denied`](auth.md#SPS-AUTH-025).
 
 ## 6. Narrowing and widening
 
-An application holds `notes#write**`. The person's access falls to `notes#write` and `notes#read**`,
-so the application keeps those two. Later the person holds `notes#write**` again. The application
-regains it only after a fresh consent.
+An application holds `notes#read**` and `notes#write**`. The person's access falls to `notes#read**`
+and `notes#write`, so the application keeps those two. Later the person holds `notes#write**` again.
+The application regains it only after a fresh consent.
 
 <a id="SPS-GRANT-015"></a>
 **`SPS-GRANT-015`** — When a person loses effective authority on a pod, the pod MUST recompute
@@ -278,6 +290,10 @@ touch.
 <a id="SPS-GRANT-024"></a>
 **`SPS-GRANT-024`** — On a read, the pod MUST return statements only from contexts the caller may
 read.
+
+<a id="SPS-GRANT-039"></a>
+**`SPS-GRANT-039`** — In the response to a write, the pod MUST NOT return statements from a context
+the caller may not read. This covers the body, the headers and any error message.
 
 <a id="SPS-GRANT-025"></a>
 **`SPS-GRANT-025`** — On a write, the pod MUST change statements only in the target context.

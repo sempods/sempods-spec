@@ -41,8 +41,7 @@ The registry's public setting and metadata describe the Context independently of
 }
 ```
 
-A caller with write permission has both read and write in the current contract. Its catalogue
-uses direct IRI relationships, without embedding descriptions or composite permission strings:
+A caller that holds `read` and `write` on Tasks sees both relationships. The catalogue uses direct IRI relationships, without embedding descriptions or composite permission strings:
 
 ```json
 {
@@ -88,15 +87,16 @@ optional labels. Ordinary data asserting the same access predicates is not a reg
 
 Use a registered C, its catalogue L, and an absent X. Policies explicitly supply the stated caller
 permissions. Credentials and requests are valid except where the row says otherwise. These cases
-retain the current Context membership, grant implications and lifecycle contract.
+follow the current Context membership, grant and lifecycle contract.
 
 | Setup/request | Required result or invariant |
 |---|---|
 | A caller holding only `read` on private C | `GET C` returns the registry description, which names no caller permissions. The catalogue links C with `sps:readableContext`. |
-| A caller holding only `write` on private C | The same description. The catalogue links C with `sps:readableContext` and `sps:writableContext`. |
-| A caller holding only `manage` on private C | The same description. The catalogue links C with `sps:manageableContext`. |
+| A caller holding only `write` on private C | `GET C` returns the same `404` as for X. The catalogue links C with `sps:writableContext` alone. |
+| A caller holding `read` and `write` on private C | The description. The catalogue links C with `sps:readableContext` and `sps:writableContext`. |
+| A caller holding only `manage**` on private C | The same description. The catalogue links C with `sps:manageableContext`. |
 | Anonymous caller; C public | Catalogue includes C as readable; description is visible. Supplied invalid credentials give `401` with a Bearer challenge, even when data is public; RFC 6750 recommends `error="invalid_token"` for an invalid or expired token. |
-| Caller cannot see C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
+| Caller may neither read nor administer C; GET C and absent X | Indistinguishable `404`, including conditional requests, links and validators. |
 | GET C/L without Accept, with JSON-LD, or with application/json | `200` canonical JSON-LD; the JSON alias does not select a legacy DTO. |
 | GET C/L with N-Quads | Same registry RDF in the default graph. |
 | Authorized GET with an unsatisfiable Accept | `406`. |

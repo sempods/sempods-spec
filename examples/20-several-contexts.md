@@ -102,21 +102,48 @@ rule anywhere says "Ben may not" — his access simply stops at the areas that m
 [] acp:grant acl:Read, acl:Write .
 ```
 
-Ben may write here, and `acl:Read` is written out beside `acl:Write` rather than implied. sempods
-says `write` covers `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)) and ACP has no
-such rule, so the implication is applied when the policy is written — a policy saying only
-`acl:Write` would grant only that to anyone reading it as plain ACP.
+Ben reads and writes here, so the policy names both modes. Neither sempods
+([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)) nor ACP lets one stand for the other.
 
-A write can reveal what is stored. A conditional write tells Ben whether the stored data matches an
-entity tag he knows, and a patch succeeds or fails on what is already there. This is one reason
-`write` includes `read` ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)).
+## Suggestions, which Ben can only add to
+
+Anna collects gift ideas for a party. Ben can submit one, and he cannot read what others submitted.
+
+```turtle acr
+[
+  a acp:AccessControlResource ;
+  acp:resource <https://anna.example/_system/contexts/gifts> ;
+  acp:accessControl [ acp:apply <#giftsBen> ]
+] .
+
+<#giftsBen>
+  a acp:Policy ;
+  acp:allow acl:Write ;
+  acp:anyOf [ a acp:Matcher ; acp:agent <https://ben.example/profile#me> ] .
+```
+
+```turtle context
+[
+  acp:target <https://anna.example/_system/contexts/gifts> ;
+  acp:agent  <https://ben.example/profile#me> ;
+  acp:owner  <https://anna.example/profile#me>
+] .
+```
+
+```turtle grant
+[] acp:grant acl:Write .
+```
+
+A write can still reveal whether something is stored. For example, `If-None-Match: *` fails if the
+gift he names is already there ([`SPS-CRUD-062`](../spec/core/lod-crud.md#SPS-CRUD-062)).
 
 ## What the client sees
 
-Three areas, three answers, and the pod tells a client which is which: `GET {pod}/_system/contexts`
+Four areas, four answers, and the pod tells a client which is which: `GET {pod}/_system/contexts`
 lists what the caller may reach and what they may write to
-([`SPS-CTX-034`](../spec/core/contexts.md#SPS-CTX-034)). Ben sees `recipes` and `trip`, and can write
-to `trip`. He never learns that `finances` exists.
+([`SPS-CTX-034`](../spec/core/contexts.md#SPS-CTX-034)). Ben sees `recipes`, `trip` and `gifts`, and
+can write to `trip` and `gifts`. The catalogue does not list `gifts` as readable. He never learns
+that `finances` exists.
 
 Following the [discovery guidance](../spec/core/contexts.md#3-discovery), Ben's client can take
 `trip`'s full IRI from the catalogue and use it as the write target in `?context=`

@@ -119,6 +119,35 @@ A read without `?context=` still returns everything the caller may read
 ([`SPS-CRUD-014`](#SPS-CRUD-014)). After a write to its default context, an app can therefore also
 see statements about the same resource from other contexts it may read.
 
+### Writing without reading
+
+An application that submits reports holds only `inbox#write`. It learns whether its write succeeded.
+It gets no statements back ([`SPS-GRANT-039`](grants.md#SPS-GRANT-039)).
+
+<a id="SPS-CRUD-062"></a>
+**`SPS-CRUD-062`** — An implementation MUST answer a write from a caller that may not read the
+target context with the same status, `Location`, outcome and entity tag as it would give a caller
+that may write the target context and read that context alone.
+
+So the answer depends on the target context and on no other context the caller cannot read. Missing
+read authority is never a reason for `409`. The answer can tell the caller whether something is
+stored in the target context:
+
+| Request from an application with only `inbox#write` | Answer |
+|---|---|
+| `PUT` of a report that is new in `inbox` | `201` with `Location` ([`SPS-CRUD-033`](#SPS-CRUD-033)) |
+| `PUT` of a report that `inbox` already holds | `200` or `204` |
+| `PUT` with `If-None-Match: *` of a report that `inbox` already holds | `412` ([`SPS-CRUD-034`](#SPS-CRUD-034)) |
+| `PUT` of a report that is new in `inbox` and stored in a context the application cannot read | `201`, as if the other context did not exist |
+| `DELETE` of a report that `inbox` holds, then the same `DELETE` again | `204`, then `404` ([`SPS-CRUD-039`](#SPS-CRUD-039)) |
+| Slot `POST` of a value that `inbox` already holds | `200`, `already_present` and the slot's tag ([`SPS-CRUD-044`](#SPS-CRUD-044), [`SPS-CRUD-052`](#SPS-CRUD-052)) |
+| `GET` of the report, with or without `?context=` | `404` ([`SPS-CRUD-017`](#SPS-CRUD-017)) |
+| A SPARQL or Find request over `inbox` | success with an empty result |
+
+An application can therefore test whether a value it guesses is stored. If a tag is a plain hash of
+the values, the application can also test guesses against it without asking the pod. A pod can
+prevent that by deriving its tags with a secret key.
+
 <a id="SPS-CRUD-011"></a>
 **`SPS-CRUD-011`** — The resource IRI and the target context are **independent dimensions**. An
 implementation MUST allow a write whose resource IRI lies outside the target context's path, and
@@ -421,9 +450,8 @@ write. An authenticated caller without write authority on the write context MUST
 [`SPS-CORE-018`](index.md#SPS-CORE-018) whatever preconditions it sends: never `412`, and never the
 slot's tag.
 
-Write authority on a context implies read authority there
-([`SPS-GRANT-009`](grants.md#SPS-GRANT-009)), and the tag covers that context alone. Neither the
-tag nor the outcome shows a caller anything it could not read.
+The tag covers the write context alone. What the tag and the outcome tell a caller that may not read
+that context is described under [Writing without reading](#writing-without-reading).
 
 | Edge `DELETE` in context X | Result |
 |---|---|
@@ -439,7 +467,8 @@ The case this serves is a caller that projects an external set into edges: group
 relational database, say, with one `POST` or edge `DELETE` per change. The caller reads the slot in
 the write context (`GET` with that `?context=`) **before** it reads the source, and sends that tag
 with the write it derives. If the slot is empty the read carries no tag, and the caller sends
-`If-None-Match: *` instead. A `412` means the slot changed in between; the caller reads both again.
+`If-None-Match: *` instead. This needs read authority on the write context: without it, the slot
+reads as empty. A `412` means the slot changed in between; the caller reads both again.
 Read in the other order, the tag could already include a write based on newer source data, and a
 stale write would pass.
 

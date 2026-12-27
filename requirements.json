@@ -447,7 +447,7 @@
       "id": "SPS-AUTH-072",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "Where a person delegates `manage`, the consent MUST say that the application can give others access to data within its reach.",
+      "summary": "Where a person delegates `manage**`, the consent MUST say that the application can give others access to data within its reach.",
       "withdrawn": false
     },
     {
@@ -1025,6 +1025,13 @@
       "withdrawn": false
     },
     {
+      "id": "SPS-CRUD-062",
+      "part": "core",
+      "chapter": "spec/core/lod-crud.md",
+      "summary": "An implementation MUST answer a write from a caller that may not read the target context with the same status, `Location`, outcome and entity tag as it would give a caller that may write the target context and read that context alone.",
+      "withdrawn": false
+    },
+    {
       "id": "SPS-CTX-001",
       "part": "core",
       "chapter": "spec/core/contexts.md",
@@ -1112,7 +1119,7 @@
       "id": "SPS-CTX-019",
       "part": "context-management",
       "chapter": "spec/modules/context-management.md",
-      "summary": "`PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).",
+      "summary": "`PUT` and `DELETE` MUST require the pod owner, or `manage**` that reaches the target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).",
       "withdrawn": false
     },
     {
@@ -1175,7 +1182,7 @@
       "id": "SPS-CTX-033",
       "part": "core",
       "chapter": "spec/core/contexts.md",
-      "summary": "A catalogue MUST identify L as `sd:GraphCollection` and link every registered Context visible to this caller with `sd:namedGraph`.",
+      "summary": "A catalogue MUST identify L as `sd:GraphCollection` and link every registered Context this caller may read, write or administer with `sd:namedGraph`.",
       "withdrawn": false
     },
     {
@@ -1497,7 +1504,7 @@
       "id": "SPS-GRANT-006",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "The pod MUST reject any permission other than `read`, `read**`, `write`, `write**` and `manage`.",
+      "summary": "The pod MUST reject any permission other than `read`, `read**`, `write`, `write**` and `manage**`.",
       "withdrawn": false
     },
     {
@@ -1651,7 +1658,7 @@
       "id": "SPS-GRANT-034",
       "part": "core",
       "chapter": "spec/core/grants.md",
-      "summary": "If the pod offers an interface to administer grants, it MUST let a caller list, add and withdraw only grants whose anchor lies within the caller's `manage` reach.",
+      "summary": "If the pod offers an interface to administer grants, it MUST let a caller list, add and withdraw only grants whose anchor lies within the caller's `manage**` reach.",
       "withdrawn": false
     },
     {
@@ -1680,6 +1687,13 @@
       "part": "core",
       "chapter": "spec/core/grants.md",
       "summary": "The pod MUST keep a grant until it is withdrawn or its context is deleted.",
+      "withdrawn": false
+    },
+    {
+      "id": "SPS-GRANT-039",
+      "part": "core",
+      "chapter": "spec/core/grants.md",
+      "summary": "In the response to a write, the pod MUST NOT return statements from a context the caller may not read.",
       "withdrawn": false
     },
     {

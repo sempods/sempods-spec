@@ -308,12 +308,12 @@ components:
     Forbidden:
       description: |
         A valid token whose grants do not cover this operation. This route requires the pod owner, or
-        `manage` that reaches the target.
+        `manage**` that reaches the target.
         Status, headers and content do not distinguish whether the target exists (`SPS-CORE-018`).
         An authorized service client also receives `403` when deletion requires a person's
         approval (`SPS-AUTH-069`).
     NoSuchContext:
-      description: No such context, for the pod owner or a caller whose `manage` reaches the path.
+      description: No such context, for the pod owner or a caller whose `manage**` reaches the path.
 
   schemas:
 

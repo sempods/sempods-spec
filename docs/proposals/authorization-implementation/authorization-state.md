@@ -46,9 +46,8 @@ cannot represent it as an absent row when another policy still grants access. Ac
 that restriction would widen access. Rejecting it preserves the native-store boundary without a
 fallback evaluator on the request path.
 
-Close modes at ingestion: `write` includes `read`, `write**` includes `read**`, a `**` form includes
-its plain form, and `manage` includes neither
-([`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009)). ACP does not infer that closure.
+Close modes at ingestion: a `**` form includes its plain form, and no permission includes another
+action ([`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009)). ACP does not infer that closure.
 The proposed positive shape and closure need validation even when policy comes from an owner.
 
 Delegation and service-registration entries would be read-only projections owned by their respective
@@ -80,7 +79,7 @@ transaction ordering or performance. Policy-expression caches also need invalida
 changes. An implementation would have to measure and validate both paths.
 
 The [descendant-coverage choice](acp-profile.md#remaining-choices) affects sandbox construction
-through `read**` and `write**`; `manage` reads nothing and adds nothing to the sandbox. Inheritance
+through `read**` and `write**`; `manage**` reads nothing and adds nothing to the sandbox. Inheritance
 can retain path prefixes; materialized descendant policies need enumeration or a reverse
 index. Reverse lookup still has to evaluate conjunctions, membership and the other request facts.
 
@@ -109,7 +108,7 @@ writes. No management route or implementation of that validation is supplied her
 
 ## Consent presentation
 
-`manage` permits creating a public context. Since #161 the consent for `manage` has to say that the
+`manage**` permits creating a public context. Since #161 the consent for `manage**` has to say that the
 application can give others access within its reach
 ([`SPS-AUTH-072`](../../../spec/core/auth.md#SPS-AUTH-072)), and a pod may require the person's
 approval for such a change ([`SPS-AUTH-069`](../../../spec/core/auth.md#SPS-AUTH-069)). Neither

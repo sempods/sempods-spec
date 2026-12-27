@@ -34,7 +34,7 @@ Internally, a pod can use its own identifiers. The client interface uses full IR
 
 ## 2. What a context may be called
 
-A caller whose `manage` reaches `projects` can create `projects/alpha`. It cannot create
+A caller whose `manage**` reaches `projects` can create `projects/alpha`. It cannot create
 `projects/_system/alpha`, because the segment `_system` is reserved.
 
 <a id="SPS-CTX-009"></a>
@@ -58,7 +58,7 @@ that cannot be addressed was never a context, so nothing exists to read or delet
 
 ## 3. Lifecycle
 
-A caller whose `manage` reaches `family` can create `family/trip`, give it a label, make it public
+A caller whose `manage**` reaches `family` can create `family/trip`, give it a label, make it public
 or private, and delete it. `PUT` creates the context, or replaces its label, description and public
 flag, as RFC 9110 defines `PUT`. `DELETE` removes the context.
 
@@ -131,7 +131,7 @@ media assignments. It leaves `family/trip` in place, because a sub-context is a 
 It also leaves statements in other contexts that mention `family`. They are data in those contexts.
 
 <a id="SPS-CTX-019"></a>
-**`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or `manage` that reaches the
+**`SPS-CTX-019`** — `PUT` and `DELETE` MUST require the pod owner, or `manage**` that reaches the
 target context ([`SPS-GRANT-007`](../core/grants.md#SPS-GRANT-007)).
 
 Authorization failures follow [`SPS-CORE-018`](../core/index.md#SPS-CORE-018). A pod can also
@@ -139,20 +139,20 @@ require the person's approval for a creation, a replacement or a deletion. It th
 [`SPS-AUTH-069`](../core/auth.md#SPS-AUTH-069) says. Making a context public or private is a
 replacement, so it needs the same authority as creating the context.
 
-A caller whose only grant is `family#manage` can make `family` public or delete it along with its
+A caller whose only grant is `family#manage**` can make `family` public or delete it along with its
 statements ([`SPS-CTX-017`](#SPS-CTX-017)). While `family` is private, reading its statements
 requires separate read authority. Once `family` is public, anyone can read them without credentials
 ([`SPS-GRANT-031`](../core/grants.md#SPS-GRANT-031)). Replacing and deleting a context are
 administration of the context, not writes into it, so they need no write grant.
 
-For example, an authenticated caller without `manage` reaching `family/trip` receives `403` for a
+For example, an authenticated caller without `manage**` reaching `family/trip` receives `403` for a
 well-formed `PUT`, whether `family/trip` exists or not.
 
 An authorized caller deleting its only visible context receives `204`, whether or not the pod
 contains other contexts. The owner can create a new context even after the registry becomes empty.
 
 The cases below start from the same state. The context `notes` exists, is private and has the label
-`Notes`. It holds statements, and Bob holds the grant `notes#read`. The caller holds `notes#manage`
+`Notes`. It holds statements, and Bob holds the grant `notes#read`. The caller holds `notes#manage**`
 unless a row says otherwise.
 
 | Request | Outcome |

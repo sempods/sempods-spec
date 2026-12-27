@@ -211,7 +211,7 @@ A policy is a resource with an IRI, and `acp:apply` points at it. So one rule ca
 document and everything under it, and changing who may read the channel is **one edit** rather than a
 sweep across every article.
 
-That reach is the feature and also its price. `manage` on a target permits managing its policy, so
+That reach is the feature and also its price. `manage**` on a target permits managing its policy, so
 whoever manages *one* of these articles can rewrite a policy deciding access on the other — authority
 picked up by reference rather than granted. Both articles have the same manager here and nothing goes
 wrong; the [proposal](../docs/proposals/authorization-implementation/acp-profile.md#shared-policy-editing)

@@ -38,7 +38,7 @@ contract views together.
 1. Every statement belongs to exactly one **context** (named graph).
 2. Read sandbox: a request reads only contexts it has read rights for.
 3. Write sandbox: a request writes only into contexts it has write rights for. Deleting a context
-   through the lifecycle is administration under `manage`, not a write.
+   through the lifecycle is administration under `manage**`, not a write.
 4. A CRUD write targets exactly one context: the one it names, or else the caller's default
    context. A named context is never replaced by another.
 5. Pods are isolated by default. No cross-pod access without a spec-defined sync mechanism.
@@ -46,11 +46,13 @@ contract views together.
 
 Sandboxing is enforced server-side; client-supplied `FROM` / `FROM NAMED` is never trusted. Errors
 are deterministic HTTP status codes. A requirement that leaks context topology is a defect; within a
-caller's `manage` reach, the registry shows a context and its description, never its statements.
+caller's `manage**` reach, the registry shows a context and its description, never its statements. The
+catalogue names a context to a caller that may write it, without its description.
 
 A **grant** says what someone may do with a context. The pod keeps grants on its server. There are
-five permissions: `read`, `read**`, `write`, `write**` and `manage`. A grant names a context or, for
-pod-wide `manage`, the context namespace. It is written `<anchor>#<permission>`, for example
+five permissions: `read`, `read**`, `write`, `write**` and `manage**`. None includes another action:
+writing gives no reading. A grant names a context or, for pod-wide `read**` and `manage**`, the
+context namespace. It is written `<anchor>#<permission>`, for example
 `notes#read`. An access token never contains a grant. It carries feature scopes such as
 `public-read` instead.
 

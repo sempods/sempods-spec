@@ -359,11 +359,11 @@ proposal adopts no normative changes. #65's removal of guaranteed refresh-token 
 | AUTH-017 | [#125](https://github.com/sempods/sempods-spec/issues/125) removes fixed-at-registration grants, and #159 deleted AUTH-013. Removing the mandatory per-Context grant form remains proposed here. Preserve the service identity/class, independently authorized assignment changes, and the public-read/OIDC exclusions. |
 | AUTH-002/027/032 | Retain Client Credentials support and the current service token endpoint contract in this iteration. Making service access optional remains separate. The [protocol recommendation](protocol-profiles.md#service-credentials-and-registration-metadata) retains the standard recommendation against service refresh issuance and proposes bounded exceptions with matching family semantics. |
 | AUTH-033/034/037/063 | Apply the [service-refresh recommendation](protocol-profiles.md#service-credentials-and-registration-metadata): retain rotation, client binding and revocation; generalize code-only family seeding and revise AUTH-037's grant-only authentication dispatch for confidential service refresh. Preserve its network-address rate-limit tier. Check live registration, current authority and credential-revocation state at issuance. Distinguish credential revocation from authority-only withdrawal: valid authentication still uses current rights, including after late responses and refresh. No guaranteed issuance. |
-| AUTH-024, GRANT-013/014/028/030 | Express ordinary consent and service data authority without Context prerequisites. `manage` is core administration; only creating and deleting contexts needs the optional module. Whether a service holds `manage` is the pod's choice (#156). No administration follows from D data access. |
+| AUTH-024, GRANT-013/014/028/030 | Express ordinary consent and service data authority without Context prerequisites. `manage**` is core administration; only creating and deleting contexts needs the optional module. Whether a service holds `manage**` is the pod's choice (#156). No administration follows from D data access. |
 | AUTH-009/022/023 | S256 PKCE for both user-facing client shapes. Preserve client/redirect validation and AUTH-025's current response contract; use the [selected profile and explicit redirect exceptions](protocol-profiles.md#selected-standards-and-candidate-dispositions). |
 | AUTH-026, GRANT-002/015/018/019, AUTH-052/061/062/063 | Retain client isolation, trusted-alias coverage, delegation ceilings and fresh-consent barriers; replace prescribed storage/lookups/write ordering with the tested outcomes above. Narrowing never silently restores removed authority. |
 | GRANT-020/031/032, AUTH-042/043 | See [public access](#public-access-and-public-read) for approval before publication. Credential-free reads and invalid-credential rejection remain unchanged. |
-| MCP-011/012/013/030 | Coordinate ordinary data-access authorization acknowledgement and forced reauthorization. Replace issuance-time evidence with challenge-bound fresh consent (#49); do not require Context grants or a writable-Context list to acknowledge core authority. The exact MCP result shape remains a module-view decision. Since #162 the acknowledgement needs a bearer that can read or write; `manage` alone receives the challenge. |
+| MCP-011/012/013/030 | Coordinate ordinary data-access authorization acknowledgement and forced reauthorization. Replace issuance-time evidence with challenge-bound fresh consent (#49); do not require Context grants or a writable-Context list to acknowledge core authority. The exact MCP result shape remains a module-view decision. Since #162 the acknowledgement needs a bearer that can read or write; `manage**` alone receives the challenge. |
 
 The current [OAuth discovery profile](../../spec/core/auth.md#10-discovery) supplies core pod-local
 metadata. The [MCP profile](../../spec/modules/mcp.md#discovery-and-resource-binding), adopted by
@@ -636,7 +636,7 @@ binding until coordinated normative adoption.
 
 Core provides Context discovery, selection and access summaries without requiring physical named
 graphs or stored grant strings. A pod can return an empty catalogue. Ordinary clients need no
-Context-related request. `write` includes `read`, and `manage` includes neither
+Context-related request. Reading, writing and administration are independent
 ([`SPS-GRANT-009`](../../spec/core/grants.md#SPS-GRANT-009)). Creating and deleting a view needs the
 optional management surface, and managing a view does not authorize source writes.
 
@@ -648,23 +648,23 @@ or old validator confers authority; a writable hint does not make a hidden colli
 
 ## Who may share, and why there is no chain
 
-Adopted in part by #158: who may add and withdraw a grant is `manage` within its reach
+Adopted in part by #158: who may add and withdraw a grant is `manage**` within its reach
 ([`SPS-GRANT-034`](../../spec/core/grants.md#SPS-GRANT-034)). Core still specifies no sharing
 interface; `SPS-GRANT-034` bounds one that a pod offers. The rest of this section records why the
 design has no chain.
 
-Passing access to another person requires `manage` on the context. Reading it is not enough, and the
+Passing access to another person requires `manage**` on the context. Reading it is not enough, and the
 difference is the whole design: a reader who may pass on what they can already see turns every grant
 into the root of a tree somebody has to keep.
 
 A manager adds and withdraws grants anchored at or below its own anchor. A holder of
-`projects#manage` can withdraw a grant anchored at `projects/alpha`, another manager's included. A
-holder of `projects/alpha#manage` cannot touch a grant anchored at `projects`. The owner holds every
+`projects#manage**` can withdraw a grant anchored at `projects/alpha`, another manager's included. A
+holder of `projects/alpha#manage**` cannot touch a grant anchored at `projects`. The owner holds every
 permission without a stored grant ([`SPS-GRANT-011`](../../spec/core/grants.md#SPS-GRANT-011)), so
 no manager can delete a row and lock the owner out.
 
 **And that is what removes the chain.** A share is always issued directly by somebody holding
-`manage` at the moment they issue it, so there is no derived access to trace and no provenance to
+`manage**` at the moment they issue it, so there is no derived access to trace and no provenance to
 keep: deciding whether a grant may be removed needs only where it is anchored, never who wrote it.
 What a manager does on revocation is recompute the remaining authority. The pod already does that
 for what a person delegated to applications
