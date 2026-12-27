@@ -105,9 +105,11 @@ rule anywhere says "Ben may not" — his access simply stops at the areas that m
 Ben reads and writes here, so the policy names both modes. Neither sempods
 ([`SPS-GRANT-009`](../spec/core/grants.md#SPS-GRANT-009)) nor ACP lets one stand for the other.
 
-## Suggestions, which Ben can only add to
+## Suggestions, which Ben can write and not read
 
 Anna collects gift ideas for a party. Ben can submit one, and he cannot read what others submitted.
+Writing includes replacing and deleting. So Ben can also overwrite or delete a suggestion if he
+knows its IRI.
 
 ```turtle acr
 [

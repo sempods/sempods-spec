@@ -1028,7 +1028,7 @@
       "id": "SPS-CRUD-062",
       "part": "core",
       "chapter": "spec/core/lod-crud.md",
-      "summary": "An implementation MUST answer a write from a caller that may not read the target context with the same status, `Location`, outcome and entity tag as it would give a caller that may write the target context and read that context alone.",
+      "summary": "Where a caller may write the target context and may not read it, an implementation MUST answer the write with the same status, `Location`, outcome and entity tag as it would give a caller that may write the target context and read that context alone.",
       "withdrawn": false
     },
     {

@@ -125,9 +125,11 @@ An application that submits reports holds only `inbox#write`. It learns whether 
 It gets no statements back ([`SPS-GRANT-039`](grants.md#SPS-GRANT-039)).
 
 <a id="SPS-CRUD-062"></a>
-**`SPS-CRUD-062`** — An implementation MUST answer a write from a caller that may not read the
-target context with the same status, `Location`, outcome and entity tag as it would give a caller
-that may write the target context and read that context alone.
+**`SPS-CRUD-062`** — Where a caller may write the target context and may not read it, an
+implementation MUST answer the write with the same status, `Location`, outcome and entity tag as it
+would give a caller that may write the target context and read that context alone.
+
+A caller without write authority gets the `403` of [`SPS-CORE-018`](index.md#SPS-CORE-018).
 
 So the answer depends on the target context and on no other context the caller cannot read. Missing
 read authority is never a reason for `409`. The answer can tell the caller whether something is
