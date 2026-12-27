@@ -1,0 +1,113 @@
+# Informative cases for the grants chapter (spec/core/grants.md). A path such as `family` stands for
+# {pod}/_system/contexts/family, and `/` stands for the namespace {pod}/_system/contexts itself.
+# .github/scripts/check-grants.py checks them. It tests no running pod.
+
+registered: [family, family/trip, family-archive, inbox, notes]
+
+# What a caller with these grants finds in the catalogue (SPS-CTX-034, SPS-GRANT-007).
+# `future` asks about contexts that are not registered yet (SPS-GRANT-033).
+access:
+  - name: Read only
+    grants: ['notes#read']
+    readable: [notes]
+  - name: Write only
+    grants: ['inbox#write']
+    writable: [inbox]
+  - name: Administer only
+    grants: ['family#manage**']
+    manageable: [family, family/trip]
+  - name: Read and edit
+    grants: ['notes#read', 'notes#write']
+    readable: [notes]
+    writable: [notes]
+  - name: Read and administer
+    grants: ['notes#read', 'notes#manage**']
+    readable: [notes]
+    manageable: [notes]
+  - name: Write and administer
+    grants: ['inbox#write', 'inbox#manage**']
+    writable: [inbox]
+    manageable: [inbox]
+  - name: Read, edit and administer
+    grants: ['notes#read', 'notes#write', 'notes#manage**']
+    readable: [notes]
+    writable: [notes]
+    manageable: [notes]
+  - name: No grant
+    grants: []
+  - name: The plain form stays at its anchor
+    grants: ['family#read']
+    readable: [family]
+    future:
+      family/party: []
+  - name: A future child is covered, a sibling with the same prefix is not
+    grants: ['family#read**', 'family#write**']
+    readable: [family, family/trip]
+    writable: [family, family/trip]
+    future:
+      family/party: [read, write]
+      family-photos: []
+  - name: Read the whole pod
+    grants: ['/#read**']
+    readable: [family, family/trip, family-archive, inbox, notes]
+    future:
+      recipes: [read]
+  - name: Administer the whole pod
+    grants: ['/#manage**']
+    manageable: [family, family/trip, family-archive, inbox, notes]
+    future:
+      recipes: [manage]
+
+# Grants a pod rejects (SPS-GRANT-005, SPS-GRANT-006).
+rejected: ['family#manage', 'family#*', 'family#append', '/#read', '/#write', '/#write**', '/#manage']
+
+# What an application receives when the person approves the whole request (SPS-GRANT-013,
+# SPS-GRANT-028).
+delegation:
+  - name: Each permission is limited on its own
+    person: ['notes#write', 'notes#read**']
+    request: ['notes#read**', 'notes#write**']
+    receives: ['notes#read**', 'notes#write']
+  - name: Writing gives no reading
+    person: ['notes#write**']
+    request: ['notes#read']
+    receives: []
+  - name: Administration gives no data access
+    person: ['family#manage**']
+    request: ['family#read**', 'family#write**']
+    receives: []
+  - name: A pod-wide request keeps the part the person holds
+    person: ['family#manage**']
+    request: ['/#manage**']
+    receives: ['family#manage**']
+  - name: A child approved on its own keeps its own grant, which outlasts the deletion of family
+    person: ['/#read**']
+    request: ['family#read**', 'family/trip#read']
+    receives: ['family#read**', 'family/trip#read']
+  - name: A sibling with the same prefix is outside
+    person: ['family#manage**']
+    request: ['family-archive#manage**']
+    receives: []
+
+# Answers to an application that holds only inbox#write. `R` is a resource, `V` a value of one of its
+# slots. `stored` says which contexts hold them before the request. No answer contains
+# statements from a context (SPS-GRANT-024).
+write_only:
+  - {request: 'PUT R', operation: putResource, stored: [], status: [201], location: true}
+  - {request: 'PUT R', operation: putResource, stored: [inbox], status: [200, 204]}
+  - {request: 'PUT R', operation: putResource, stored: [notes], status: [201], location: true}
+  - {request: 'PUT R with If-None-Match: *', operation: putResource, stored: [inbox], status: [412]}
+  - {request: 'PUT R with If-None-Match: *', operation: putResource, stored: [notes], status: [201], location: true}
+  - {request: 'PUT R with If-Match: *', operation: putResource, stored: [inbox], status: [200, 204]}
+  - {request: 'PUT R with If-Match: *', operation: putResource, stored: [notes], status: [412]}
+  - {request: 'DELETE R', operation: deleteResource, stored: [inbox], status: [204]}
+  - {request: 'DELETE R', operation: deleteResource, stored: [notes], status: [404]}
+  - {request: 'POST V to its slot', operation: addSlotValue, stored: [], status: [201], location: true, outcome: created, etag: true}
+  - {request: 'POST V to its slot', operation: addSlotValue, stored: [inbox], status: [200], outcome: already_present, etag: true}
+  - {request: 'DELETE the slot of V', operation: clearSlot, stored: [inbox], status: [200], outcome: cleared, etag: true}
+  - {request: 'DELETE the slot of V', operation: clearSlot, stored: [notes], status: [200], outcome: already_empty, etag: true}
+  - {request: 'DELETE the edge V', operation: removeEdge, stored: [inbox], status: [200], outcome: removed, etag: true}
+  - {request: 'DELETE the edge V', operation: removeEdge, stored: [notes], status: [200], outcome: already_absent, etag: true}
+  - {request: 'GET R', operation: getResource, stored: [inbox], status: [404]}
+  - {request: 'GET the slot of V', operation: getSlot, stored: [inbox], status: [404]}
+  - {request: 'GET the description of inbox', operation: getContext, stored: [inbox], status: [200]}

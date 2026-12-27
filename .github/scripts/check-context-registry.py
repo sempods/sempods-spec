@@ -2,6 +2,7 @@
 """Check OpenAPI auth examples, Context schemas and RDF semantics, not server conformance."""
 import base64
 import copy
+import itertools
 import json
 from pathlib import Path
 import re
@@ -64,7 +65,9 @@ class RegistryRepresentations(unittest.TestCase):
 
     def test_effective_modes_and_local_query_without_optional_label(self):
         c = URIRef(self.description['@id']); l = URIRef(self.catalogue['@id'])
-        for modes in (('readableContext',), ('readableContext', 'writableContext'), ('readableContext', 'writableContext', 'manageableContext')):
+        names = ('readableContext', 'writableContext', 'manageableContext')
+        # The modes are independent (SPS-GRANT-009), so all seven nonempty combinations are valid.
+        for modes in (m for size in (1, 2, 3) for m in itertools.combinations(names, size)):
             payload = copy.deepcopy(self.empty)
             payload[str(SD.namedGraph)] = [{'@id': str(c)}]
             for mode in modes: payload[str(SPS[mode])] = [{'@id': str(c)}]

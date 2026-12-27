@@ -39,19 +39,19 @@ decision rather than a settled part of the model.
 The proposed safety condition, which the fixture does not verify:
 
 > A context may serve as a principal-set authority exactly when **every agent and client pair whose
-> writes are still in it held `manage` reaching everything it now grants, by an authority that did
+> writes are still in it held `manage**` reaching everything it now grants, by an authority that did
 > not depend on those writes**.
 
 The pair, not the person, and that is the part that is easy to get wrong. The contacts are written by
 a sync, and a sync is an application acting as Anna — a grant is resolved from the verified client
 together with the verified subject
-([`SPS-GRANT-002`](../spec/core/grants.md#SPS-GRANT-002)). Anna holds `manage` on the family context;
+([`SPS-GRANT-002`](../spec/core/grants.md#SPS-GRANT-002)). Anna holds `manage**` on the family context;
 the sync need only hold `write` on contacts. Stated over Anna alone the condition looks satisfied
 while a compromised sync tags an attacker *Family* and grants access **outside its own delegation
 ceiling** — the ceiling stops it writing the policy and this route lets it write the answer instead.
 
 So the address book is an authority only where the sync is control-plane code rather than a delegated
-application, or where its delegation covers `manage` on every context the contacts govern. Anything
+application, or where its delegation covers `manage**` on every context the contacts govern. Anything
 else and the pod has moved the boundary without moving the policy.
 
 It would also stop holding the moment Anna shared the address book for writing — a friend adding

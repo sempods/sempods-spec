@@ -109,9 +109,10 @@ holds it, and then read it.
 **`SPS-MEDIA-009`** — A media MUST be readable exactly when its assignment set intersects the
 caller's readable contexts. An implementation MUST NOT add media-specific authorization.
 
-Suppose a photo is assigned only to the private context `family/trip`. A caller with
-`family#read**` can read the photo. A caller whose only grant is `family#manage` cannot. Deleting
-the context removes its media assignment ([`SPS-MEDIA-021`](#SPS-MEDIA-021)).
+Suppose a photo is assigned only to the private context `family/trip`. A caller with `family#read**`
+can read the photo. A caller whose only grant is `family#manage**` cannot, and neither can one whose
+only grant is `family#write**`, also for a photo it uploaded itself. Deleting the context removes
+its media assignment ([`SPS-MEDIA-021`](#SPS-MEDIA-021)).
 
 <a id="SPS-MEDIA-010"></a>
 **`SPS-MEDIA-010`** — A media the caller may not read MUST answer `404`, and an identifier that does

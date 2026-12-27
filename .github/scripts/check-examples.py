@@ -628,11 +628,11 @@ RDF_TYPE = URIRef("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
 KNOWN_ACP = set(P.values()) | {URIRef(ACP + "attribute")}
 
 # The modes WAC defines. One in the acl: namespace outside this set is a misspelling. Context
-# `manage` maps to `acl:Control` alone (sempods-spec#163).
+# `manage**` maps to `acl:Control` alone (sempods-spec#163).
 KNOWN_ACL = {URIRef(ACL + n) for n in ("Read", "Write", "Append", "Control")}
 
 # The three the profile maps sempods' permissions onto. `acl:Append` is spelled correctly and is
-# still not one of them — SPS-GRANT-006 has read, read**, write, write** and manage, and nothing
+# still not one of them — SPS-GRANT-006 has read, read**, write, write** and manage**, and nothing
 # between read and write — so a fixture using it is certifying an authority sempods cannot grant.
 ACL_READ, ACL_WRITE, ACL_CONTROL = (URIRef(ACL + n) for n in ("Read", "Write", "Control"))
 PROFILE_MODES = {ACL_READ, ACL_WRITE, ACL_CONTROL}
@@ -823,23 +823,8 @@ def inspect_acr(graph: Graph, where: str) -> tuple[list[str], list[str]]:
                 errors.append(
                     f"{where}: {short(predicate)} is on a node that is no {role}, so nothing reaches it"
                 )
-    # Per policy, because a set collected across the graph lets one policy's acl:Read stand in for
-    # another's missing one. ACP carries no implication of its own, so a policy saying acl:Write and
-    # not acl:Read grants exactly that to any engine reading it — the profile expands when the policy
-    # is written, and here is where the writing is checked.
     for policy in roles["policy"]:
         modes = set(graph.objects(policy, P["allow"]))
-        # Write covers Read for every policy. Whether Control closes over Read and Write depends on
-        # the block: resource management is the bundle, context `manage` is Control alone. The
-        # scenario check, which knows the block's kind, enforces the bundle.
-        for mode, implied in ((ACL_WRITE, {ACL_READ}),):
-            missing = implied - modes if mode in modes else set()
-            if missing:
-                errors.append(
-                    f"{where}: a policy allows {short(mode)} without "
-                    + ", ".join(sorted(short(m) for m in missing))
-                    + " — the profile expands when the policy is written"
-                )
         # The public matcher is permitted for read and nothing else. Under acp:allOf it happens to
         # be harmless and also pointless, since it is satisfied by every request; refusing it there
         # too costs nothing and keeps the rule the one sentence the profile states.
@@ -1070,16 +1055,6 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                     continue
                 modes = set(stated.objects(node, GRANTS))
                 failures += inspect_modes(modes, where, "registration", notes)
-                # Service grants close like policy grants: SPS-GRANT-009
-                # has write covering read, and a write-only context is a state the model forbids
-                # rather than a narrower one. `acl:Control` is the service's `manage`, which a pod
-                # may give it on an area of its own; it covers neither read nor write.
-                for mode, implied in ((ACL_WRITE, {ACL_READ}),):
-                    if mode in modes and implied - modes:
-                        failures.append(
-                            f"{where}: a registration grants {short(mode)} without "
-                            + ", ".join(sorted(short(m) for m in implied - modes))
-                        )
                 if context in registered.get(client, {}):
                     failures.append(
                         f"{where}: a second registration for {short(client)} in {short(context)} — "
@@ -1209,7 +1184,7 @@ def check_scenario(path: Path, ids: set[str]) -> tuple[list[str], list[str]]:
                         )
             failures += inspect_modes(modes, where, "policy", notes)
             # `acl:Control` means two things here, so the block has to say which. On a context it
-            # is `manage`: administration alone, covering neither read nor write (SPS-GRANT-009).
+            # is `manage**`: administration alone, covering neither read nor write (SPS-GRANT-009).
             # On a resource it is the management bundle, which the profile writes with Read and
             # Write. A ceiling may carry the bundle too: bounding an application's *resource*
             # management means spelling out what resource management is.
@@ -1601,8 +1576,6 @@ BROKEN = [
      "not one of the individuals ACP defines for it"),
     ("a mode WAC defines that the sempods profile does not",
      ("acp:allow acl:Read ;", "acp:allow acl:Append ;"), "no permission for"),
-    ("a policy stating acl:Write without the acl:Read the profile expands it to",
-     ("acp:allow acl:Read ;", "acp:allow acl:Write ;"), "expands when the policy is written"),
     ("anonymous write, which the profile does not permit",
      ("acp:allow acl:Read ;\n     acp:anyOf [ a acp:Matcher ; acp:agent <https://b.example/#me> ] .",
       "acp:allow acl:Read, acl:Write ;\n"
@@ -1916,13 +1889,6 @@ BROKEN = [
       "  <https://example.invalid/runner#serviceToken> true ;\n"
       "  acp:client <did:web:svc.example> ] .\n```"),
      "a registered block has to supply the service's current grants"),
-    ("a registration granting write without read",
-     ("```turtle context", "```turtle registered\n"
-      "[ <https://example.invalid/runner#client> <did:web:svc.example> ;\n"
-      "  <https://example.invalid/runner#in> <https://a.example/c> ;\n"
-      "  <https://example.invalid/runner#grants> acl:Write ] .\n```\n"
-      "```turtle context"),
-     "a registration grants acl:Write without"),
     ("a service request composing a ceiling that cannot exist",
      ("```turtle context\n[ acp:target <https://a.example/c> ; acp:agent <https://b.example/#me> ] .\n```",
       "```turtle acr-context\n[ a acp:AccessControlResource ;\n"

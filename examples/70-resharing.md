@@ -9,14 +9,14 @@ Alice shares a plan with Bob. Bob shares it on with Carla. Then Alice withdraws 
 
 What happens to Carla depends on the sharing design. This file compares supplied states to
 illustrate that choice. **There is no interpersonal sharing operation in the specification at all.**
-What the chapters do say is who may write a grant for a person: a caller whose `manage` reaches its
+What the chapters do say is who may write a grant for a person: a caller whose `manage**` reaches its
 anchor ([`SPS-GRANT-034`](../spec/core/grants.md#SPS-GRANT-034)). Delegation to an *application* is
 different: a person passes a part of what they hold to it at consent
 ([`SPS-GRANT-013`](../spec/core/grants.md#SPS-GRANT-013)).
 
 So the question was never whether to relax an existing rule. It was which rule to write, and there
 were two candidates: **reading is enough**, where every reader may pass on what they can already see
-and revocation sweeps the shares made under an access that is now gone — or **`manage` is required**,
+and revocation sweeps the shares made under an access that is now gone — or **`manage**` is required**,
 which the grants chapter adopted with #158
 ([sharing proposal](../docs/proposals/access-control.md#who-may-share-and-why-there-is-no-chain)).
 
@@ -223,9 +223,9 @@ falls the application's way.
 
 ## The adopted alternative
 
-The grants chapter requires `manage` to write a grant
+The grants chapter requires `manage**` to write a grant
 ([`SPS-GRANT-034`](../spec/core/grants.md#SPS-GRANT-034)). A share is issued directly by somebody
-whose `manage` reaches its anchor, and any manager whose reach covers that anchor may remove it,
+whose `manage**` reaches its anchor, and any manager whose reach covers that anchor may remove it,
 whoever granted it — so none of the above is reachable:
 there is no chain to walk, no provenance to keep beside the access control resource, and no blast
 radius travelling further than the person who acted.

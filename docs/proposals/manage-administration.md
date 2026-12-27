@@ -17,6 +17,10 @@ Adoption: [#158](https://github.com/sempods/sempods-spec/issues/158) through
 deleted identifiers, are listed in
 [#68](https://github.com/sempods/sempods-spec/issues/68#issuecomment-7315857824).
 
+[#184](https://github.com/sempods/sempods-spec/issues/184) later renamed `manage` to `manage**`, made
+`write` independent of `read` and allowed `read**` at the context namespace. The reasons are in
+[Grant requests](grant-requests.md#five-permissions). This record uses the names of its time.
+
 This record keeps the decision and the reasons the specification does not state. The behaviour
 itself is in the chapters it points to.
 

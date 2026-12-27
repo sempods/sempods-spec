@@ -39,19 +39,19 @@ all applicable decision intersections.
 | Permission | ACP policy modes |
 |---|---|
 | Context `read`, `read**` | `acl:Read` |
-| Context `write`, `write**` | `acl:Read`, `acl:Write` |
+| Context `write`, `write**` | `acl:Write` |
 | Resource policy management | `acl:Read`, `acl:Write`, `acl:Control` |
-| Context `manage` | `acl:Control` |
+| Context `manage**` | `acl:Control` |
 
-In sempods, `write` includes `read`, `write**` includes `read**`, a `**` form includes its plain
-form, and `manage` includes neither ([`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009)).
-[The several-contexts example](../../../examples/20-several-contexts.md) shows how a conditional
-write can reveal what is stored. The proposed resource-management
+In sempods, a `**` form includes its plain form, and no permission includes another action
+([`SPS-GRANT-009`](../../../spec/core/grants.md#SPS-GRANT-009)).
+[The several-contexts example](../../../examples/20-several-contexts.md) shows a writer without
+read access. The proposed resource-management
 bundle is a design choice, not a resource permission defined by that chapter. It gives up separate
 policy-read authority; management can change a policy to grant content access.
 
-Context `manage` maps to `acl:Control`. In ACP and WAC, that mode lets its holder change who has
-access, without reading or writing the data. `manage` also covers descendant paths, and creating and
+Context `manage**` maps to `acl:Control`. In ACP and WAC, that mode lets its holder change who has
+access, without reading or writing the data. `manage**` also covers descendant paths, and creating and
 deleting contexts ([`SPS-GRANT-007`](../../../spec/core/grants.md#SPS-GRANT-007),
 [`SPS-GRANT-033`](../../../spec/core/grants.md#SPS-GRANT-033),
 [`SPS-CTX-019`](../../../spec/modules/context-management.md#SPS-CTX-019)); ACP has no mode for the
@@ -67,7 +67,7 @@ These are obligations a realization of this design would need to satisfy, not ve
 | Ordinary data cannot rewrite policy | Separate authority inputs from the data paths; see the audience exception below |
 | Independent restrictions only narrow | Intersect decisions on every applicable operation |
 | Positive native policy shape | Validate writes rather than trusting a policy editor |
-| Expanded sempods modes | Enforce closure at ingestion: `Write` includes `Read`, a `**` form includes its plain form, and `Control` for context `manage` includes nothing; `Write` alone would misrepresent a read-capable authority |
+| Expanded sempods modes | Enforce closure at ingestion: a `**` form includes its plain form. `Read`, `Write` and the `Control` of context `manage**` include nothing else |
 | No unsupported member inheritance | Control both accepted policy constructs and server-supplied ancestor facts |
 | Shared policies cannot widen a target manager's authority | Give their editing a separate authorization boundary or resolve the open alternative below |
 
@@ -135,7 +135,7 @@ would supply membership only, never ACP policies. This is an explicit exception 
 authorization facts from ordinary writable data, and whether to permit it remains open.
 
 The proposed safety condition covers **every agent/client pair whose writes are still believed**:
-they held `manage` reaching everything those writes now authorize, through authority independent
+they held `manage**` reaching everything those writes now authorize, through authority independent
 of the writes themselves. Checking only the person lets a delegated sync exceed its ceiling.
 Checking only today's writers misses entries left behind after revocation and targets that later
 start trusting those entries. Self-membership cannot justify the write that created it.
@@ -151,7 +151,7 @@ The [disposition issue](https://github.com/sempods/sempods-spec/issues/64) owns 
 handoff; contract decisions and adoption remain with
 [#68](https://github.com/sempods/sempods-spec/issues/68). Open design choices include:
 
-- **Descendant coverage** of `read**`, `write**` and `manage`. ACP member access control could
+- **Descendant coverage** of `read**`, `write**` and `manage**`. ACP member access control could
   express ancestor-path policies, requiring a bounded ancestor walk and a revised exclusion limited
   to resources. Alternatively, materialize policies into every registered descendant and atomically
   propagate them when new contexts are created. A descendant ACR alone is incomplete until coverage

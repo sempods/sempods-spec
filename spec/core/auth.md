@@ -56,7 +56,7 @@ port.
 **`SPS-AUTH-005`** — A path-scoped identifier MUST be matched **per path segment**. `did:web:example.org:mcp`
 covers `/mcp` and `/mcp/cb`; it MUST NOT cover `/mcp-other/cb`.
 
-A raw `startsWith` is wrong here for the same reason it is wrong for `#manage`
+A raw `startsWith` is wrong here for the same reason it is wrong for `#manage**`
 ([`SPS-GRANT-007`](grants.md#SPS-GRANT-007)), and the consequence is worse: two services sharing a
 host would receive each other's authorization codes.
 
@@ -105,10 +105,11 @@ reaches it from background-facing UI, where an unavoidable dialog is disruptive.
 ### Service clients
 
 A service is a backend that acts as itself, with no person behind it. For example, an event service
-works in an area `events` of a pod. It holds `events#write**` and `events#manage`. So it can create
-private and public contexts in `events` and write to them while nobody is signed in.
+works in an area `events` of a pod. It holds `events#read**`, `events#write**` and
+`events#manage**`. So it can create private and public contexts in `events`, and read and write them,
+while nobody is signed in.
 
-How a service is registered, who gives it grants and whether it may hold `manage` are the pod's own
+How a service is registered, who gives it grants and whether it may hold `manage**` are the pod's own
 choices. A service can also register without grants and receive access later. Its current grants
 decide each request ([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)). The pod tells the service the IRI
 of its area; the service does not build it from its own identifier
@@ -238,12 +239,12 @@ At consent, the person decides what an application receives
 ([`SPS-GRANT-013`](grants.md#SPS-GRANT-013)).
 
 <a id="SPS-AUTH-072"></a>
-**`SPS-AUTH-072`** — Where a person delegates `manage`, the consent MUST say that the application
+**`SPS-AUTH-072`** — Where a person delegates `manage**`, the consent MUST say that the application
 can give others access to data within its reach. It MUST also say whether the application's changes
 need the person's approval.
 
 For example: "This app can give others access to `family` and everything below it. It does not ask
-you each time." On a pod that asks for no approval, delegating `manage` accepts such standing
+you each time." On a pod that asks for no approval, delegating `manage**` accepts such standing
 changes. A grant the application adds stays until someone withdraws it, also after the delegation
 ends.
 
@@ -262,7 +263,7 @@ grant set, so a replayable form could restore a selection the person has since n
 A pod can ask the person to approve a change before it makes it. Which changes need an approval is
 the pod's choice.
 
-For example, Alice's console holds `family#manage` and sends
+For example, Alice's console holds `family#manage**` and sends
 `PUT {pod}/_system/contexts/family/trip`. The pod wants Alice to approve this creation, so it
 answers:
 
@@ -313,9 +314,9 @@ the change. RFC 9396 authorization details are one way to bind an approval to it
 | The console sends the approved request a second time | the approval is used and does not count again |
 | The console creates `family/party` with the approval for `family/trip` | `401`: another target |
 | The console creates `family/trip` as public with the approval for a private one | `401`: other content |
-| Alice withdraws the console's `family#manage` after she approved | `403`: the approval gives no authority |
+| Alice withdraws the console's `family#manage**` after she approved | `403`: the approval gives no authority |
 | Alice approved deleting `family/trip`; it is deleted and re-created before the console's request | `401`: the new context is another target |
-| A caller whose `manage` does not reach `family/trip` | `403`, never this `401` |
+| A caller whose `manage**` does not reach `family/trip` | `403`, never this `401` |
 | A service client, where the pod wants a person to approve | `403` |
 
 ## 6. Token endpoint
