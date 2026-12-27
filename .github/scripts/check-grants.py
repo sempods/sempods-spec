@@ -39,21 +39,25 @@ def covers(outer, inner):
     return below(outer[0], inner[0]) if outer[2] else outer == inner
 
 
-def intersect(left, right):
-    """SPS-GRANT-028: per action and over reach. Two reaches are nested or disjoint, except that a
-    recursive one contains the plain one at its own anchor, so the smaller grant is the overlap."""
-    found = set()
-    for a in map(parse, left):
-        for b in map(parse, right):
-            if covers(a, b):
-                found.add(b)
-            elif covers(b, a):
-                found.add(a)
-            elif a[1] == b[1] and a[2] != b[2]:
-                deep, plain = (a, b) if a[2] else (b, a)
-                if reaches(deep, plain[0]):
-                    found.add(plain)
-    return {g for g in found if not any(o != g and covers(o, g) for o in found)}
+def meet(a, b):
+    """What two grants have in common, or None. Two reaches are nested or disjoint."""
+    if covers(a, b):
+        return b
+    if covers(b, a):
+        return a
+    return None
+
+
+def widest(grants):
+    return {g for g in grants if not any(o != g and covers(o, g) for o in grants)}
+
+
+def intersect(person, request):
+    """SPS-GRANT-028, for each requested grant on its own. A child requested beside its parent keeps
+    its own grant, because deleting the parent removes only grants anchored there (SPS-GRANT-017)."""
+    held = set(map(parse, person))
+    shares = set().union(*(widest({meet(h, wanted) for h in held} - {None}) for wanted in map(parse, request)))
+    return {g for g in shares if not any(o != g and o[0] == g[0] and covers(o, g) for o in shares)}
 
 
 def resolve(node):

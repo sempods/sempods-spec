@@ -267,8 +267,22 @@ carrying statements about other subjects MUST be `400`.
 of it, and replaces it otherwise.
 
 <a id="SPS-CRUD-034"></a>
-**`SPS-CRUD-034`** — `If-Match` MUST be honoured, and a mismatch MUST be `412`. `If-None-Match: *`
-MUST be honoured for create-or-fail: a `PUT` that would replace the resource MUST be `412`.
+**`SPS-CRUD-034`** — The pod MUST evaluate the preconditions of a write against the target context
+alone. If one does not hold, it MUST answer `412`.
+
+The preconditions are `If-Match` and `If-None-Match: *`. On a resource, `*` asks whether the target
+context holds outgoing statements of it.
+
+Suppose `notes` and `inbox` hold different versions of a report. An application that may read only
+`notes` gets the tag of that version from a `GET` without `?context=`. A client that changes what it
+has read therefore reads with the `?context=` it writes to.
+
+| `PUT` of the report to `inbox` | Answer |
+|---|---|
+| `If-Match` with the current tag of a `GET` with `?context=` naming `inbox` | `200` or `204` |
+| `If-Match` with the tag of the version in `notes` | `412`, no change |
+| `If-None-Match: *` | `412`, no change |
+| `If-None-Match: *`, where only `notes` holds the report | `201` |
 
 ### PATCH
 
@@ -424,9 +438,8 @@ predicates.
 slot `(subject, predicate)` in the write context ([`SPS-CRUD-007`](#SPS-CRUD-007)). A tag is
 compared with that slot's entity tag ([`SPS-CRUD-050`](#SPS-CRUD-050),
 [`SPS-CRUD-052`](#SPS-CRUD-052)); `*` asks whether that slot holds a statement, as in
-[`SPS-CRUD-053`](#SPS-CRUD-053). Statements in other contexts MUST NOT affect the result. When the
-edge is absent, the answer MUST be `200` with `already_absent` if the preconditions hold, and `412`
-if they do not.
+[`SPS-CRUD-053`](#SPS-CRUD-053). When the edge is absent, the answer MUST be `200` with
+`already_absent` if the preconditions hold, and `412` if they do not.
 
 <a id="SPS-CRUD-060"></a>
 **`SPS-CRUD-060`** — Single-edge `DELETE` MUST evaluate its preconditions and remove the edge as

@@ -832,7 +832,7 @@
       "id": "SPS-CRUD-034",
       "part": "core",
       "chapter": "spec/core/lod-crud.md",
-      "summary": "`If-Match` MUST be honoured, and a mismatch MUST be `412`.",
+      "summary": "The pod MUST evaluate the preconditions of a write against the target context alone.",
       "withdrawn": false
     },
     {

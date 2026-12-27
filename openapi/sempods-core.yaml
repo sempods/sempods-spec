@@ -307,7 +307,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-035, SPS-CRUD-036, SPS-CRUD-037, SPS-CRUD-038, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-035, SPS-CRUD-036, SPS-CRUD-037, SPS-CRUD-038, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         content:
@@ -328,7 +328,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-039, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-039, SPS-CRUD-034, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }
         '204': { description: Removed. }
@@ -390,7 +390,7 @@ paths:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/IfNoneMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-011, SPS-CRUD-031, SPS-CRUD-032, SPS-CRUD-043, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-011, SPS-CRUD-031, SPS-CRUD-032, SPS-CRUD-043, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         description: |
@@ -419,7 +419,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-035, SPS-CRUD-036, SPS-CRUD-037, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-035, SPS-CRUD-036, SPS-CRUD-037, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         content:
@@ -432,6 +432,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/WriteTargetNotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
     delete:
       tags: [resources]
       operationId: deleteResourceByIri
@@ -439,12 +440,13 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-039, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-002, SPS-CRUD-039, SPS-CRUD-034, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }
         '204': { description: Removed. }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/WriteTargetNotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
 
   /_system/resources/{subjectIri}/{predicateIri}:
     description: A slot — every value of one `(subject, predicate)` pair within one context.
@@ -480,7 +482,7 @@ paths:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/IfNoneMatchSlot'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-041, SPS-CRUD-048, SPS-CRUD-052, SPS-CRUD-053, SPS-CRUD-054, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-041, SPS-CRUD-048, SPS-CRUD-052, SPS-CRUD-053, SPS-CRUD-054, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         content:
@@ -508,7 +510,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-044, SPS-CRUD-045, SPS-CRUD-047, SPS-CRUD-049, SPS-CRUD-052, SPS-CRUD-054, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-044, SPS-CRUD-045, SPS-CRUD-047, SPS-CRUD-049, SPS-CRUD-052, SPS-CRUD-054, SPS-CRUD-034, SPS-AUTH-064]
       requestBody:
         required: true
         description: One value, or several — SPS-CRUD-041 defines the verb as adding the given value or values.
@@ -541,6 +543,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/UnknownContext' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
     delete:
       tags: [slots]
       operationId: clearSlot
@@ -548,7 +551,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-041, SPS-CRUD-044, SPS-CRUD-052, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-041, SPS-CRUD-044, SPS-CRUD-052, SPS-CRUD-034, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }
         '200':
@@ -560,6 +563,7 @@ paths:
               schema: { $ref: '#/components/schemas/Outcome' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/UnknownContext' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
 
   /_system/resources/{subjectIri}/{predicateIri}/{targetIri}:
     description: One edge. Available only where the target is an IRI — a literal has no path encoding.
@@ -582,7 +586,7 @@ paths:
         - $ref: '#/components/parameters/WriteContext'
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/IfNoneMatch'
-      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-042, SPS-CRUD-044, SPS-CRUD-052, SPS-CRUD-053, SPS-CRUD-054, SPS-CRUD-059, SPS-CRUD-060, SPS-CRUD-061, SPS-AUTH-064]
+      x-sps-requirements: [SPS-CORE-018, SPS-CRUD-042, SPS-CRUD-044, SPS-CRUD-052, SPS-CRUD-053, SPS-CRUD-054, SPS-CRUD-059, SPS-CRUD-060, SPS-CRUD-061, SPS-CRUD-034, SPS-AUTH-064]
       responses:
         '401': { $ref: '#/components/responses/BearerUnauthorized' }
         '200':
@@ -1047,6 +1051,9 @@ components:
       in: header
       required: false
       schema: { type: string }
+      description: |
+        Tested against the target context alone (SPS-CRUD-034). For a tag to send here, read with
+        `?context=` naming the context you write to.
 
     RegistryAccept:
       name: Accept

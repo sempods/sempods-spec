@@ -80,6 +80,10 @@ delegation:
     person: ['family#manage**']
     request: ['/#manage**']
     receives: ['family#manage**']
+  - name: A child approved on its own keeps its own grant, which outlasts the deletion of family
+    person: ['/#read**']
+    request: ['family#read**', 'family/trip#read']
+    receives: ['family#read**', 'family/trip#read']
   - name: A sibling with the same prefix is outside
     person: ['family#manage**']
     request: ['family-archive#manage**']
@@ -94,6 +98,8 @@ write_only:
   - {request: 'PUT R', operation: putResource, stored: [notes], status: [201], location: true}
   - {request: 'PUT R with If-None-Match: *', operation: putResource, stored: [inbox], status: [412]}
   - {request: 'PUT R with If-None-Match: *', operation: putResource, stored: [notes], status: [201], location: true}
+  - {request: 'PUT R with If-Match: *', operation: putResource, stored: [inbox], status: [200, 204]}
+  - {request: 'PUT R with If-Match: *', operation: putResource, stored: [notes], status: [412]}
   - {request: 'DELETE R', operation: deleteResource, stored: [inbox], status: [204]}
   - {request: 'DELETE R', operation: deleteResource, stored: [notes], status: [404]}
   - {request: 'POST V to its slot', operation: addSlotValue, stored: [], status: [201], location: true, outcome: created, etag: true}
