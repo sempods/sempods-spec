@@ -9,7 +9,9 @@ caller is identified.
 Profiles: OAuth 2.1 and RFC 6749, RFC 7636 (PKCE), RFC 7591 (Dynamic Client Registration),
 RFC 8252 §7.3 (native app redirect URIs), RFC 10017 (BCP 212, browser-based applications),
 RFC 9728 (Protected Resource Metadata), RFC 8414 (Authorization Server Metadata), RFC 9470 (Step Up
-Authentication Challenge), OIDC Core 1.0 §3.1.2.1 (`prompt`). Error codes are
+Authentication Challenge), OIDC Core 1.0 §3.1.2.1 (`prompt`).
+[RFC 9396](https://www.rfc-editor.org/rfc/rfc9396.html) §§2–8, 10, 12 and 13 (Rich Authorization
+Requests) apply to a pod that offers [named access](#asking-for-named-access). Error codes are
 [`index.md`](index.md) §5. [SPS-AUTH-073](#SPS-AUTH-073) defines the response when a
 request for feature scopes succeeds with none granted.
 
@@ -233,15 +235,81 @@ Preserving a component the client chose is safe only because
 prohibition this requirement is what makes a registered `code` reach the client alongside the
 issued one.
 
+### Asking for named access
+
+Alice edits her lists in a task app and wants to share them. The app already knows from the
+[catalogue](contexts.md#SPS-CTX-034) that they are in `apps/tasks`. It asks to administer that
+context and nothing else. For this, it adds the parameter `authorization_details` to its
+authorization request:
+
+```json
+[
+  {
+    "type": "https://schema.sempods.org/authorization/context-access",
+    "identifier": "https://example.org/alice/_system/contexts/apps/tasks",
+    "actions": ["manage**"]
+  }
+]
+```
+
+A console for the whole pod names the context namespace
+`https://example.org/alice/_system/contexts` instead. An app that does not know its target leaves
+the parameter out, and the person selects the contexts at consent
+([`SPS-AUTH-024`](#SPS-AUTH-024)).
+
+Offering this is the pod's choice. An app reads the pod's metadata first, because a pod that does
+not know the parameter ignores it ([RFC 6749 §3.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.1)) and
+shows an ordinary consent.
+
+<a id="SPS-AUTH-074"></a>
+**`SPS-AUTH-074`** — An authorization server that accepts authorization details of the type
+`https://schema.sempods.org/authorization/context-access` MUST list this type in
+`authorization_details_types_supported` of its [metadata](#SPS-AUTH-066). Any other authorization
+server MUST NOT list it.
+
+<a id="SPS-AUTH-075"></a>
+**`SPS-AUTH-075`** — An authorization server that lists this type MUST answer
+`invalid_authorization_details` to an authorization request whose `authorization_details` is an empty
+array. It MUST accept an object of this type only if it has exactly these three fields:
+
+- `type` is the type IRI.
+- `identifier` is a string that [`SPS-GRANT-005`](grants.md#SPS-GRANT-005) allows as an anchor on
+  this pod.
+- `actions` is a nonempty array of distinct permissions. Each one forms a grant with `identifier`
+  that [`SPS-GRANT-005`](grants.md#SPS-GRANT-005) and [`SPS-GRANT-006`](grants.md#SPS-GRANT-006)
+  allow.
+
+[RFC 9396 §5](https://www.rfc-editor.org/rfc/rfc9396.html#section-5) defines the same error for every
+other object. `scope` still asks for features such as `public-read` and for `offline_access`.
+
+| The app names | Outcome |
+|---|---|
+| `read` on `notes` in one object and `write` on `notes` in another | It asks for both. |
+| `write**` on the namespace | `invalid_authorization_details`: the namespace takes only `read**` and `manage**` |
+| `manage` on `family`, or `read` twice in one object | `invalid_authorization_details` |
+| An object whose `actions` is missing or empty | `invalid_authorization_details` |
+| Nothing: the array has no object | `invalid_authorization_details` |
+| `notes#read` as the `identifier` | `invalid_authorization_details`: the permission belongs in `actions`, and a context IRI has no fragment ([`SPS-CTX-013`](contexts.md#SPS-CTX-013)) |
+| An object without `identifier`, or with a field this type does not have | `invalid_authorization_details` |
+| A context of Bob's pod, in a request to Alice's pod | `invalid_authorization_details` |
+| A context that does not exist on this pod | No error. The consent leaves it out ([`SPS-AUTH-079`](#SPS-AUTH-079)). |
+
+A context name can be private, and this request passes through the browser.
+[RFC 9396 §13](https://www.rfc-editor.org/rfc/rfc9396.html#section-13) says how to keep it from
+leaking.
+
 ## 5. Consent
 
 At consent, the person decides what an application receives
-([`SPS-GRANT-013`](grants.md#SPS-GRANT-013)).
+([`SPS-GRANT-013`](grants.md#SPS-GRANT-013)). The grants belong to the application and the person
+([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)). So what Alice approves on her phone also holds for the
+same application on her laptop.
 
 <a id="SPS-AUTH-072"></a>
 **`SPS-AUTH-072`** — Where a person delegates `manage**`, the consent MUST say that the application
 can give others access to data within its reach. It MUST also say whether the application's changes
-need the person's approval.
+need the person's approval. Where the approval ends earlier connections
+([`SPS-AUTH-082`](#SPS-AUTH-082)), the consent MUST say that too.
 
 For example: "This app can give others access to `family` and everything below it. It does not ask
 you each time." On a pod that asks for no approval, delegating `manage**` accepts such standing
@@ -255,8 +323,111 @@ only once.
 
 Neither alone is enough, and the reason is not defence in depth for its own sake. A screen token
 lifted out of a page cannot be spent without the session; the session alone does not imply consent
-to anything. The single-use half is what stops a replay: a submission writes the selection as *the*
-grant set, so a replayable form could restore a selection the person has since narrowed.
+to anything. The single-use half is what stops a replay: a form sent twice could bring back access
+the person has withdrawn in between.
+
+<a id="SPS-AUTH-076"></a>
+**`SPS-AUTH-076`** — The pod MUST bind that token to the authorization request its screen shows. It
+MUST reject a submission that names another client, `redirect_uri`, `state`, PKCE challenge or
+`authorization_details`. It MUST also reject a submission that selects access the screen did not
+offer. It MUST NOT redirect a rejected submission to a client.
+
+The pod rejects such a submission as a whole. A person who loses authority while the screen is open
+is another case: the pod applies the loss and keeps the rest
+([`SPS-GRANT-018`](grants.md#SPS-GRANT-018)).
+
+### Ordinary and named consent
+
+A task app holds `notes#read`. It asks for `read` and `write` on `family`, and Alice approves
+reading only. The app now holds `notes#read` and `family#read`. Without `authorization_details`,
+Alice would have edited the app's whole access in one place.
+
+| | Request | What the person decides |
+|---|---|---|
+| **Ordinary consent** | without `authorization_details` | everything the application may do on this pod |
+| **Named consent** | with `authorization_details` | what the application receives in addition |
+
+A dialog that asks only about [one change](#approving-a-change) is neither of the two. There the
+person decides on the change and not on the application's grants.
+
+<a id="SPS-AUTH-077"></a>
+**`SPS-AUTH-077`** — When the person confirms an ordinary consent, the pod MUST replace the
+application's grants with the result of [`SPS-GRANT-013`](grants.md#SPS-GRANT-013) for the confirmed
+selection. An empty selection removes them all.
+
+<a id="SPS-AUTH-078"></a>
+**`SPS-AUTH-078`** — When the person confirms a named consent, the pod MUST add the result of
+[`SPS-GRANT-013`](grants.md#SPS-GRANT-013) to the application's grants. It MUST keep every grant the
+application already holds.
+
+<a id="SPS-AUTH-079"></a>
+**`SPS-AUTH-079`** — A named consent MUST offer only access that the request covers and the person
+can delegate. It MUST NOT offer a grant anchored at a context that is not registered. It MUST NOT
+say whether a named context it leaves out exists.
+
+<a id="SPS-AUTH-080"></a>
+**`SPS-AUTH-080`** — Where a named consent offers a grant anchored at the context namespace, the
+person MUST be able to decide on it separately from everything else.
+
+<a id="SPS-AUTH-081"></a>
+**`SPS-AUTH-081`** — The pod MUST leave the application's grants and connections as they are in each
+of these cases:
+
+- The person refuses a request.
+- The person approves only [a change](#approving-a-change).
+- The pod rejects a submission.
+
+In the following examples, the console already holds `notes#read`.
+
+| The console names | The person | Outcome |
+|---|---|---|
+| `manage**` on the namespace, on an empty pod | Alice, the owner, approves | The console holds `notes#read` and `{pod}/_system/contexts#manage**`. |
+| `manage**` on the namespace | Bob administers only `family` and approves | The console holds `notes#read` and `family#manage**`. |
+| `read` on `family`, `read` and `write` on `notes` | Alice declines `family` | The console holds `notes#read` and `notes#write`. |
+| `read` on `notes` | Alice declines it | The console keeps `notes#read`. She can withdraw it in an ordinary consent. |
+| `read` on `family` | Alice cancels | `access_denied` ([`SPS-AUTH-025`](#SPS-AUTH-025)). The console keeps `notes#read`. |
+| `read` on `diary`, which does not exist or which Bob cannot delegate | Bob is offered nothing | `consent_required` in both cases ([`SPS-GRANT-014`](grants.md#SPS-GRANT-014)). The console keeps `notes#read`. |
+
+### When administration grows
+
+Alice opens a console on a borrowed computer to read `notes`, and forgets about it. Later she lets
+the same console administer `family`, on her phone. The console on the borrowed computer has to sign
+in again.
+
+A **connection** is what one authorization gives an application: its code, its access tokens and its
+refresh tokens.
+
+<a id="SPS-AUTH-082"></a>
+**`SPS-AUTH-082`** — When a consent widens the reach of the application's `manage**` grants, the pod
+MUST end every earlier connection of this application and this person on this pod. From the approval
+on, it MUST reject the codes, access tokens and refresh tokens of those connections, under every
+equivalent identity URI it holds for the person. It MUST also reject a token that an exchange of such
+a code or refresh token returns after the approval.
+
+This holds for both kinds of consent. [Reach](grants.md#SPS-GRANT-033) includes contexts that do not
+exist yet. The new connection works, and so do the person's own session at the pod and the
+connections of other applications.
+
+An application whose connection ended starts a new authorization. It needs no new approval where the
+[prompt rules](#7-prompt) allow that. So the borrowed computer stays out only if Alice's own session
+at the pod has ended there. While that session lasts, the console can sign in again without a dialog.
+
+| The console holds | Alice approves | Earlier connections |
+|---|---|---|
+| `notes#read` | `family#manage**` | end |
+| `family#manage**` | `family#manage**` again, or `family/kids#manage**` | stay |
+| `family#manage**` | `family-archive#manage**` | end |
+| `family#manage**`, and `family` is the only context | `{pod}/_system/contexts#manage**` | end, because it also reaches every later context |
+| `family#manage**` | `notes#read`, or only another connection lifetime | stay. They can read `notes` from the next request on ([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)). |
+
+An ended connection answers like any rejected credential:
+
+| Situation | Outcome |
+|---|---|
+| The borrowed computer sends its access token, which would be valid for another hour | `401` with `invalid_token` ([`SPS-CORE-015`](index.md#SPS-CORE-015)) |
+| It sends its refresh token, or a code from before the approval | `invalid_grant` ([RFC 6749 §5.2](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.2)) |
+| Its refresh was under way when Alice approved, and the answer arrives later | The pod rejects the new tokens too. |
+| The phone loses its network before it receives the new code | The grant stands, and the earlier connections have ended. The phone signs in again. |
 
 ### Approving a change
 
@@ -274,8 +445,9 @@ WWW-Authenticate: Bearer error="insufficient_user_authentication",
 ```
 
 The console sends Alice through a new authorization. The pod shows her the change: create
-`family/trip`, private. She approves it. The console sends the same request with its new token, and
-the pod creates the context.
+`family/trip`, private. She approves it. The console keeps its grants
+([`SPS-AUTH-081`](#SPS-AUTH-081)). It sends the same request with its new token, and the pod creates
+the context.
 
 <a id="SPS-AUTH-069"></a>
 **`SPS-AUTH-069`** — Where the pod requires the person's approval for a change, it MUST answer
@@ -310,6 +482,7 @@ the change. RFC 9396 authorization details are one way to bind an approval to it
 | Case | Result |
 |---|---|
 | The console creates `family/trip`, and the pod requires an approval | `401` with `insufficient_user_authentication` |
+| Alice approves the creation, in a dialog that asks about nothing else | The console keeps `family#manage**`. |
 | Alice approved, and the console sends the same request with its new token | `201` |
 | The console sends the approved request a second time | the approval is used and does not count again |
 | The console creates `family/party` with the approval for `family/trip` | `401`: another target |
@@ -393,6 +566,54 @@ the same.
 | `public-read` | `public-read` and `notes#read`; Alice later withdraws `public-read` | `"scope": ""` on every refresh after that ([SPS-AUTH-073](#SPS-AUTH-073)) |
 | No `scope`, or only `offline_access` | Only `notes#read` | No `scope` member ([RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1)) |
 
+### Grants in the token response
+
+Bob's console holds `notes#read` and asks to administer the whole pod. Bob administers only `family`
+and approves that. The token response tells the console what it can do now:
+
+```json
+{
+  "access_token": "example-token",
+  "token_type": "Bearer",
+  "authorization_details": [
+    {
+      "type": "https://schema.sempods.org/authorization/context-access",
+      "identifier": "https://example.org/alice/_system/contexts/family",
+      "actions": ["manage**"]
+    },
+    {
+      "type": "https://schema.sempods.org/authorization/context-access",
+      "identifier": "https://example.org/alice/_system/contexts/notes",
+      "actions": ["read"]
+    }
+  ]
+}
+```
+
+<a id="SPS-AUTH-083"></a>
+**`SPS-AUTH-083`** — An authorization server that lists the type of [`SPS-AUTH-074`](#SPS-AUTH-074)
+MUST return `authorization_details` on every successful code exchange and refresh. The value MUST
+name all current grants of the application for this person on this pod. It MUST have one object of
+this type for each anchor. It is an empty array if there are no grants.
+
+This includes connections that began with an ordinary consent. An application that does not know the
+field ignores it ([RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749.html#section-5.1)). The
+access token itself still contains no grant ([`SPS-GRANT-001`](grants.md#SPS-GRANT-001)).
+
+The response describes the moment it was sent. A grant that Bob gives or withdraws later counts from
+the next request on, and the next refresh reports it. The list names grants and not the contexts
+they reach. A console administers the whole pod only if the list has `manage**` on the context
+namespace. `manage**` on every context that exists today is less.
+
+<a id="SPS-AUTH-084"></a>
+**`SPS-AUTH-084`** — An authorization server that lists the type of [`SPS-AUTH-074`](#SPS-AUTH-074)
+MUST answer `invalid_authorization_details` to a token request whose `authorization_details` ask for
+more or less than the current grants the token acts with.
+
+[RFC 9396 §6](https://www.rfc-editor.org/rfc/rfc9396.html#section-6) lets a client ask for a token
+with less access. A pod cannot issue one, because it authorizes each request by the current grants
+([`SPS-GRANT-002`](grants.md#SPS-GRANT-002)). A client normally leaves the parameter out here.
+
 ### Refresh tokens
 
 <a id="SPS-AUTH-033"></a>
@@ -401,7 +622,8 @@ code exchange, and on detected reuse of an already-rotated token the implementat
 whole family.
 
 RFC 10017 §6.3.2.3 leaves the choice between rotation and a sender-constrained token; this
-specification takes rotation.
+specification takes rotation. A consent that widens administration also ends families
+([`SPS-AUTH-082`](#SPS-AUTH-082)).
 
 <a id="SPS-AUTH-034"></a>
 **`SPS-AUTH-034`** — A refresh token MUST NOT be stored in a form from which the presented value can
@@ -469,6 +691,30 @@ access. Otherwise the implementation MUST answer `login_required` or `consent_re
 
 An approved `public-read` is such access, also without any grant
 ([`SPS-GRANT-014`](grants.md#SPS-GRANT-014)).
+
+<a id="SPS-AUTH-085"></a>
+**`SPS-AUTH-085`** — Where a request with `authorization_details` asks for access that the
+application's grants do not cover, the pod MUST ask the person. If `prompt=none` forbids that and the
+pod remembers the person, it MUST answer `consent_required`. Both hold whether or not the person can
+delegate that access, and whether or not a named context is registered.
+
+So the application cannot test, without the person noticing, what else the person may access or which
+contexts exist. In these cases a `did:web:` console holds `family#manage**`, and the pod remembers
+the person.
+
+| The console names | `prompt` | Outcome |
+|---|---|---|
+| `manage**` on `family`, also on a new device | absent or `none` | A code without a dialog |
+| `manage**` on `family/kids` | absent or `none` | A code without a dialog. The console keeps `family#manage**`. |
+| `manage**` on the namespace | `none` | `consent_required`, and no grant changes. The owner and Bob, who administers only `family`, get the same answer. |
+| `manage**` on the namespace | absent | The dialog, also for Bob, who has nothing more to give |
+| `manage**` on `family` and `read` on `diary` | `none` | `consent_required`, whether or not `diary` exists or the person can read it |
+| `manage**` on `family` | `consent` | The dialog ([`SPS-AUTH-039`](#SPS-AUTH-039)) |
+
+A console can receive less than it asked for. The [token response](#SPS-AUTH-083) tells it which
+grants it holds. If it names only those when it returns, Bob sees no dialog.
+
+A `dyn:` client shows its dialog on every interactive request ([`SPS-AUTH-010`](#SPS-AUTH-010)).
 
 <a id="SPS-AUTH-041"></a>
 **`SPS-AUTH-041`** — `prompt=login` MUST NOT be satisfied by an existing session. The person asked

@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Check the grant cases against the reach and intersection rules, and their answers against OpenAPI.
+"""Check the grant and consent cases against a small model of the rules, and against OpenAPI.
 
 Also check that OpenAPI describes the preconditions of every write (SPS-CRUD-034)."""
 from pathlib import Path
 import unittest
 
+from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = yaml.safe_load((ROOT / 'examples/grants/cases.yaml').read_text())
+REQUESTS = yaml.safe_load((ROOT / 'examples/grants/requests.yaml').read_text())
 API = yaml.safe_load((ROOT / 'openapi/sempods-core.yaml').read_text())
+API_URL = 'https://spec.example/openapi/sempods-core.yaml'
+TYPE = 'https://schema.sempods.org/authorization/context-access'
+NAMESPACE = 'https://example.org/alice/_system/contexts'
 PERMISSIONS = {'read', 'read**', 'write', 'write**', 'manage**'}
 MODES = {'read': 'readable', 'write': 'writable', 'manage': 'manageable'}
 
@@ -60,6 +67,77 @@ def intersect(person, request):
     held = set(map(parse, person))
     shares = set().union(*(widest({meet(h, wanted) for h in held} - {None}) for wanted in map(parse, request)))
     return {g for g in shares if not any(o != g and o[0] == g[0] and covers(o, g) for o in shares)}
+
+
+def delegable(case):
+    """What the person can give of the named access, registered or not (SPS-GRANT-013, SPS-GRANT-033)."""
+    return set(map(parse, case['names'])) if case['person'] == 'owner' else intersect(case['person'], case['names'])
+
+
+def offered(case):
+    """What a named consent shows (SPS-AUTH-079)."""
+    registered = case.get('registered', REQUESTS['registered'])
+    return {g for g in delegable(case) if g[0] == '/' or g[0] in registered}
+
+
+def within(grants, holder):
+    """Whether what a person or an application holds covers all of these grants. A delegation stays within
+    what the person holds (SPS-GRANT-013, SPS-GRANT-015)."""
+    return holder == 'owner' or all(any(covers(h, g) for h in map(parse, holder)) for g in grants)
+
+
+def consent(case):
+    """The answer and the grants after one consent (SPS-AUTH-077, 078, 081 and SPS-GRANT-014)."""
+    held = set(map(parse, case['holds']))
+    if 'approves_change' in case:
+        return 'code' if held else 'consent_required', held
+    if case['selects'] == 'refuse':
+        return 'access_denied', held
+    selected = set(map(parse, case['selects']))
+    return 'code' if selected else 'consent_required', selected | held if 'names' in case else selected
+
+
+def widens_administration(before, after):
+    """SPS-AUTH-082. Several smaller reaches never add up to a wider one, because reach includes
+    contexts that do not exist yet."""
+    return any(g[1] == 'manage' and not any(covers(b, g) for b in before) for g in after)
+
+
+def answer_returning(client, holds, names, prompt):
+    """SPS-AUTH-010, SPS-AUTH-039, SPS-AUTH-040 and SPS-AUTH-085, for a person the pod remembers. It takes
+    only what the application knows, so the answer tells it nothing about the person or the contexts."""
+    if prompt != 'consent' and client != 'dyn' and within(map(parse, names), holds):
+        return 'code'
+    return 'consent_required' if prompt == 'none' else 'dialog'
+
+
+def wire(grants):
+    """The grants as authorization details, one object for each anchor (SPS-AUTH-083)."""
+    anchors = {}
+    for anchor, action, recursive in sorted(grants):
+        anchors.setdefault(anchor, []).append(action + ('**' if recursive else ''))
+    return [{'type': TYPE, 'identifier': NAMESPACE if a == '/' else f'{NAMESPACE}/{a}', 'actions': actions}
+            for a, actions in anchors.items()]
+
+
+def validator(name):
+    registry = Registry().with_resource(API_URL, Resource.from_contents(API, default_specification=DRAFT202012))
+    return Draft202012Validator({'$ref': f'{API_URL}#/components/schemas/{name}'}, registry=registry,
+                                format_checker=FormatChecker(formats=['iri']))
+
+
+def valid_anchor(identifier):
+    """SPS-GRANT-005: the namespace of this pod, or a context IRI that SPS-CTX-010 and SPS-CTX-013 allow."""
+    if identifier == NAMESPACE:
+        return True
+    path = identifier.removeprefix(NAMESPACE + '/')
+    return path != identifier and not set(path) & set('%?#') and not set(path.split('/')) & {'', '.', '..', '_system'}
+
+
+def valid_request(details):
+    """SPS-AUTH-075. The schema knows neither the pod nor the rules for a context path."""
+    return (validator('RequestedContextAccess').is_valid(details)
+            and all(valid_anchor(d['identifier']) for d in details))
 
 
 def resolve(node):
@@ -133,6 +211,62 @@ class GrantCases(unittest.TestCase):
             answer = {k: v for k, v in case.items() if k not in ('request', 'stored')}
             key = (case['request'], 'inbox' in case['stored'])
             self.assertEqual(answers.setdefault(key, answer), answer, key)
+
+
+class NamedAccessCases(unittest.TestCase):
+    def test_request_values(self):
+        for case in REQUESTS['accepted']:
+            with self.subTest(case['name']):
+                self.assertTrue(valid_request(case['details']))
+        for case in REQUESTS['refused']:
+            with self.subTest(case['name']):
+                self.assertFalse(valid_request(case['details']))
+
+    def test_consents(self):
+        for case in REQUESTS['consents']:
+            with self.subTest(case['name']):
+                selected = set() if case.get('selects', 'refuse') == 'refuse' else set(map(parse, case['selects']))
+                if 'names' in case:
+                    self.assertTrue(valid_request(wire(map(parse, case['names']))))
+                    offers = offered(case)
+                    self.assertEqual(offers, set(map(parse, case['offers'])))
+                    self.assertTrue(all(any(covers(o, s) for o in offers) for s in selected), 'SPS-AUTH-076')
+                answer, after = consent(case)
+                self.assertEqual(answer, case['answer'])
+                self.assertEqual(after, set(map(parse, case['after'])))
+                before = set(map(parse, case['holds']))
+                self.assertTrue(within(before | after, case['person']), 'more than the person holds')
+                if 'approves_change' in case:
+                    self.assertIn('manage', actions(case['after'], case['approves_change']))
+                self.assertEqual(widens_administration(before, after), case['ends_earlier'])
+                validator('CurrentContextAccess').validate(wire(after))
+
+    def test_returning_applications(self):
+        answers = {}
+        for case in REQUESTS['returning']:
+            with self.subTest(case['name']):
+                self.assertTrue(within(map(parse, case['holds']), case['person']), 'more than the person holds')
+                known = case['client'], tuple(case['holds']), tuple(case['names']), case['prompt']
+                self.assertEqual(answer_returning(*known), case['answer'])
+                self.assertEqual(answers.setdefault(known, case['answer']), case['answer'],
+                                 'the answer tells the application something about the person')
+        self.assertLess(len(answers), len(REQUESTS['returning']), 'some cases differ only in the person')
+
+    def test_openapi_examples(self):
+        parameters = {p['name']: p for p in map(resolve, OPERATIONS['authorize']['parameters'])}
+        requests = parameters['authorization_details']['content']['application/json']['examples']
+        for name, example in requests.items():
+            with self.subTest(name):
+                self.assertTrue(valid_request(example['value']))
+        body = OPERATIONS['token']['responses']['200']['content']['application/json']
+        for name, example in body['examples'].items():
+            with self.subTest(name):
+                validator('TokenResponse').validate(example['value'])
+        partial = next(c for c in REQUESTS['consents'] if c['name'] == 'The person administers only a part of the pod')
+        self.assertEqual(body['examples']['currentGrants']['value']['authorization_details'], wire(consent(partial)[1]))
+        metadata = resolve(OPERATIONS['authorizationServerMetadata']['responses']['200'])['content']['application/json']
+        validator('AuthorizationServerMetadata').validate(metadata['example'])
+        self.assertIn(TYPE, metadata['example']['authorization_details_types_supported'])
 
 
 if __name__ == '__main__':

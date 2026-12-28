@@ -15,7 +15,8 @@ for `consent_required`. Error codes are in [`index.md`](index.md) §5. Contexts 
 ## 1. Grants and scopes
 
 The pod keeps grants on its server. An access token never contains them. Instead, a token carries
-feature scopes such as `public-read`.
+feature scopes such as `public-read`. A pod can name an application's current grants
+[beside the token](auth.md#SPS-AUTH-083), in the token response.
 
 | | Where it lives | Example |
 |---|---|---|
@@ -208,6 +209,10 @@ In these examples, the person approves the whole request unless the row says oth
 | `family#manage**` | `{pod}/_system/contexts#manage**` | all | `family#manage**` |
 | `family#manage**` | `family/kids#manage**` | all | `family/kids#manage**` |
 | `family#manage**` | `family-archive#manage**` | all | nothing: a sibling with the same prefix |
+
+An application can [name the grants](auth.md#asking-for-named-access) it asks for. It then keeps what
+it already holds and receives the result in addition ([`SPS-AUTH-078`](auth.md#SPS-AUTH-078)). In an
+ordinary consent, the result replaces what it holds ([`SPS-AUTH-077`](auth.md#SPS-AUTH-077)).
 
 <a id="SPS-GRANT-030"></a>
 **`SPS-GRANT-030`** — The pod MUST NOT require an application to be installed or pre-registered

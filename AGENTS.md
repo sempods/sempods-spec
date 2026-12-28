@@ -203,7 +203,8 @@ Vision, proposals and fixture explanation:
 - [Access control](docs/proposals/access-control.md) — proposed policy-independent guarantees,
   delegation, revocation, query equivalence, mutation boundaries and sharing design
 - [Grant requests](docs/proposals/grant-requests.md) — why reading, writing and administration are
-  independent, adopted under #184, and the proposed RFC 9396 requests for named areas under #185
+  independent, adopted under #184, and why RFC 9396 requests for named areas work as they do, adopted
+  under #185; a deciding policy and requests without a target stay proposed
 - [`manage` as administration](docs/proposals/manage-administration.md) — partly adopted `manage` without
   data access, the `**` subtree forms, the pod-wide anchor, who holds it and the confirmation signal
   under #156
