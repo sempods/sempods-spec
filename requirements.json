@@ -538,7 +538,7 @@
       "id": "SPS-AUTH-085",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "Where a request with `authorization_details` covers access that the person can delegate and the application does not hold, the pod MUST ask the person.",
+      "summary": "Where a request with `authorization_details` asks for access that the application's grants do not cover, the pod MUST ask the person.",
       "withdrawn": false
     },
     {

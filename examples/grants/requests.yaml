@@ -260,18 +260,20 @@ consents:
 
 # A named request from an application the pod already knows. The pod remembers the person
 # (SPS-AUTH-010, SPS-AUTH-039, SPS-AUTH-040, SPS-AUTH-085). None of these answers changes a grant.
-# `diary` is not registered. The checker asks again with every named context registered and with none,
-# and expects the same answer.
+# `diary` is not registered. Cases that differ only in the person have the same answer.
 returning:
   - {name: Covered, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: none, answer: code}
   - {name: Covered without a prompt, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: absent, answer: code}
   - {name: Less than it holds, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family/kids#manage**'], prompt: none, answer: code}
-  - {name: Nothing more to ask, client: 'did:web', person: ['family#manage**'], holds: ['family#manage**'], names: ['/#manage**'], prompt: none, answer: code}
+  - {name: The person has nothing more to give, client: 'did:web', person: ['family#manage**'], holds: ['family#manage**'], names: ['/#manage**'], prompt: none, answer: consent_required}
+  - {name: The same with a dialog, client: 'did:web', person: ['family#manage**'], holds: ['family#manage**'], names: ['/#manage**'], prompt: absent, answer: dialog}
   - {name: More is possible, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['/#manage**'], prompt: none, answer: consent_required}
   - {name: More is possible with a dialog, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['/#manage**'], prompt: absent, answer: dialog}
   - {name: A context that does not exist beside a covered one, client: 'did:web', person: owner, holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: consent_required}
-  - {name: The same with a dialog, client: 'did:web', person: owner, holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: absent, answer: dialog}
-  - {name: A context the person cannot delegate beside a covered one, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: code}
+  - {name: That context with a dialog, client: 'did:web', person: owner, holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: absent, answer: dialog}
+  - {name: A context the person cannot delegate beside a covered one, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: consent_required}
+  - {name: That context if the person can delegate it, client: 'did:web', person: ['notes#read', 'diary#read'], holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: none, answer: consent_required}
+  - {name: That context with a dialog and nothing to offer, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['notes#read', 'diary#read'], prompt: absent, answer: dialog}
   - {name: Unrelated grants are not enough, client: 'did:web', person: ['notes#read'], holds: ['notes#read'], names: ['family#read'], prompt: none, answer: consent_required}
   - {name: Asked to show the dialog, client: 'did:web', person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: consent, answer: dialog}
   - {name: A dynamic client, client: dyn, person: owner, holds: ['family#manage**'], names: ['family#manage**'], prompt: absent, answer: dialog}

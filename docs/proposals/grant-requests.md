@@ -82,6 +82,11 @@ same area. Their actions simply add up.
 part of that question. If a missing name withdrew a grant, each request would have to repeat
 everything the app holds.
 
+**Why a returning app is compared only with its own grants.** The first design asked again only if the
+person could give more than the app holds. The answer to a silent request then told the app what else
+the person may access. The price of the simpler rule is a dialog for an app that keeps asking for more
+than the person can give. The app avoids it by asking for the grants it received.
+
 ## Grants on all devices
 
 A pod checks the [current grants of the app and person](../../spec/core/grants.md#SPS-GRANT-002) on

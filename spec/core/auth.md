@@ -693,21 +693,26 @@ An approved `public-read` is such access, also without any grant
 ([`SPS-GRANT-014`](grants.md#SPS-GRANT-014)).
 
 <a id="SPS-AUTH-085"></a>
-**`SPS-AUTH-085`** — Where a request with `authorization_details` covers access that the person can
-delegate and the application does not hold, the pod MUST ask the person. If `prompt=none` forbids
-that and the pod remembers the person, it MUST answer `consent_required`. Both hold whether or not a
-named context is registered.
+**`SPS-AUTH-085`** — Where a request with `authorization_details` asks for access that the
+application's grants do not cover, the pod MUST ask the person. If `prompt=none` forbids that and the
+pod remembers the person, it MUST answer `consent_required`. Both hold whether or not the person can
+delegate that access, and whether or not a named context is registered.
 
-So a silent request does not tell the application which contexts exist. In these cases a `did:web:` console holds `family#manage**`, and the pod remembers the person.
+So the application cannot test, without the person noticing, what else the person may access or which
+contexts exist. In these cases a `did:web:` console holds `family#manage**`, and the pod remembers
+the person.
 
 | The console names | `prompt` | Outcome |
 |---|---|---|
 | `manage**` on `family`, also on a new device | absent or `none` | A code without a dialog |
 | `manage**` on `family/kids` | absent or `none` | A code without a dialog. The console keeps `family#manage**`. |
-| `manage**` on the namespace, and the person can delegate only `family` | `none` | A code. There is nothing more to ask. |
-| `manage**` on the namespace, and the person is the owner | `none` | `consent_required`, and no grant changes |
-| `manage**` on `family` and `read` on `diary`, and the person is the owner | `none` | `consent_required`, whether or not `diary` exists |
+| `manage**` on the namespace | `none` | `consent_required`, and no grant changes. The owner and Bob, who administers only `family`, get the same answer. |
+| `manage**` on the namespace | absent | The dialog, also for Bob, who has nothing more to give |
+| `manage**` on `family` and `read` on `diary` | `none` | `consent_required`, whether or not `diary` exists or the person can read it |
 | `manage**` on `family` | `consent` | The dialog ([`SPS-AUTH-039`](#SPS-AUTH-039)) |
+
+A console can receive less than it asked for. The [token response](#SPS-AUTH-083) tells it which
+grants it holds. If it names only those when it returns, Bob sees no dialog.
 
 A `dyn:` client shows its dialog on every interactive request ([`SPS-AUTH-010`](#SPS-AUTH-010)).
 

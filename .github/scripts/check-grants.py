@@ -80,9 +80,10 @@ def offered(case):
     return {g for g in delegable(case) if g[0] == '/' or g[0] in registered}
 
 
-def within(grants, person):
-    """Whether the person holds all of it, so that a delegation can have it (SPS-GRANT-013, SPS-GRANT-015)."""
-    return person == 'owner' or all(any(covers(p, g) for p in map(parse, person)) for g in grants)
+def within(grants, holder):
+    """Whether what a person or an application holds covers all of these grants. A delegation stays within
+    what the person holds (SPS-GRANT-013, SPS-GRANT-015)."""
+    return holder == 'owner' or all(any(covers(h, g) for h in map(parse, holder)) for g in grants)
 
 
 def consent(case):
@@ -102,14 +103,12 @@ def widens_administration(before, after):
     return any(g[1] == 'manage' and not any(covers(b, g) for b in before) for g in after)
 
 
-def answer_returning(case):
-    """SPS-AUTH-010, SPS-AUTH-039, SPS-AUTH-040 and SPS-AUTH-085, for a person the pod remembers."""
-    held = set(map(parse, case['holds']))
-    lacks = any(not any(covers(h, g) for h in held) for g in delegable(case))
-    usable = intersect(case['holds'], case['names'])
-    if case['prompt'] != 'consent' and case['client'] != 'dyn' and usable and not lacks:
+def answer_returning(client, holds, names, prompt):
+    """SPS-AUTH-010, SPS-AUTH-039, SPS-AUTH-040 and SPS-AUTH-085, for a person the pod remembers. It takes
+    only what the application knows, so the answer tells it nothing about the person or the contexts."""
+    if prompt != 'consent' and client != 'dyn' and within(map(parse, names), holds):
         return 'code'
-    return 'consent_required' if case['prompt'] == 'none' else 'dialog'
+    return 'consent_required' if prompt == 'none' else 'dialog'
 
 
 def wire(grants):
@@ -243,14 +242,15 @@ class NamedAccessCases(unittest.TestCase):
                 validator('CurrentContextAccess').validate(wire(after))
 
     def test_returning_applications(self):
+        answers = {}
         for case in REQUESTS['returning']:
             with self.subTest(case['name']):
                 self.assertTrue(within(map(parse, case['holds']), case['person']), 'more than the person holds')
-                self.assertEqual(answer_returning(case), case['answer'])
-                named = [parse(g)[0] for g in case['names']]
-                for registered in (named, []):
-                    self.assertEqual(answer_returning({**case, 'registered': registered}), case['answer'],
-                                     'the answer tells the application which contexts exist')
+                known = case['client'], tuple(case['holds']), tuple(case['names']), case['prompt']
+                self.assertEqual(answer_returning(*known), case['answer'])
+                self.assertEqual(answers.setdefault(known, case['answer']), case['answer'],
+                                 'the answer tells the application something about the person')
+        self.assertLess(len(answers), len(REQUESTS['returning']), 'some cases differ only in the person')
 
     def test_openapi_examples(self):
         parameters = {p['name']: p for p in map(resolve, OPERATIONS['authorize']['parameters'])}
