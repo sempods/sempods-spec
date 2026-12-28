@@ -24,8 +24,10 @@ accepted:
     details:
       - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/grüße, actions: [read]}
 
-# Each of these gives `invalid_authorization_details` (RFC 9396 §5).
+# Each of these gives `invalid_authorization_details` (SPS-AUTH-075, RFC 9396 §5).
 refused:
+  - name: No object
+    details: []
   - name: Unknown type
     details:
       - {type: https://example.com/other, identifier: https://example.org/alice/_system/contexts/notes, actions: [read]}
@@ -44,6 +46,9 @@ refused:
   - name: An action that is no permission
     details:
       - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/family, actions: [manage]}
+  - name: The same action twice
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes, actions: [read, read]}
   - name: Writing on the namespace
     details:
       - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts, actions: ['write**']}
@@ -53,6 +58,30 @@ refused:
   - name: A context of another pod
     details:
       - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/bob/_system/contexts/notes, actions: [read]}
+  - name: A grant instead of its anchor
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: 'https://example.org/alice/_system/contexts/notes#read', actions: [read]}
+  - name: A query
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: 'https://example.org/alice/_system/contexts/notes?version=1', actions: [read]}
+  - name: A percent-encoded name
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes%2Fwork, actions: [read]}
+  - name: An empty segment
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes//work, actions: [read]}
+  - name: A slash at the end
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes/, actions: [read]}
+  - name: A slash after the namespace
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/, actions: ['read**']}
+  - name: A relative segment
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes/../family, actions: [read]}
+  - name: The reserved segment
+    details:
+      - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice/_system/contexts/notes/_system/owner, actions: [read]}
   - name: The pod itself
     details:
       - {type: https://schema.sempods.org/authorization/context-access, identifier: https://example.org/alice, actions: ['manage**']}
@@ -63,9 +92,10 @@ refused:
 
 # One consent each. `person` is what the person holds, and `owner` holds everything. `holds` is what
 # the application has before. `names` makes it a named consent, `offers` is what that consent shows.
-# `selects` is what the person confirms, or `refuse`. `after` is what the application has then, and
-# the token response reports it (SPS-AUTH-083). `ends_earlier` says whether earlier connections end
-# (SPS-AUTH-082).
+# `selects` is what the person confirms, or `refuse`. `approves_change` replaces it where the dialog
+# asks only about a change to that context (SPS-AUTH-069). `after` is what the application has then,
+# and the token response reports it (SPS-AUTH-083). `ends_earlier` says whether earlier connections
+# end (SPS-AUTH-082).
 consents:
   - name: The whole pod while it is empty
     registered: []
@@ -78,7 +108,7 @@ consents:
     after: ['/#manage**']
     ends_earlier: true
   - name: The person administers only a part of the pod
-    person: ['family#manage**']
+    person: ['family#manage**', 'notes#read']
     holds: ['notes#read']
     names: ['/#manage**']
     offers: ['family#manage**']
@@ -212,6 +242,13 @@ consents:
     selects: []
     answer: consent_required
     after: []
+    ends_earlier: false
+  - name: Approving one change keeps the grants, so the application can repeat its request
+    person: owner
+    holds: ['family#manage**']
+    approves_change: family/trip
+    answer: code
+    after: ['family#manage**']
     ends_earlier: false
   - name: Cancelling an ordinary consent removes nothing
     person: owner

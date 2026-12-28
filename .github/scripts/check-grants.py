@@ -80,9 +80,16 @@ def offered(case):
     return {g for g in delegable(case) if g[0] == '/' or g[0] in registered}
 
 
+def within(grants, person):
+    """Whether the person holds all of it, so that a delegation can have it (SPS-GRANT-013, SPS-GRANT-015)."""
+    return person == 'owner' or all(any(covers(p, g) for p in map(parse, person)) for g in grants)
+
+
 def consent(case):
     """The answer and the grants after one consent (SPS-AUTH-077, 078, 081 and SPS-GRANT-014)."""
     held = set(map(parse, case['holds']))
+    if 'approves_change' in case:
+        return 'code' if held else 'consent_required', held
     if case['selects'] == 'refuse':
         return 'access_denied', held
     selected = set(map(parse, case['selects']))
@@ -120,11 +127,18 @@ def validator(name):
                                 format_checker=FormatChecker(formats=['iri']))
 
 
+def valid_anchor(identifier):
+    """SPS-GRANT-005: the namespace of this pod, or a context IRI that SPS-CTX-010 and SPS-CTX-013 allow."""
+    if identifier == NAMESPACE:
+        return True
+    path = identifier.removeprefix(NAMESPACE + '/')
+    return path != identifier and not set(path) & set('%?#') and not set(path.split('/')) & {'', '.', '..', '_system'}
+
+
 def valid_request(details):
-    """SPS-AUTH-075. The schema cannot tell whose pod an identifier belongs to, so that is checked here."""
-    if not validator('RequestedContextAccess').is_valid(details):
-        return False
-    return all(d['identifier'] == NAMESPACE or d['identifier'].startswith(NAMESPACE + '/') for d in details)
+    """SPS-AUTH-075. The schema knows neither the pod nor the rules for a context path."""
+    return (validator('RequestedContextAccess').is_valid(details)
+            and all(valid_anchor(d['identifier']) for d in details))
 
 
 def resolve(node):
@@ -212,7 +226,7 @@ class NamedAccessCases(unittest.TestCase):
     def test_consents(self):
         for case in REQUESTS['consents']:
             with self.subTest(case['name']):
-                selected = set() if case['selects'] == 'refuse' else set(map(parse, case['selects']))
+                selected = set() if case.get('selects', 'refuse') == 'refuse' else set(map(parse, case['selects']))
                 if 'names' in case:
                     self.assertTrue(valid_request(wire(map(parse, case['names']))))
                     offers = offered(case)
@@ -222,12 +236,16 @@ class NamedAccessCases(unittest.TestCase):
                 self.assertEqual(answer, case['answer'])
                 self.assertEqual(after, set(map(parse, case['after'])))
                 before = set(map(parse, case['holds']))
+                self.assertTrue(within(before | after, case['person']), 'more than the person holds')
+                if 'approves_change' in case:
+                    self.assertIn('manage', actions(case['after'], case['approves_change']))
                 self.assertEqual(widens_administration(before, after), case['ends_earlier'])
                 validator('CurrentContextAccess').validate(wire(after))
 
     def test_returning_applications(self):
         for case in REQUESTS['returning']:
             with self.subTest(case['name']):
+                self.assertTrue(within(map(parse, case['holds']), case['person']), 'more than the person holds')
                 self.assertEqual(answer_returning(case), case['answer'])
                 named = [parse(g)[0] for g in case['names']]
                 for registered in (named, []):

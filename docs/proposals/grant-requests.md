@@ -74,8 +74,9 @@ the token request names none.
 
 **Why the chapter has no error list.** RFC 9396
 [already refuses](https://www.rfc-editor.org/rfc/rfc9396.html#section-5) unknown types and fields,
-missing fields and invalid values. The first design also refused two objects for the same area. Their
-actions simply add up.
+missing fields and invalid values. It says nothing about an empty array, so the chapter does. Such a
+request would open a dialog with nothing to offer. The first design also refused two objects for the
+same area. Their actions simply add up.
 
 **Why a named consent only adds.** An app names what it needs for one task. Its other grants are not
 part of that question. If a missing name withdrew a grant, each request would have to repeat

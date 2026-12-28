@@ -268,23 +268,28 @@ shows an ordinary consent.
 server MUST NOT list it.
 
 <a id="SPS-AUTH-075"></a>
-**`SPS-AUTH-075`** — The authorization server MUST accept an object of this type only if it has
-exactly these three fields:
+**`SPS-AUTH-075`** — An authorization server that lists this type MUST answer
+`invalid_authorization_details` to an authorization request whose `authorization_details` is an empty
+array. It MUST accept an object of this type only if it has exactly these three fields:
 
 - `type` is the type IRI.
 - `identifier` is a string that [`SPS-GRANT-005`](grants.md#SPS-GRANT-005) allows as an anchor on
   this pod.
-- `actions` is a nonempty array of permissions. Each one forms a grant with `identifier` that
-  [`SPS-GRANT-005`](grants.md#SPS-GRANT-005) and [`SPS-GRANT-006`](grants.md#SPS-GRANT-006) allow.
+- `actions` is a nonempty array of distinct permissions. Each one forms a grant with `identifier`
+  that [`SPS-GRANT-005`](grants.md#SPS-GRANT-005) and [`SPS-GRANT-006`](grants.md#SPS-GRANT-006)
+  allow.
 
-[RFC 9396 §5](https://www.rfc-editor.org/rfc/rfc9396.html#section-5) defines the error for every
+[RFC 9396 §5](https://www.rfc-editor.org/rfc/rfc9396.html#section-5) defines the same error for every
 other object. `scope` still asks for features such as `public-read` and for `offline_access`.
 
 | The app names | Outcome |
 |---|---|
 | `read` on `notes` in one object and `write` on `notes` in another | It asks for both. |
 | `write**` on the namespace | `invalid_authorization_details`: the namespace takes only `read**` and `manage**` |
-| `manage` on `family`, no `actions` or an empty array | `invalid_authorization_details` |
+| `manage` on `family`, or `read` twice in one object | `invalid_authorization_details` |
+| An object whose `actions` is missing or empty | `invalid_authorization_details` |
+| Nothing: the array has no object | `invalid_authorization_details` |
+| `notes#read` as the `identifier` | `invalid_authorization_details`: the permission belongs in `actions`, and a context IRI has no fragment ([`SPS-CTX-013`](contexts.md#SPS-CTX-013)) |
 | An object without `identifier`, or with a field this type does not have | `invalid_authorization_details` |
 | A context of Bob's pod, in a request to Alice's pod | `invalid_authorization_details` |
 | A context that does not exist on this pod | No error. The consent leaves it out ([`SPS-AUTH-079`](#SPS-AUTH-079)). |
@@ -342,6 +347,9 @@ Alice would have edited the app's whole access in one place.
 | **Ordinary consent** | without `authorization_details` | everything the application may do on this pod |
 | **Named consent** | with `authorization_details` | what the application receives in addition |
 
+A dialog that asks only about [one change](#approving-a-change) is neither of the two. There the
+person decides on the change and not on the application's grants.
+
 <a id="SPS-AUTH-077"></a>
 **`SPS-AUTH-077`** — When the person confirms an ordinary consent, the pod MUST replace the
 application's grants with the result of [`SPS-GRANT-013`](grants.md#SPS-GRANT-013) for the confirmed
@@ -362,10 +370,14 @@ say whether a named context it leaves out exists.
 person MUST be able to decide on it separately from everything else.
 
 <a id="SPS-AUTH-081"></a>
-**`SPS-AUTH-081`** — When the person refuses a request, or the pod rejects a submission, the pod
-MUST leave the application's grants and connections as they are.
+**`SPS-AUTH-081`** — The pod MUST leave the application's grants and connections as they are in each
+of these cases:
 
-In these cases the console already holds `notes#read`.
+- The person refuses a request.
+- The person approves only [a change](#approving-a-change).
+- The pod rejects a submission.
+
+In the following examples, the console already holds `notes#read`.
 
 | The console names | The person | Outcome |
 |---|---|---|
@@ -433,8 +445,9 @@ WWW-Authenticate: Bearer error="insufficient_user_authentication",
 ```
 
 The console sends Alice through a new authorization. The pod shows her the change: create
-`family/trip`, private. She approves it. The console sends the same request with its new token, and
-the pod creates the context.
+`family/trip`, private. She approves it. The console keeps its grants
+([`SPS-AUTH-081`](#SPS-AUTH-081)). It sends the same request with its new token, and the pod creates
+the context.
 
 <a id="SPS-AUTH-069"></a>
 **`SPS-AUTH-069`** — Where the pod requires the person's approval for a change, it MUST answer
@@ -469,6 +482,7 @@ the change. RFC 9396 authorization details are one way to bind an approval to it
 | Case | Result |
 |---|---|
 | The console creates `family/trip`, and the pod requires an approval | `401` with `insufficient_user_authentication` |
+| Alice approves the creation, in a dialog that asks about nothing else | The console keeps `family#manage**`. |
 | Alice approved, and the console sends the same request with its new token | `201` |
 | The console sends the approved request a second time | the approval is used and does not count again |
 | The console creates `family/party` with the approval for `family/trip` | `401`: another target |

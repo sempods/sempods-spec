@@ -717,7 +717,8 @@ paths:
         With `authorization_details`, the consent offers only the named access and adds what the
         person approves to the grants of the application. Without it, the confirmed selection
         replaces them. In both cases, a wider reach of `manage**` ends the earlier connections of
-        this application and person.
+        this application and person. Approving only a change (`SPS-AUTH-069`) leaves the grants and
+        connections as they are.
         For a missing or invalid `client_id`, or a missing, invalid or mismatching `redirect_uri`,
         RFC 6749 §4.1.2.1 prohibits automatically redirecting to the invalid client URI.
         How the server informs the resource owner is implementation-defined, including a
@@ -742,8 +743,8 @@ paths:
           required: false
           description: |
             The grants the application asks for, as one JSON array (RFC 9396). Only for a pod that
-            lists the type in `authorization_details_types_supported` (`SPS-AUTH-074`). Other
-            objects are refused with `invalid_authorization_details`.
+            lists the type in `authorization_details_types_supported` (`SPS-AUTH-074`). An empty
+            array and any other object are refused with `invalid_authorization_details`.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RequestedContextAccess' }
@@ -1657,7 +1658,8 @@ components:
       type: object
       description: >-
         An RFC 9396 authorization details object for named access (SPS-AUTH-075). The schema cannot
-        tell whether identifier belongs to this pod.
+        tell whether identifier belongs to this pod and fits the rules for a context path
+        (SPS-GRANT-005).
       required: [type, identifier, actions]
       additionalProperties: false
       properties:
@@ -1669,6 +1671,7 @@ components:
         actions:
           type: array
           minItems: 1
+          uniqueItems: true
           items: { type: string, enum: [read, 'read**', write, 'write**', 'manage**'] }
           description: The context namespace takes only read** and manage** (SPS-GRANT-005).
       if:
@@ -1681,6 +1684,7 @@ components:
 
     RequestedContextAccess:
       type: array
+      minItems: 1
       description: Two objects may name the same context. Then the application asks for both.
       items: { $ref: '#/components/schemas/ContextAccess' }
 

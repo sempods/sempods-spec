@@ -468,7 +468,7 @@
       "id": "SPS-AUTH-075",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "The authorization server MUST accept an object of this type only if it has exactly these three fields:",
+      "summary": "An authorization server that lists this type MUST answer `invalid_authorization_details` to an authorization request whose `authorization_details` is an empty array.",
       "withdrawn": false
     },
     {
@@ -510,7 +510,7 @@
       "id": "SPS-AUTH-081",
       "part": "core",
       "chapter": "spec/core/auth.md",
-      "summary": "When the person refuses a request, or the pod rejects a submission, the pod MUST leave the application's grants and connections as they are.",
+      "summary": "The pod MUST leave the application's grants and connections as they are in each of these cases:",
       "withdrawn": false
     },
     {
